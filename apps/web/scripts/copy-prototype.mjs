@@ -11,6 +11,6 @@ const out = join(here, '../public/prototype');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(design, 'Nine Acre Design Site v7.dc.html'), join(out, 'index.html'));
-for (const f of ['support.js', 'image-slot.js']) cpSync(join(design, f), join(out, f));
+for (const f of ['support.js', 'image-slot.js', 'What We Do.dc.html']) cpSync(join(design, f), join(out, f));
 cpSync(join(design, 'assets'), join(out, 'assets'), { recursive: true });
 console.log('prototype → public/prototype');
