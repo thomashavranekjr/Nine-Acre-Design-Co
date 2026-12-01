@@ -17,8 +17,9 @@ packages/db       Drizzle schema, RLS, seed                         — stub
 design/           approved prototypes + handoff spec (visual source of truth)
 ```
 
-The v7 site prototype is copied from `design/` into `apps/web/public/prototype` on every
-`dev`/`build` and served at **/prototype** for side-by-side comparison during the rebuild.
+Until the marketing site is rebuilt in Next.js, the approved v7 prototype is the live home page:
+it is copied from `design/` into `apps/web/public/` on every `dev`/`build` and served at **/**.
+When the rebuilt site is ready, remove the `/` rewrite in `apps/web/next.config.ts` and the copy step.
 
 ## Commands
 

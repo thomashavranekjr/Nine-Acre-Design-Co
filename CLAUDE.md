@@ -6,3 +6,4 @@
 - Color numbers in the portal must come from `packages/color` (tests must pass).
 - Package manager: pnpm 10 (`npx pnpm@10.34.9 …` if pnpm isn't installed globally).
 - Build step status: step 1 (foundation) partly done — tokens, fonts, color port. UI primitives + /dev/ui next.
+- `/` currently serves the v7 prototype from `apps/web/public/` (copied at dev/build; gitignored). The rebuilt site replaces it.

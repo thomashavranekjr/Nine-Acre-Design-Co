@@ -10,4 +10,8 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 # generated from /design at build time
-apps/web/public/prototype/
+apps/web/public/index.html
+apps/web/public/support.js
+apps/web/public/image-slot.js
+apps/web/public/What We Do.dc.html
+apps/web/public/assets/
