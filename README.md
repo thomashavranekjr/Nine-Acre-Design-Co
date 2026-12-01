@@ -11,9 +11,9 @@ One codebase, three surfaces sharing one design system:
 ```
 apps/web          Next.js (App Router, TS strict, Tailwind v4 reading tailwind.config.ts)
 packages/ui       design tokens (+ UI primitives next)
-packages/blocks   block registry (zod schema + editor + renderer)  — stub
+packages/blocks   block registry (zod schema + editor + renderer)  — stub (renderers live in apps/web/components/blocks for now)
 packages/color    TS port of design/colorAudit.js, with tests
-packages/db       Drizzle schema, RLS, seed                         — stub
+packages/db       content model, status rules, access rules (RLS stand-in), publish flow, seed + tests
 design/           approved prototypes + handoff spec (visual source of truth)
 ```
 
@@ -21,12 +21,29 @@ Until the marketing site is rebuilt in Next.js, the approved v7 prototype is the
 it is copied from `design/` into `apps/web/public/` on every `dev`/`build` and served at **/**.
 When the rebuilt site is ready, remove the `/` rewrite in `apps/web/next.config.ts` and the copy step.
 
+## Portal + Studio (illustrative auth)
+
+- **/login**: demo sign-in. Pick a person, no passwords. Studio people go to `/studio`, clients to `/portal/[project]`.
+  The site's "Client login" links point here.
+- **/studio**: dashboard, project editor (pages, blocks, visibility, approval, versions + restore, team notes),
+  Client preview (renders the real portal as a chosen client), Time, Publish and Access dialogs.
+- **/portal/[project]/[page]**: published pages only, reviews (approve / request changes), client comments.
+
+Both surfaces share one database. For now it lives in the browser's localStorage (`apps/web/lib/store.ts`),
+seeded from `packages/db/src/seed.ts`, so a publish in the Studio shows up in the portal immediately, even across tabs.
+"Reset demo data" is on /login. Every read the portal does goes through the `client*` functions in
+`packages/db/src/access.ts`; `access.test.ts` tries to read drafts, internal pages and team notes as a client.
+Swapping in Supabase means backing those same functions with RLS-protected queries and real auth.
+
+Seed content (page copy, reviews, the brand-language readout) is extracted from `design/Client Portal.dc.html`:
+`pnpm --filter @nineacre/db extract-design`.
+
 ## Commands
 
 ```bash
 pnpm install
 pnpm dev        # http://localhost:3000
-pnpm test       # vitest (packages/color)
+pnpm test       # vitest (packages/color, packages/db)
 pnpm build
 ```
 

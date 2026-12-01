@@ -1,0 +1,165 @@
+// Content model from design/Portal Handoff Spec.md §3.
+// This is the in-memory shape used by the illustrative store. When Supabase lands, the
+// same shapes become tables (blocks stay JSONB) and the functions in access.ts become
+// row-level-security policies + queries.
+
+export type ID = string;
+export type ISODate = string; // e.g. 2026-11-24T15:00:00.000Z
+
+export type StudioRole = 'Owner' | 'Editor' | 'Collaborator';
+export type ClientRole = 'Client admin' | 'Approver' | 'Viewer';
+
+export interface User {
+  id: ID;
+  name: string;
+  email: string;
+  init: string;
+  bg: string;
+  fg: string;
+  kind: 'studio' | 'client';
+  /** Shown under the name in the portal ("Guidance Office"). */
+  title?: string;
+}
+
+export interface Membership {
+  userId: ID;
+  role: StudioRole | ClientRole;
+  /** Pending invites have no account yet (illustrative). */
+  pending?: boolean;
+}
+
+export interface Project {
+  id: ID;
+  name: string;
+  short: string;
+  mono: string;
+  accent: string;
+  engagement: string;
+  kind: 'Client' | 'Nine Acre product';
+  domain: string;
+  /** Index into `phases`; phases.length means delivered. */
+  phase: number;
+  phases: string[];
+  phaseState: string;
+  members: Membership[];
+  /** Portal "Your team" list (people + display roles), in design order. */
+  team: { userId: ID; role: string }[];
+}
+
+export type Visibility = 'client' | 'internal';
+
+export type BlockType =
+  | 'hero' | 'activity' | 'team' | 'review' | 'timeline' | 'readout' | 'doc'
+  | 'palette' | 'type' | 'files' | 'gallery' | 'text' | 'embed' | 'video';
+
+export interface Block {
+  id: ID;
+  type: BlockType;
+  title: string;
+  /** One-line summary shown in the Studio block list ("6 sections · 12 colors"). */
+  sub: string;
+  props: Record<string, unknown>;
+}
+
+export interface Draft {
+  blocks: Block[];
+  updatedAt: ISODate;
+  updatedBy: ID;
+}
+
+export interface Version {
+  n: number;
+  blocks: Block[];
+  publishedAt: ISODate;
+  publishedBy: ID;
+  note?: string;
+}
+
+export interface Page {
+  id: ID;
+  projectId: ID;
+  slug: string;
+  label: string;
+  group: string;
+  icon: string;
+  order: number;
+  visibility: Visibility;
+  requestApproval: boolean;
+  /** Portal page header copy. */
+  intro?: string;
+  meta?: string[];
+  draft: Draft;
+  versions: Version[];
+}
+
+export type ReviewStatus = 'open' | 'approved' | 'changes';
+
+export interface ReviewItem {
+  id: ID;
+  projectId: ID;
+  pageId: ID;
+  /** Version the client is reviewing. */
+  version: number;
+  title: string;
+  meta: string;
+  round: string;
+  preview: { img?: string; bg?: string; fit?: 'contain' | 'cover'; swatches?: string[] };
+  status: ReviewStatus;
+  createdAt: ISODate;
+  decidedBy?: ID;
+  decidedAt?: ISODate;
+}
+
+export interface Comment {
+  id: ID;
+  projectId: ID;
+  pageId: ID;
+  authorId: ID;
+  body: string;
+  /** team = Studio team notes (never sent to clients); client = client comment thread. */
+  visibility: 'team' | 'client';
+  createdAt: ISODate;
+}
+
+export interface Release {
+  id: ID;
+  projectId: ID;
+  pages: { pageId: ID; version: number }[];
+  note: string;
+  notifiedUsers: ID[];
+  createdAt: ISODate;
+  createdBy: ID;
+}
+
+export interface Activity {
+  id: ID;
+  projectId: ID;
+  actorId: ID;
+  text: string;
+  createdAt: ISODate;
+  /** client = shown in the portal's Recent activity; team = Studio only. */
+  audience: 'client' | 'team';
+}
+
+export interface TimeEntry {
+  id: ID;
+  projectId: ID;
+  userId: ID;
+  date: string; // YYYY-MM-DD
+  hours: number;
+  category: 'Discovery' | 'Strategy' | 'Design' | 'Revisions' | 'Meetings' | 'Admin';
+  pageId: ID | '';
+  desc: string;
+}
+
+export interface DB {
+  version: 1;
+  users: User[];
+  projects: Project[];
+  pages: Page[];
+  reviews: ReviewItem[];
+  comments: Comment[];
+  releases: Release[];
+  activity: Activity[];
+  time: TimeEntry[];
+}

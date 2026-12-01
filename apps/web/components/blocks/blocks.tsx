@@ -1,0 +1,343 @@
+'use client';
+// Read-only block renderers (the portal's "external renderer", spec §1). Studio's Client
+// preview renders these same components, so the preview is exactly what clients get.
+import { useState, type ReactNode } from 'react';
+import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, Play } from '@phosphor-icons/react';
+import { colors } from '@nineacre/ui/tokens';
+import type { Activity, Block, Project, ReviewItem, ReviewStatus, User } from '@nineacre/db';
+import { Avatar, cx } from '@/components/ui';
+import { say } from '@/lib/store';
+import { when } from '@/lib/format';
+import { ColorReadout } from './ColorReadout';
+import { LanguageReadout } from './LanguageReadout';
+
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export interface BlockCtx {
+  project: Project;
+  viewer: User;
+  reviews: ReviewItem[];
+  activity: Activity[];
+  people: (id: string) => User | undefined;
+  canDecide: boolean;
+  decide: (id: string, s: ReviewStatus) => void;
+  goto: (slug: string) => void;
+  wide: boolean;
+}
+
+export function Card({ children, span = 12, className, title, aside, style }: { children: ReactNode; span?: number; className?: string; title?: string; aside?: ReactNode; style?: React.CSSProperties }) {
+  return (
+    <section
+      style={style}
+      className={cx('col-span-12 flex min-w-0 flex-col gap-4 overflow-hidden rounded-lg', className ?? 'bg-white p-6 shadow-card', span === 8 && 'xl:col-span-8', span === 4 && 'xl:col-span-4')}
+    >
+      {title && (
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-sm font-semibold">{title}</span>
+          <span className="text-xs text-fg-subtle">{aside}</span>
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+// ---- Overview pieces ---------------------------------------------------------------------
+
+export function HeroBlock({ ctx }: { ctx: BlockCtx }) {
+  const P = ctx.project, open = ctx.reviews.filter((r) => r.status === 'open').length;
+  const delivered = P.phase >= P.phases.length;
+  return (
+    <Card className="p-[22px] text-white shadow-hero md:px-[30px] md:py-7" style={{ background: `linear-gradient(135deg,${colors.primary.DEFAULT} 0%,#36637F 100%)` }}>
+      <div className="grid items-end gap-x-10 gap-y-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+        <div className="flex flex-col gap-2.5">
+          <span className="text-[13px] text-[#C9D9E5]">{P.engagement}</span>
+          <span className="font-display-72 text-[clamp(28px,2.6vw,40px)] leading-[1.08] tracking-[-.025em] text-balance">
+            {open ? `${open} item${open === 1 ? ' needs' : 's need'} your review.` : 'You’re all caught up.'}
+          </span>
+          <span className="max-w-[48ch] text-sm leading-relaxed text-frost">
+            {delivered
+              ? `Delivered. Everything lives at ${P.domain}.`
+              : `We’re in ${P.phases[P.phase]}, ${P.phaseState}. Everything we’re working on lives here until launch, then moves to ${P.domain}.`}
+          </span>
+        </div>
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-4 gap-1.5">
+            {P.phases.map((n, i) => (
+              <div key={n} className="flex flex-col gap-2">
+                <div className="h-[5px] rounded-[3px]" style={{ background: i < P.phase ? '#FFFFFF' : i === P.phase ? 'linear-gradient(90deg,#FFFFFF 55%,rgba(255,255,255,.3) 55%)' : 'rgba(255,255,255,.25)' }} />
+                <span className={cx('text-[12.5px] font-medium', i <= P.phase ? 'text-white' : 'text-[#C9D9E5]')}>{n}</span>
+                <span className={cx('text-[11px]', i <= P.phase ? 'text-frost' : 'text-mist')}>{i < P.phase ? 'Complete' : i === P.phase ? 'In progress' : 'Up next'}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => ctx.goto('reviews')} className="rounded-pill bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-ink shadow-[0_8px_20px_-8px_rgba(0,0,0,.35)] hover:bg-wash-4">
+              {open ? 'Review now' : 'See reviews'}
+            </button>
+            {!delivered && <span className="flex items-center px-1.5 text-[12.5px] text-[#C9D9E5]">Next: {P.phases[P.phase + 1] ?? 'Launch'}</span>}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+export function ActivityBlock({ ctx, span }: { ctx: BlockCtx; span?: number }) {
+  return (
+    <Card span={span} title="Recent activity">
+      <div className="flex flex-col">
+        {ctx.activity.slice(0, 5).map((a) => {
+          const p = ctx.people(a.actorId);
+          return (
+            <div key={a.id} className="flex gap-3 border-t border-line py-2.5">
+              {p ? <Avatar user={p} size={28} /> : <span className="size-7" />}
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[13px] leading-[1.45]">{a.text}</span>
+                <span className="text-[11.5px] text-fg-subtle">{when(a.createdAt, { time: true })}</span>
+              </div>
+            </div>
+          );
+        })}
+        {!ctx.activity.length && <span className="border-t border-line py-3 text-[13px] text-fg-muted">Nothing yet.</span>}
+      </div>
+    </Card>
+  );
+}
+
+export function TeamBlock({ ctx }: { ctx: BlockCtx }) {
+  const team = ctx.project.team.map((t) => ({ ...t, u: ctx.people(t.userId) })).filter((t) => t.u);
+  return (
+    <Card title="Your team" aside={`${team.length} people`}>
+      <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]">
+        {team.map((t) => (
+          <div key={t.userId} className="flex items-center gap-2.5 py-1.5">
+            <Avatar user={t.u!} size={34} />
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[13px] font-medium">{t.u!.name.replace(' Jr.', '')}</span>
+              <span className="text-[11.5px] text-fg-muted">{t.role}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+// ---- Reviews -----------------------------------------------------------------------------
+
+const REVIEW_CHIP: Record<ReviewStatus, [string, string]> = {
+  open: ['Awaiting review', 'bg-tint-blue text-tint-blue-fg'],
+  approved: ['Approved', 'bg-tint-green text-tint-green-fg'],
+  changes: ['Changes requested', 'bg-tint-amber text-tint-amber-fg'],
+};
+
+export function ReviewCards({ items, ctx, flat, cols }: { items: ReviewItem[]; ctx: BlockCtx; flat?: boolean; cols: string }) {
+  if (!items.length) return <span className="text-[13px] text-fg-muted">Nothing waiting on you right now.</span>;
+  return (
+    <div className="grid gap-3" style={{ gridTemplateColumns: cols }}>
+      {items.map((r) => {
+        const [st, chip] = REVIEW_CHIP[r.status];
+        return (
+          <div key={r.id} className={cx('flex flex-col overflow-hidden rounded-[14px] transition hover:-translate-y-0.5', flat ? '' : 'bg-white shadow-soft')}>
+            <div className="relative flex aspect-video items-center justify-center overflow-hidden" style={{ background: r.preview.bg ?? '#F2F4F6', borderRadius: flat ? 12 : 0 }}>
+              {r.preview.img && (
+                <div role="img" aria-label={r.title} className="absolute bg-center bg-no-repeat"
+                  style={{ inset: r.preview.fit === 'cover' ? 0 : '18% 22%', backgroundImage: `url(${r.preview.img})`, backgroundSize: r.preview.fit ?? 'contain', filter: r.preview.bg === '#1E3557' ? 'brightness(0) invert(1)' : undefined }} />
+              )}
+              {r.preview.swatches && <div className="absolute inset-0 flex">{r.preview.swatches.map((s) => <div key={s} className="flex-1" style={{ background: s }} />)}</div>}
+              <span className="absolute left-2.5 top-2.5 rounded-pill bg-white/90 px-[9px] py-1 text-[11px] font-medium text-ink shadow-[0_2px_6px_rgba(34,49,61,.12)]">{r.round}</span>
+            </div>
+            <div className={cx('flex flex-col gap-3', flat ? 'pt-3' : 'p-4')}>
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex min-w-0 flex-col gap-0.5"><span className="text-sm font-semibold">{r.title}</span><span className="text-xs text-fg-muted">{r.meta}</span></div>
+                <span className={cx('shrink-0 rounded-pill px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap', chip)}>{st}</span>
+              </div>
+              {r.status === 'open' && ctx.canDecide && (
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => ctx.decide(r.id, 'approved')} className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-ink px-3 py-[9px] text-[12.5px] font-semibold text-white hover:bg-primary"><Check size={14} weight="bold" />Approve</button>
+                  <button type="button" onClick={() => ctx.decide(r.id, 'changes')} className="flex-1 rounded-[10px] bg-surface px-3 py-[9px] text-[12.5px] font-medium text-ink shadow-[inset_0_0_0_1px_rgba(34,49,61,.08)] hover:bg-wash-3">Request changes</button>
+                </div>
+              )}
+              {r.status === 'open' && !ctx.canDecide && <span className="text-xs text-fg-subtle">View only: an approver on your team signs off.</span>}
+              {r.status !== 'open' && ctx.canDecide && (
+                <button type="button" onClick={() => ctx.decide(r.id, 'open')} className="self-start text-xs text-fg-muted underline underline-offset-[3px]">Undo</button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---- Content blocks ----------------------------------------------------------------------
+
+function Doc({ b, wide }: { b: Block; wide: boolean }) {
+  const sections = (b.props.sections as { h: string; p: string[]; quote?: string }[]) ?? [];
+  return (
+    <Card className="bg-white p-5 shadow-card md:px-9 md:py-8">
+      <div className={cx('grid items-start gap-x-12 gap-y-7', wide ? 'grid-cols-[180px_minmax(0,1fr)]' : 'grid-cols-1')}>
+        {wide && (
+          <div className="sticky top-6 flex flex-col gap-0.5">
+            <span className="label pb-2 text-[9px] tracking-[.22em] text-fg-faint">On this page</span>
+            {sections.map((s, i) => <span key={s.h} className={cx('border-l-2 px-2.5 py-1.5 text-[13px]', i === 0 ? 'border-primary text-ink' : 'border-line-2 text-fg-muted')}>{s.h}</span>)}
+          </div>
+        )}
+        <div className="flex max-w-[68ch] flex-col gap-[30px]">
+          {sections.map((s, i) => (
+            <div key={s.h} className="flex flex-col gap-2.5">
+              <span className="label text-[10px] tracking-[.2em] text-primary">{String(i + 1).padStart(2, '0')}</span>
+              <h3 className="font-display-72 text-[26px] leading-[1.15] tracking-[-.02em]">{s.h}</h3>
+              {s.p.map((p) => <p key={p} className="text-[15px] leading-[1.75] text-fg-2 text-pretty">{p}</p>)}
+              {s.quote && <blockquote className="mt-1.5 rounded-[14px] bg-[#F2F6F9] px-5 py-4 font-display-72 text-xl leading-[1.4]">{s.quote}</blockquote>}
+            </div>
+          ))}
+          {!sections.length && <span className="text-[13px] text-fg-muted">{b.title}</span>}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function Gallery({ b }: { b: Block }) {
+  const items = (b.props.items as [string, string, string | null, number][]) ?? [];
+  return (
+    <Card className="p-0">
+      <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill,minmax(${(b.props.minW as string) ?? '240px'},1fr))` }}>
+        {items.map(([cap, meta, bg, mode]) => {
+          const opt = mode === 3, has = bg !== null;
+          const img = opt ? '/assets/work/optima.webp' : '/assets/pcs-current-logo.png';
+          return (
+            <figure key={cap} className="flex flex-col gap-2.5">
+              <div className="relative flex items-center justify-center overflow-hidden rounded-[14px] shadow-[0_0_0_1px_rgba(34,49,61,.06),0_10px_24px_-14px_rgba(34,49,61,.3)] transition hover:-translate-y-[3px]"
+                style={{ aspectRatio: opt ? '16/10' : '4/3', background: has ? bg! : 'repeating-linear-gradient(135deg,#F2F4F6 0 12px,#ECEFF2 12px 24px)' }}>
+                {has ? (
+                  <div role="img" aria-label={cap} className="absolute bg-center bg-no-repeat"
+                    style={{ inset: opt ? 0 : '22% 26%', backgroundImage: `url(${img})`, backgroundSize: opt ? 'cover' : 'contain', filter: mode === 1 ? 'brightness(0) invert(1)' : mode === 2 ? 'grayscale(1) brightness(.35)' : undefined }} />
+                ) : <span className="text-xs text-fg-subtle">Coming in a later round</span>}
+              </div>
+              <figcaption className="flex justify-between gap-2.5 text-[12.5px]"><span className="font-medium">{cap}</span><span className="text-fg-subtle">{meta}</span></figcaption>
+            </figure>
+          );
+        })}
+        {!items.length && <span className="text-[13px] text-fg-muted">Coming in a later round</span>}
+      </div>
+    </Card>
+  );
+}
+
+function Palette({ b }: { b: Block }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const items = (b.props.items as [string, string, string][]) ?? [];
+  return (
+    <Card className="p-0" title={b.title}>
+      <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
+        {items.map(([name, hex, role], i) => {
+          const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255, lum = (r * 299 + g * 587 + bl * 114) / 1000;
+          return (
+            <button key={hex} type="button" onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); setCopied(hex); say(hex + ' copied'); setTimeout(() => setCopied((c) => (c === hex ? null : c)), 1600); }}
+              className="flex flex-col overflow-hidden rounded-[16px] bg-white text-left shadow-soft transition hover:-translate-y-[3px]">
+              <div className="flex items-end px-3 py-2.5" style={{ height: i === 0 ? 150 : 120, background: hex }}>
+                <span className="text-[11px] font-semibold transition-opacity" style={{ color: lum > 150 ? '#22313D' : '#FFFFFF', opacity: copied === hex ? 1 : 0 }}>Copied</span>
+              </div>
+              <div className="flex flex-col gap-1 px-3.5 pb-3.5 pt-3">
+                <span className="text-[13.5px] font-semibold">{name}</span>
+                <span className="text-xs tabular-nums text-fg-muted">{hex} · {r} {g} {bl}</span>
+                <span className="text-[11.5px] text-fg-subtle">{role}</span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
+function TypeSpecimen({ b }: { b: Block }) {
+  const items = (b.props.items as [string, string, string, string, number, string, string, string][]) ?? [];
+  return (
+    <Card className="bg-white px-[18px] py-1.5 shadow-card md:px-7">
+      <div className="flex flex-col">
+        {items.map(([name, role, sample, ff, fw, fs, ls, specs], i) => (
+          <div key={name} className={cx('grid items-center gap-x-8 gap-y-3 py-[22px] [grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))]', i && 'border-t border-line')}>
+            <span style={{ fontFamily: ff.includes('Fraunces') ? 'var(--font-fraunces)' : ff.includes('Josefin') ? 'var(--font-josefin)' : 'var(--font-instrument)', fontWeight: fw, fontSize: fs, letterSpacing: ls, lineHeight: 1.05 }}>{sample}</span>
+            <div className="flex flex-col gap-1"><span className="text-[13.5px] font-semibold">{name}</span><span className="text-[12.5px] text-fg-muted">{role}</span><span className="text-xs text-fg-subtle">{specs}</span></div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+const EXT: Record<string, string> = { PDF: 'bg-[#FBE9E7] text-[#B3402E]', ZIP: 'bg-tint-blue text-tint-blue-fg' };
+function Files({ b }: { b: Block }) {
+  const items = (b.props.items as [string, string, string][]) ?? [];
+  return (
+    <Card className="bg-white px-3 py-2 shadow-card md:px-4">
+      <div className="flex flex-col">
+        {items.map(([name, ext, meta], i) => (
+          <div key={name} className={cx('grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] px-2 py-3 transition hover:bg-wash', i && 'border-t border-line')}>
+            <span className={cx('flex h-10 w-9 items-end justify-center rounded-lg pb-[7px] text-[9.5px] font-bold tracking-[.04em]', EXT[ext] ?? 'bg-[#EEF0F3] text-fg-3')}>{ext}</span>
+            <div className="flex min-w-0 flex-col gap-0.5"><span className="truncate text-[13.5px] font-medium">{name}</span><span className="text-xs text-fg-subtle">{meta}</span></div>
+            <button type="button" onClick={() => say('Downloads connect to file storage later')} className="flex items-center gap-1.5 rounded-[9px] bg-white px-3 py-[7px] text-xs font-medium shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={14} />Download</button>
+          </div>
+        ))}
+        {!items.length && <span className="px-2 py-3 text-[13px] text-fg-muted">{b.title}</span>}
+      </div>
+    </Card>
+  );
+}
+
+function Timeline({ b }: { b: Block }) {
+  const items = (b.props.items as [string, string, string, number][]) ?? [];
+  return (
+    <Card className="bg-white p-5 shadow-card md:px-7 md:py-[26px]">
+      <div className="flex flex-col">
+        {items.map(([title, desc, at, s], i) => (
+          <div key={title} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-3.5">
+            <div className="flex flex-col items-center self-stretch">
+              <span className="mt-1 size-3 shrink-0 rounded-full" style={{ background: s === 2 ? '#44799A' : s === 1 ? '#FFFFFF' : '#DDE3E8', boxShadow: s === 1 ? '0 0 0 3px #44799A, 0 0 0 7px rgba(68,121,154,.15)' : undefined }} />
+              <span className="my-1 w-[1.5px] flex-1" style={{ background: i === items.length - 1 ? 'transparent' : s === 2 ? '#44799A' : '#E6EAEE' }} />
+            </div>
+            <div className="flex flex-col gap-1 pb-[22px]"><span className={cx('text-sm font-semibold', s === 0 && 'text-fg-muted')}>{title}</span><span className="text-[13px] leading-[1.55] text-fg-muted">{desc}</span></div>
+            <span className={cx('whitespace-nowrap pt-0.5 text-xs', s === 1 ? 'text-primary' : 'text-fg-subtle')}>{at}</span>
+          </div>
+        ))}
+        {!items.length && <span className="text-[13px] text-fg-muted">{b.title}</span>}
+      </div>
+    </Card>
+  );
+}
+
+function Placeholder({ b, icon }: { b: Block; icon: ReactNode }) {
+  return (
+    <Card title={b.title}>
+      <div className="flex aspect-[16/7] items-center justify-center gap-2 rounded-[14px] bg-wash text-[13px] text-fg-subtle">{icon}{b.sub}</div>
+    </Card>
+  );
+}
+
+/** Renders one block. Overview-only blocks (hero/activity/team/review) are laid out by PortalPage. */
+export function BlockView({ b, ctx }: { b: Block; ctx: BlockCtx }) {
+  switch (b.type) {
+    case 'doc': return <Doc b={b} wide={ctx.wide} />;
+    case 'gallery': return <Gallery b={b} />;
+    case 'palette': return <Palette b={b} />;
+    case 'type': return <TypeSpecimen b={b} />;
+    case 'files': return <Files b={b} />;
+    case 'timeline': return <Timeline b={b} />;
+    case 'readout': {
+      const v = (b.props as Any).variant;
+      if (v === 'color') return <ColorReadout wide={ctx.wide} />;
+      if (v === 'language') return <LanguageReadout wide={ctx.wide} />;
+      return <Card title={b.title}><span className="text-[13px] text-fg-muted">{b.sub}</span></Card>;
+    }
+    case 'text': return <Card title={b.title}>{typeof b.props.body === 'string' && <p className="text-[15px] leading-[1.75] text-fg-2">{b.props.body}</p>}</Card>;
+    case 'embed': return <Placeholder b={b} icon={<FrameCorners size={18} />} />;
+    case 'video': return <Placeholder b={b} icon={<Play size={18} />} />;
+    default: return null;
+  }
+}
+
+export const ExternalHint = () => <ArrowSquareOut size={13} className="inline" />;

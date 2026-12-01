@@ -6,6 +6,7 @@
 // pages reference that is over 200 KB is resized to at most 2400px wide and re-encoded
 // as WebP, and the copied HTML points at the WebP. Every <img> except the logo also gets
 // loading="lazy", so off-screen images don't hold up the first screen.
+// The site's "Client login" links are pointed at the real /login page.
 import { cpSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +25,8 @@ const MIN_BYTES = 200 * 1024;
 
 rmSync(join(pub, 'assets'), { recursive: true, force: true });
 cpSync(join(design, 'assets'), join(pub, 'assets'), { recursive: true });
-for (const f of ['support.js', 'image-slot.js']) cpSync(join(design, f), join(pub, f));
+// Client Portal.dc.html + colorAudit.js are loaded by the prototype's own (now unused) portal screen.
+for (const f of ['support.js', 'image-slot.js', 'colorAudit.js', 'Client Portal.dc.html']) cpSync(join(design, f), join(pub, f));
 
 const html = PAGES.map(([src]) => readFileSync(join(design, src), 'utf8'));
 const refs = new Set(html.flatMap((s) => s.match(/assets\/[\w./-]+\.(?:png|jpe?g)/g) ?? []));
@@ -52,6 +54,8 @@ PAGES.forEach(([, out], i) => {
   let s = html[i];
   for (const [from, to] of swaps) s = s.split(from).join(to);
   s = s.replace(/<img (?![^>]*\bloading=)(?![^>]*logo-nineacre)/g, '<img loading="lazy" decoding="async" ');
+  // "Client login" goes to the real sign-in (/login) instead of the prototype's mock screen.
+  s = s.split('href="#/login" onClick="{{ goLogin }}"').join('href="/login"').split('href="#/login"').join('href="/login"');
   writeFileSync(join(pub, out), s);
 });
 

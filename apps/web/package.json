@@ -12,7 +12,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@nineacre/color": "workspace:*",
+    "@nineacre/db": "workspace:*",
     "@nineacre/ui": "workspace:*",
+    "@phosphor-icons/react": "^2.1.10",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

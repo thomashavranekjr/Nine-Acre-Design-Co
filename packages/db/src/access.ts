@@ -1,0 +1,118 @@
+// What each role is allowed to read (spec §2, §4, §6).
+//
+// The client portal reads ONLY through the client* functions below. They are the
+// stand-in for Supabase row-level security: a client can read published Version
+// snapshots of client-visible pages on projects they belong to — never drafts,
+// internal pages, unpublished edits or team notes. access.test.ts tries to break this.
+import { latestVersion, pageStatus } from './status';
+import type { Activity, Block, Comment, DB, ID, Page, Project, ReviewItem, User } from './types';
+
+export class AccessDenied extends Error {}
+
+export const userById = (db: DB, id: ID) => db.users.find((u) => u.id === id);
+
+export const membershipOf = (db: DB, projectId: ID, userId: ID) =>
+  db.projects.find((p) => p.id === projectId)?.members.find((m) => m.userId === userId && !m.pending);
+
+export const isStudio = (u: User | undefined): boolean => !!u && u.kind === 'studio';
+
+/** Studio users see every project; client users only the ones they're a member of. */
+export function canOpenProject(db: DB, user: User, projectId: ID) {
+  if (!db.projects.some((p) => p.id === projectId)) return false;
+  return isStudio(user) || !!membershipOf(db, projectId, user.id);
+}
+
+export function projectsFor(db: DB, user: User): Project[] {
+  return db.projects.filter((p) => canOpenProject(db, user, p.id));
+}
+
+function assertClientAccess(db: DB, user: User, projectId: ID) {
+  // Studio users reach this code through "Client preview", which passes the client user
+  // being impersonated, so a real request always carries a client user here.
+  if (!canOpenProject(db, user, projectId)) throw new AccessDenied('No access to ' + projectId);
+}
+
+export interface ClientPage {
+  id: ID;
+  slug: string;
+  label: string;
+  group: string;
+  icon: string;
+  intro?: string;
+  meta?: string[];
+  version: number;
+  publishedAt: string;
+  blocks: Block[];
+}
+
+const clientVisible = (p: Page) => p.visibility === 'client' && p.versions.length > 0;
+
+/** Published pages only, each as its latest Version snapshot. Draft edits never leave here. */
+export function clientPages(db: DB, user: User, projectId: ID): ClientPage[] {
+  assertClientAccess(db, user, projectId);
+  return db.pages
+    .filter((p) => p.projectId === projectId && clientVisible(p))
+    .sort((a, b) => a.order - b.order)
+    .map((p) => {
+      const v = latestVersion(p)!;
+      return {
+        id: p.id, slug: p.slug, label: p.label, group: p.group, icon: p.icon, intro: p.intro, meta: p.meta,
+        version: v.n, publishedAt: v.publishedAt, blocks: structuredClone(v.blocks),
+      };
+    });
+}
+
+/** Count of pages a client can't see (drafts + internal), for the Studio preview note. */
+export function hiddenPageCount(db: DB, projectId: ID) {
+  return db.pages.filter((p) => p.projectId === projectId && !clientVisible(p)).length;
+}
+
+const pageIsClientVisible = (db: DB, pageId: ID) => {
+  const p = db.pages.find((x) => x.id === pageId);
+  return !!p && clientVisible(p);
+};
+
+export function clientReviews(db: DB, user: User, projectId: ID): ReviewItem[] {
+  assertClientAccess(db, user, projectId);
+  return db.reviews.filter((r) => r.projectId === projectId && pageIsClientVisible(db, r.pageId));
+}
+
+export function clientComments(db: DB, user: User, projectId: ID, pageId: ID): Comment[] {
+  assertClientAccess(db, user, projectId);
+  if (!pageIsClientVisible(db, pageId)) return [];
+  return db.comments.filter((c) => c.projectId === projectId && c.pageId === pageId && c.visibility === 'client');
+}
+
+export function clientActivity(db: DB, user: User, projectId: ID): Activity[] {
+  assertClientAccess(db, user, projectId);
+  return db.activity
+    .filter((a) => a.projectId === projectId && a.audience === 'client')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Approvers and client admins can decide on reviews; viewers only read. */
+export function canDecideReviews(db: DB, user: User, projectId: ID) {
+  const m = membershipOf(db, projectId, user.id);
+  return !!m && (m.role === 'Client admin' || m.role === 'Approver');
+}
+
+// ---- Studio-side helpers -------------------------------------------------------------
+
+export const pagesOf = (db: DB, projectId: ID) =>
+  db.pages.filter((p) => p.projectId === projectId).sort((a, b) => a.order - b.order);
+
+export const dirtyPages = (db: DB, projectId: ID) =>
+  pagesOf(db, projectId).filter((p) => {
+    const s = pageStatus(p);
+    return s === 'changes' || s === 'draft';
+  });
+
+export const openReviews = (db: DB, projectId: ID) =>
+  db.reviews.filter((r) => r.projectId === projectId && r.status === 'open' && pageIsClientVisible(db, r.pageId));
+
+export const clientMembers = (db: DB, projectId: ID) => {
+  const p = db.projects.find((x) => x.id === projectId);
+  return (p?.members ?? [])
+    .map((m) => ({ m, u: userById(db, m.userId) }))
+    .filter((x): x is { m: typeof x.m; u: User } => !!x.u && x.u.kind === 'client');
+};

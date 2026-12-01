@@ -1,0 +1,1121 @@
+{
+ "projects": {
+  "pcs": {
+   "name": "Portersville Christian School",
+   "short": "Portersville CS",
+   "mono": "PCS",
+   "accent": "#1E3557",
+   "engagement": "Brand Identity & Strategy",
+   "domain": "brand.ourpcs.org",
+   "user": "Anna Rhoden",
+   "userInit": "AR",
+   "userRole": "Guidance Office",
+   "phase": 2,
+   "phases": [
+    "Discover",
+    "Define",
+    "Design",
+    "Deliver"
+   ],
+   "phaseState": "Round 1",
+   "team": [
+    {
+     "name": "Thomas Havranek",
+     "role": "Nine Acre · Lead designer",
+     "init": "TH",
+     "bg": "#44799A",
+     "fg": "#FFFFFF"
+    },
+    {
+     "name": "Anna Rhoden",
+     "role": "Day-to-day contact",
+     "init": "AR",
+     "bg": "#DCE6EE",
+     "fg": "#22313D"
+    },
+    {
+     "name": "Mike McDonald",
+     "role": "Head Administrator",
+     "init": "MM",
+     "bg": "#E8E2D4",
+     "fg": "#5A4A2A"
+    }
+   ],
+   "nav": [
+    {
+     "label": "Project",
+     "items": [
+      [
+       "overview",
+       "Overview",
+       "◎"
+      ],
+      [
+       "reviews",
+       "Reviews",
+       "✓"
+      ],
+      [
+       "timeline",
+       "Timeline",
+       "→"
+      ]
+     ]
+    },
+    {
+     "label": "Brand system",
+     "items": [
+      [
+       "audit",
+       "Brand audit",
+       "¶"
+      ],
+      [
+       "story",
+       "Story & messaging",
+       "“"
+      ],
+      [
+       "logo",
+       "Logo suite",
+       "◆"
+      ],
+      [
+       "color",
+       "Color",
+       "◐"
+      ],
+      [
+       "type",
+       "Typography",
+       "Aa"
+      ],
+      [
+       "athletics",
+       "Athletics marks",
+       "★"
+      ]
+     ]
+    },
+    {
+     "label": "Resources",
+     "items": [
+      [
+       "files",
+       "Files",
+       "↓"
+      ]
+     ]
+    }
+   ],
+   "reviews": [
+    {
+     "id": "p1",
+     "title": "Secondary lockups",
+     "meta": "Logo suite · 6 lockups",
+     "round": "Round 1",
+     "img": "assets/pcs-current-logo.png",
+     "pbg": "#F2F4F6",
+     "fit": "contain"
+    },
+    {
+     "id": "p2",
+     "title": "Core palette",
+     "meta": "Color · Core + supporting",
+     "round": "Round 2",
+     "sw": [
+      "#1E3557",
+      "#C9A43B",
+      "#6E9CC8",
+      "#EDEAE3",
+      "#1C2430"
+     ]
+    },
+    {
+     "id": "p3",
+     "title": "Athletics wordmark",
+     "meta": "Athletics · Primary",
+     "round": "Round 1",
+     "img": "assets/pcs-current-logo.png",
+     "pbg": "#1E3557",
+     "fit": "contain"
+    }
+   ],
+   "activity": [
+    [
+     "TH",
+     "Thomas posted secondary lockups for review",
+     "Today, 9:14 AM"
+    ],
+    [
+     "MM",
+     "Dr. McDonald approved Story & messaging",
+     "Yesterday"
+    ],
+    [
+     "TH",
+     "Brand audit summary published",
+     "Nov 18"
+    ],
+    [
+     "AR",
+     "Anna left 3 comments on the palette",
+     "Nov 16"
+    ]
+   ],
+   "sections": {
+    "timeline": {
+     "title": "Timeline",
+     "intro": "Approximate, and flexible to fit both teams’ schedules.",
+     "blocks": [
+      {
+       "t": "timeline",
+       "span": 12,
+       "items": [
+        [
+         "Kickoff",
+         "Goals, contacts, and how we’ll work together.",
+         "Oct 6",
+         2
+        ],
+        [
+         "Brand audit",
+         "Every current material gathered and reviewed objectively.",
+         "Oct 20",
+         2
+        ],
+        [
+         "Story & messaging",
+         "Mission, vision, and values expressed as one clear story.",
+         "Nov 10",
+         2
+        ],
+        [
+         "Design · Round 1",
+         "Logo suite extended, color and type explored.",
+         "Now",
+         1
+        ],
+        [
+         "Design · Round 2",
+         "Refinements based on your feedback.",
+         "Dec",
+         0
+        ],
+        [
+         "Deliver",
+         "Living brand portal and every final file.",
+         "Jan",
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "audit": {
+     "title": "Brand language audit",
+     "intro": "An organized readout of how PCS currently describes itself, across institutional copy and alumni, parent, and student voices.",
+     "meta": [
+      "Readout · Language audit",
+      "Prepared by Nine Acre Design Co."
+     ],
+     "readout": true,
+     "blocks": []
+    },
+    "story": {
+     "title": "Story & messaging",
+     "intro": "The school’s established mission, vision, and values, expressed as one clear story.",
+     "meta": [
+      "Approved Nov 24",
+      "By Dr. Mike McDonald"
+     ],
+     "blocks": [
+      {
+       "t": "doc",
+       "span": 12,
+       "sections": [
+        {
+         "h": "Brand story",
+         "p": [
+          "Portersville Christian School exists to partner with families in raising up students who know Christ, love learning, and serve others well."
+         ]
+        },
+        {
+         "h": "Positioning",
+         "p": [
+          "For families seeking a Christ-centered education, PCS offers academic excellence within a close, caring community where every student is known."
+         ]
+        },
+        {
+         "h": "Voice",
+         "p": [
+          "Warm, confident, and sincere. We speak plainly, celebrate students, and let our values show through what we do."
+         ],
+         "quote": "Known, loved, and prepared."
+        },
+        {
+         "h": "Key messages",
+         "p": [
+          "Every student is known. Faith shapes everything we do. Excellence is an act of worship. Our community is a family."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "logo": {
+     "title": "Logo suite",
+     "intro": "The current PCS logo, retained and extended into a flexible suite for every use.",
+     "meta": [
+      "Round 1 · In review"
+     ],
+     "blocks": [
+      {
+       "t": "gallery",
+       "span": 12,
+       "minW": "240px",
+       "items": [
+        [
+         "Primary",
+         "Full color",
+         "#F2F4F6",
+         0
+        ],
+        [
+         "Primary reversed",
+         "On navy",
+         "#1E3557",
+         1
+        ],
+        [
+         "One color",
+         "Navy",
+         "#FFFFFF",
+         2
+        ],
+        [
+         "Horizontal lockup",
+         "Draft",
+         "#F2F4F6",
+         0
+        ],
+        [
+         "Icon",
+         "Draft",
+         "#EDEAE3",
+         0
+        ],
+        [
+         "Social avatar",
+         "Draft",
+         "#C9A43B",
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "color": {
+     "title": "Color palette audit",
+     "intro": "An objective look at the colors PCS currently uses: what they are, how much they vary, and how well they work together.",
+     "meta": [
+      "Readout · Current state",
+      "Prepared by Nine Acre Design Co."
+     ],
+     "blocks": []
+    },
+    "type": {
+     "title": "Typography",
+     "intro": "A classic serif for headlines paired with a clean sans for everything else.",
+     "meta": [
+      "Round 1 · Draft"
+     ],
+     "blocks": [
+      {
+       "t": "type",
+       "span": 12,
+       "items": [
+        [
+         "Fraunces Light",
+         "Display · Headlines",
+         "Known, loved, prepared.",
+         "'Fraunces',serif",
+         300,
+         "clamp(34px,3.4vw,52px)",
+         "-.03em",
+         "48 / 52 · −3% tracking"
+        ],
+        [
+         "Instrument Sans",
+         "Text · Body and UI",
+         "Every student is known.",
+         "'Instrument Sans',sans-serif",
+         400,
+         "24px",
+         "-.01em",
+         "16 / 26 · 0% tracking"
+        ],
+        [
+         "Josefin Sans Bold",
+         "Labels · Small caps",
+         "ADMISSIONS · ATHLETICS",
+         "'Josefin Sans',sans-serif",
+         700,
+         "16px",
+         ".22em",
+         "11 / 16 · +22% tracking"
+        ]
+       ]
+      }
+     ]
+    },
+    "athletics": {
+     "title": "Athletics marks",
+     "intro": "Spirit marks that connect athletics back to the core identity.",
+     "meta": [
+      "Round 1 · Exploring"
+     ],
+     "blocks": [
+      {
+       "t": "gallery",
+       "span": 12,
+       "minW": "220px",
+       "items": [
+        [
+         "Primary athletic mark",
+         "Concept A",
+         "#1E3557",
+         1
+        ],
+        [
+         "Wordmark",
+         "Concept A",
+         "#F2F4F6",
+         0
+        ],
+        [
+         "Jersey application",
+         "Placeholder",
+         null,
+         0
+        ],
+        [
+         "Apparel",
+         "Placeholder",
+         null,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "files": {
+     "title": "Files",
+     "intro": "Every working and final file, organized and ready to download.",
+     "blocks": [
+      {
+       "t": "files",
+       "span": 12,
+       "items": [
+        [
+         "PCS-Brand-Audit.pdf",
+         "PDF",
+         "4.2 MB · Nov 18"
+        ],
+        [
+         "PCS-Story-and-Messaging.pdf",
+         "PDF",
+         "1.1 MB · Nov 24"
+        ],
+        [
+         "PCS-Logo-Suite-R1.zip",
+         "ZIP",
+         "18.6 MB · Today"
+        ],
+        [
+         "PCS-Palette-R2.ase",
+         "ASE",
+         "12 KB · Nov 16"
+        ],
+        [
+         "PCS-Type-Specimen.pdf",
+         "PDF",
+         "2.3 MB · Nov 14"
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "optima": {
+   "name": "Optima Analytics",
+   "short": "Optima",
+   "mono": "OA",
+   "accent": "#2C6E63",
+   "engagement": "Internal Product Development",
+   "domain": "ops.optima-analytics.com",
+   "user": "Jordan Ellis",
+   "userInit": "JE",
+   "userRole": "Director of Operations",
+   "phase": 2,
+   "phases": [
+    "Shape",
+    "Prove",
+    "Design",
+    "Build"
+   ],
+   "phaseState": "Sprint 3",
+   "team": [
+    {
+     "name": "Thomas Havranek",
+     "role": "Nine Acre · Product lead",
+     "init": "TH",
+     "bg": "#44799A",
+     "fg": "#FFFFFF"
+    },
+    {
+     "name": "Jordan Ellis",
+     "role": "Product owner",
+     "init": "JE",
+     "bg": "#D8E8E4",
+     "fg": "#1F4F47"
+    },
+    {
+     "name": "Priya Shah",
+     "role": "Ops analyst",
+     "init": "PS",
+     "bg": "#EDE4F3",
+     "fg": "#4B3366"
+    },
+    {
+     "name": "Sam Ortiz",
+     "role": "Engineering",
+     "init": "SO",
+     "bg": "#E6EAEE",
+     "fg": "#22313D"
+    }
+   ],
+   "nav": [
+    {
+     "label": "Project",
+     "items": [
+      [
+       "overview",
+       "Overview",
+       "◎"
+      ],
+      [
+       "reviews",
+       "Reviews",
+       "✓"
+      ],
+      [
+       "roadmap",
+       "Roadmap",
+       "→"
+      ]
+     ]
+    },
+    {
+     "label": "Product",
+     "items": [
+      [
+       "strategy",
+       "Product strategy",
+       "¶"
+      ],
+      [
+       "prototype",
+       "Prototype",
+       "▦"
+      ],
+      [
+       "research",
+       "Usability findings",
+       "◉"
+      ]
+     ]
+    },
+    {
+     "label": "Resources",
+     "items": [
+      [
+       "files",
+       "Files",
+       "↓"
+      ]
+     ]
+    }
+   ],
+   "reviews": [
+    {
+     "id": "o1",
+     "title": "Dashboard · Home",
+     "meta": "Prototype · 4 screens",
+     "round": "Sprint 3",
+     "img": "assets/work/optima.png",
+     "pbg": "#E9EEF0",
+     "fit": "cover"
+    },
+    {
+     "id": "o2",
+     "title": "Report builder flow",
+     "meta": "Prototype · 7 screens",
+     "round": "Sprint 3",
+     "pbg": "#F2F4F6"
+    }
+   ],
+   "activity": [
+    [
+     "TH",
+     "Thomas shared the report builder flow",
+     "Today, 11:02 AM"
+    ],
+    [
+     "PS",
+     "Priya finished 5 usability sessions",
+     "Yesterday"
+    ],
+    [
+     "JE",
+     "Jordan approved the product strategy",
+     "Nov 20"
+    ]
+   ],
+   "sections": {
+    "roadmap": {
+     "title": "Roadmap",
+     "intro": "Sprints are approximate and adjust as we learn.",
+     "blocks": [
+      {
+       "t": "timeline",
+       "span": 12,
+       "items": [
+        [
+         "Shape",
+         "Business and product strategy for the ops tool.",
+         "Oct",
+         2
+        ],
+        [
+         "Prove",
+         "Problem/solution fit with the ops team.",
+         "Oct",
+         2
+        ],
+        [
+         "Design · Sprint 3",
+         "Dashboard and report builder, tested with users.",
+         "Now",
+         1
+        ],
+        [
+         "Build · Sprint 4–6",
+         "Engineering and staged rollout.",
+         "Dec–Jan",
+         0
+        ],
+        [
+         "Launch",
+         "Deployed to your environment.",
+         "Feb",
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "strategy": {
+     "title": "Product strategy",
+     "intro": "What we’re building, for whom, and in what order.",
+     "meta": [
+      "Approved Nov 20"
+     ],
+     "blocks": [
+      {
+       "t": "doc",
+       "span": 12,
+       "sections": [
+        {
+         "h": "The problem",
+         "p": [
+          "Weekly reporting takes the ops team roughly a day and a half, stitched together from four spreadsheets."
+         ]
+        },
+        {
+         "h": "Who it’s for",
+         "p": [
+          "Ops analysts who build reports, and the leaders who read them every Monday."
+         ]
+        },
+        {
+         "h": "What we’ll build first",
+         "p": [
+          "A live dashboard and a guided report builder. Exports and scheduling follow once the core flow is proven."
+         ],
+         "quote": "From a day and a half to under an hour."
+        }
+       ]
+      }
+     ]
+    },
+    "prototype": {
+     "title": "Prototype",
+     "intro": "Current screens from Sprint 3.",
+     "meta": [
+      "Sprint 3 · In review"
+     ],
+     "blocks": [
+      {
+       "t": "gallery",
+       "span": 12,
+       "minW": "300px",
+       "items": [
+        [
+         "Dashboard · Home",
+         "Sprint 3",
+         "#E9EEF0",
+         3
+        ],
+        [
+         "Report builder · Step 1",
+         "Sprint 3",
+         null,
+         0
+        ],
+        [
+         "Report builder · Preview",
+         "Sprint 3",
+         null,
+         0
+        ]
+       ]
+      }
+     ]
+    },
+    "research": {
+     "title": "Usability findings",
+     "intro": "Five moderated sessions with the ops team.",
+     "meta": [
+      "Published yesterday",
+      "By Priya Shah"
+     ],
+     "blocks": [
+      {
+       "t": "doc",
+       "span": 12,
+       "sections": [
+        {
+         "h": "What worked",
+         "p": [
+          "Every participant found the weekly summary within ten seconds."
+         ]
+        },
+        {
+         "h": "What tripped people up",
+         "p": [
+          "Three of five missed the filter panel. Date ranges were confusing when spanning months."
+         ]
+        },
+        {
+         "h": "What we’re changing",
+         "p": [
+          "Filters move inline above the chart, and date ranges get presets for common periods."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "files": {
+     "title": "Files",
+     "intro": "Working files and handoff documents.",
+     "blocks": [
+      {
+       "t": "files",
+       "span": 12,
+       "items": [
+        [
+         "Optima-Product-Strategy.pdf",
+         "PDF",
+         "1.8 MB · Nov 20"
+        ],
+        [
+         "Usability-Findings-S3.pdf",
+         "PDF",
+         "2.6 MB · Yesterday"
+        ],
+        [
+         "Prototype-S3.fig",
+         "FIG",
+         "Link · Today"
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "languageReadout": {
+  "haven": [
+   {
+    "name": "Christian Foundation",
+    "summary": "A biblical worldview, an identity rooted in Christ, and spiritual growth in a nurturing community.",
+    "links": [
+     {
+      "l": "Mission",
+      "c": "b"
+     },
+     {
+      "l": "Community",
+      "c": "p"
+     },
+     {
+      "l": "Partnership",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "At the end of the day all earthly possessions return to dust. I could easily have gotten caught up in the rat race reaching for things that ultimately don't matter. Only by the grace of God and being taught with a biblical worldview I try to focus on my treasures in heaven and not earth.",
+       "\"It has provided a space and opportunity for me to grow and mature in my own faith, fellowship with other believers, and focus on that which is good, true, and beautiful.\"",
+       "the school desires to build and strengthen each student in a Christ-centered and nurturing community.",
+       "\"Families should consider PCS because we live in a world that is trying to tear down the family and destroy our kid's self-image and values. Children, as well as adults, need someone to speak truth into their lives, to build them up and equip them to face the world and then win the battles that they are going to face every day. That's what we do here. And we do it in a setting where kids get a great education and a fantastic overall school experience. One of the best decisions I ever made was to send my kids to PCS. Not just my kids, but my whole family has been transformed by our experience here.\"",
+       "a strong foundation in my identity in Christ and my work ethic for studying",
+       "\"I got to grow in my walk with Christ while doing it with my friends.\"",
+       "\"always being reminded about God and His love and mercy for us and this is something I will take into my everyday life.\"",
+       "a distinctively Christian, academically excellent education.",
+       "students who have a passion for God and will make disciples for Christ.",
+       "A safe family atmosphere"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Freedom of Religion",
+    "summary": "The founding story: a school started so students could freely pray and worship.",
+    "links": [],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "The Supreme Court decision removing prayer from public schools on the grounds that it violated the separation of church and state was the catalyst for starting a school in a church basement for 26 students. For more than 60 years, the school has provided a place where students can learn, pray, grow intellectually, physically and spiritually, and worship Jesus as their Savior.",
+       "founded the school to be a place where students could freely pray, talk about their faith in Christ, and worship God."
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Reflect Christ's Goodness",
+    "summary": "Faith expressed outwardly through conduct and performance.",
+    "links": [],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "glorify Him through performance.",
+       "reflect Christ through kindness, integrity, humility, leadership, and service."
+      ]
+     }
+    ]
+   }
+  ],
+  "prepared": [
+   {
+    "name": "Well rounded adults, Christians. Prepared for the world.",
+    "summary": "Graduates whose faith, character, and skills hold up beyond PCS.",
+    "links": [
+     {
+      "l": "Mission",
+      "c": "b"
+     },
+     {
+      "l": "Character/Integrity",
+      "c": "p"
+     },
+     {
+      "l": "Servant Leadership",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "help students grow through service, academics, and leadership opportunities.",
+       "PCS graduates students who will be well-rounded adults, faithfully following Jesus in all aspects of their lives.",
+       "\"Learning what it means to have a proper Christian worldview.\"",
+       "I'm grateful for having grown up in a setting that helped me make wise decisions with my life from the start, during a time where my heart and mind were very moldable, so that I had a stronger foundation going into college when the tougher questions of life arose, I was not easily shaken.",
+       "It also taught me how to deal with all types of people.",
+       "After being out of Portersville and into the workforce, you find out that the rest of the world is not such a kind place and it is nice to have a strong background and faith before being turned out into the world.",
+       "If you asked my 17 year old self if I appreciated being at PCS I would have told you NO. I felt I was restricted because of the small school and limitations that came with it. But my focus was on worldly training and experiences. I am thankful for my parents wisdom in sending me to PCS. Without a doubt PCS was a key factor into the adult I have become and helped set a firm foundation so I can rest in the saving grace of Christ. It didn't take me much time after graduation to see the blessings that were provided for me as I went through college. I was raised and trained differently and that was a gift. It took me a few more years to really understand and see God's divine providence in my life. I'm thankful hindsight is 20/20 and I can see that everything works together for God's glory.",
+       "Lovingly and graciously defends and shares their faith, especially to those who are different.",
+       "Able to know why and explain what they believe.",
+       "using their gifts and skills to share the love of Christ.",
+       "Desire to reflect God's holiness, which starts with teaching students what \"The Good\" really means; must be well-rounded: body + mind + spirit"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Life after graduation",
+    "summary": "Readiness for college, career, and the next stage of life.",
+    "links": [],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "to equip them with the knowledge, skills, discipline, and confidence needed for life after graduation.",
+       "prepares students for success beyond graduation through challenging coursework, personalized guidance, and meaningful learning experiences.",
+       "PCS prepared her well for writing in college and beyond.",
+       "Ready for the next stage of their life; emotionally, academically, spiritually, vocationally"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Life Skills beyond school",
+    "summary": "Practical competence: communication, problem-solving, and financial responsibility.",
+    "links": [
+     {
+      "l": "Critical Thinking",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "Communicates clearly; can write well; can interview; able to resolve conflict",
+       "how to calculate further expenses like a car or house from consumer math.\"",
+       "Has basic life skills, including fiscal responsibility; able to solve problems"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Curiosity and a love of learning",
+    "summary": "Foundational skills and curiosity, mostly in the elementary years.",
+    "links": [
+     {
+      "l": "Creativity/Beauty of Creation",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "The elementary years lay the foundation for lifelong learning. At PCS, students build strong skills in reading, writing, mathematics, science, and critical thinking in a nurturing environment that fosters curiosity, confidence, and a love of learning."
+      ]
+     }
+    ]
+   }
+  ],
+  "values": [
+   {
+    "name": "Character/Integrity",
+    "from": "Well rounded adults",
+    "summary": "Integrity, kindness, diligence, role-modeling",
+    "links": [
+     {
+      "l": "Well rounded adults",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "lead with integrity as they grow and develop in their Christian character.",
+       "lifelong learners who are diligent and dependable in setting goals and working towards those goals.",
+       "\"Be nice, you never know what somebody is going through.\"",
+       "Matt expressed that he wishes to be a positive role model because, too often in our culture today, negative role models are highlighted more frequently than positive role models.",
+       "\"that it is easy to not like someone, but you need to love everyone for there has never been a need and to enjoy every moment even in the hard times.\"",
+       "\"Whatever you do, work at it with all your heart, as working for the Lord, not for men.\"",
+       "\"I want to lead others to greatness and teaching is the best way I know how.",
+       "encourage students' creativity, leadership, and character development"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Critical Thinking",
+    "from": "Life Skills beyond school",
+    "summary": "Discernment, problem-solving, thinking through a biblical lens",
+    "links": [
+     {
+      "l": "Life Skills beyond school",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "we challenge students to think critically and work diligently.",
+       "students develop critical-thinking and problem-solving skills while building a strong foundation for future success.",
+       "critical-thinking, communication, and problem-solving skills through college-preparatory courses, advanced classes, and electives. Whether pursuing college, trade school, entrepreneurship, military service, or the workforce, graduates are equipped with the knowledge, confidence, and character to serve God in every area of life.",
+       "PCS gave me a biblical foundation in which I could institute critical thinking and filter the world through a biblical perspective.",
+       "Can discern; able to think critically and learn; is curious/inquisitive; values learning"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Servant Leadership",
+    "from": "Mission; Well rounded adults",
+    "summary": "Service to neighbors and community; outward focus",
+    "links": [
+     {
+      "l": "Mission",
+      "c": "b"
+     },
+     {
+      "l": "Well rounded adults",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "servant leadership.",
+       "an outward focus of service.",
+       "servant leader",
+       "serve their neighbors, their community, and the world. They use their gifts and skills to share the love of Christ."
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Creativity/Beauty of Creation",
+    "from": "Curiosity and a love of learning",
+    "summary": "Music as worship; looking deeper",
+    "links": [
+     {
+      "l": "Curiosity and a love of learning",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "Giving students the opportunity to participate in music opens the door for them to worship God and reflect on His wonderful gifts.",
+       "Never listen to music at face value, dig deeper.\""
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Community",
+    "from": "Christian Foundation",
+    "summary": "Supportive relationships; small classes; 7:1 ratio",
+    "links": [
+     {
+      "l": "Christian Foundation",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "Supportive Community",
+      "items": [
+       "as someone who doesn't consider themselves an academic, PCS provided an environment of teachers and students that was safe, encouraging and allowed me to develop physically, emotionally and spiritually.",
+       "\"the community and the people, some of whom I have been surrounded by for most of my life.\"",
+       "really solid community",
+       "\"I will miss the sense of community and being surrounded by like-minded people.\"",
+       "\"Being able to have good conversations with some faculty members.\"",
+       "I gained confidence in my abilities in sports, musicals, and serving because of the faculty who empowered me to do so.",
+       "PCS is a place where lives are transformed, not just the students, but the lives of the families and staff"
+      ]
+     },
+     {
+      "label": "Healthy student-to-teacher ratio",
+      "items": [
+       "small communities helps build lasting relationships with faculty and students",
+       "Student-to-teacher ratio: 7:1",
+       "Going to a small school was helpful in having me gain confidence in my ability to learn and speak about what I've learned. I also got a lot of public speaking practice because of the small class sizes.",
+       "Smaller class sizes"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Partnership",
+    "from": "Mission; Christian Foundation",
+    "summary": "Partnering with parents and churches",
+    "links": [
+     {
+      "l": "Mission",
+      "c": "b"
+     },
+     {
+      "l": "Christian Foundation",
+      "c": "p"
+     }
+    ],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "Faculty and staff come alongside parents",
+       "view partnering with families and churches as integral to our mission.",
+       "partner with parents"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Outcomes/Performance",
+    "from": "—",
+    "summary": "Scholarships; advanced coursework",
+    "links": [],
+    "groups": [
+     {
+      "label": "",
+      "items": [
+       "Scholarships awarded: 80-100% of our students pursuing college receive substantial scholarship funding",
+       "Advanced courses offered: advanced placement, dual credit, honors level"
+      ]
+     }
+    ]
+   }
+  ],
+  "obs": [
+   [
+    "Faith language appears in both pillars.",
+    "Most of the \"Well rounded adults\" theme, the largest theme in the readiness pillar, is about defending, explaining, and living out faith."
+   ],
+   [
+    "Distribution is uneven.",
+    "Community (11), Well rounded adults (11), Christian Foundation (10), and Character/Integrity (8) hold over half of all items. Curiosity (1), Creativity (2), Outcomes (2), Freedom of Religion (2), and Reflect Christ's Goodness (2) are thinly represented."
+   ],
+   [
+    "Testimonial voice is concentrated.",
+    "First-person alumni and parent testimony sits mostly in Christian Foundation, Well rounded adults, and Community. A recurring pattern is reflection in hindsight: the value of a PCS foundation becomes clear after graduation."
+   ],
+   [
+    "Quantitative proof is limited.",
+    "Measurable claims appear only in Outcomes/Performance (scholarships, advanced courses) and Community (7:1 ratio)."
+   ],
+   [
+    "Some vocabulary repeats across themes.",
+    "The terms in Reflect Christ's Goodness (kindness, integrity, humility, leadership, service) also appear in Character/Integrity and Servant Leadership. Life after graduation and Life Skills beyond school use closely related language."
+   ],
+   [
+    "Four groupings have no mapped relationships:",
+    "Life after graduation, Freedom of Religion, Reflect Christ's Goodness, and Outcomes/Performance."
+   ],
+   [
+    "The Mission connects to both pillars.",
+    "The Vision connects only to Prepared for Life, Well Rounded. Servant Leadership and Partnership are the only values linked both to the Mission and to a theme."
+   ]
+  ]
+ }
+}
