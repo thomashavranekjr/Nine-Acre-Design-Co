@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&amp;family=Josefin+Sans:wght@700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>@keyframes wwdSway{0%{transform:rotateX(-26deg) rotateY(-46deg)}100%{transform:rotateX(-22deg) rotateY(-30deg)}}@keyframes wwdPulse{0%,100%{transform:scale3d(1,1,1)}50%{transform:scale3d(1.045,1.045,1.045)}}@keyframes wwdGlow{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}@keyframes wwdTw{0%,100%{opacity:.12}50%{opacity:.85}}@media (prefers-reduced-motion: reduce){.wwd-sway{animation:none!important}}</style>
+</helmet>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#1C2933"></rect><g fill="#44799A"><rect x="60" y="60" width="24" height="24" rx="4"></rect><rect x="88" y="60" width="24" height="24" rx="4"></rect><rect x="116" y="60" width="24" height="24" rx="4"></rect><rect x="60" y="88" width="24" height="24" rx="4"></rect><rect x="88" y="88" width="24" height="24" rx="4" fill="#A9C4D6"></rect><rect x="116" y="88" width="24" height="24" rx="4"></rect><rect x="60" y="116" width="24" height="24" rx="4"></rect><rect x="88" y="116" width="24" height="24" rx="4"></rect><rect x="116" y="116" width="24" height="24" rx="4"></rect></g></svg></template>
+
+<section ref="{{ rSec }}" data-screen-label="What we do" style="position:relative;height:{{ secH }};background:{{ secBg }};color:#FFFFFF;font-family:var(--na-body,'Instrument Sans',sans-serif);font-weight:400">
+  <div ref="{{ rIn }}" onPointerDown="{{ cDown }}" style="touch-action:{{ cTouch }};position:{{ inPos }};top:0;height:{{ inH }};zoom:{{ fitZ }};background:#1C2933;transform:scale({{ blS }});transform-origin:50% 0;border-radius:{{ blR }}px;will-change:transform;box-sizing:border-box;overflow:hidden;padding:{{ inPadT }} clamp(20px,3.4vw,48px) clamp(16px,2.6vh,36px);display:flex;flex-direction:column;gap:{{ inGap }}">
+    <div style="position:absolute;right:-12vw;top:-10vh;width:64vw;height:64vw;border-radius:50%;background:radial-gradient(closest-side,rgba(68,121,154,.3),rgba(68,121,154,0));pointer-events:none"></div>
+    <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:{{ cosO }};transition:opacity 1.2s;background:radial-gradient(ellipse at 50% 46%,rgba(68,121,154,.38) 0%,rgba(36,56,72,.55) 38%,rgba(16,24,31,.96) 78%),#121B22">
+      <sc-for list="{{ stars }}" as="st" hint-placeholder-count="0"><span style="position:absolute;left:{{ st.x }}%;top:{{ st.y }}%;width:{{ st.s }}px;height:{{ st.s }}px;border-radius:50%;background:#DCE6EE;animation:wwdTw {{ st.dur }}s ease-in-out {{ st.dl }}s infinite"></span></sc-for>
+    </div>
+
+    <div style="position:relative;display:grid;grid-template-columns:{{ topCols }};opacity:{{ uiO }};pointer-events:{{ uiPE }};transition:opacity .6s;gap:16px clamp(20px,4vw,72px);align-items:center">
+      <div role="group" aria-label="Engagements" style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,18px);min-width:0">
+        <sc-for list="{{ rail }}" as="r" hint-placeholder-count="3">
+          <button type="button" onClick="{{ r.go }}" aria-pressed="{{ r.pressed }}" style="border:none;cursor:pointer;background:transparent;padding:0;text-align:left;display:flex;flex-direction:column;gap:9px;min-width:0;color:{{ r.c }};font-family:var(--na-body,'Instrument Sans',sans-serif);transition:color .3s;outline:none" style-hover="color:#FFFFFF" style-focus="outline:none">
+            <div style="height:2px;width:100%;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden"><div style="height:100%;width:{{ r.fill }}%;background:#A9C4D6;transition:width .3s"></div></div>
+            <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:clamp(12px,1.1vw,15px);font-weight:500;line-height:1.3;text-wrap:balance">{{ r.label }}</span><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.7">{{ r.count }}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <button type="button" onClick="{{ hdrGo }}" aria-pressed="{{ hdrPressed }}" style="display:{{ tglD }};justify-self:{{ tglJs }};border:none;cursor:pointer;align-items:center;gap:16px;padding:10px 10px 10px 22px;border-radius:999px;background:{{ hdrBg }};color:{{ hdrFg }};box-shadow:0 14px 40px rgba(0,0,0,.28), inset 0 0 0 1px rgba(169,196,214,.35);font-family:var(--na-body,'Instrument Sans',sans-serif);text-align:left;opacity:{{ hdrO }};visibility:{{ hdrVis }};transform:translateY({{ hdrY }}px);transition:opacity .45s, transform .45s cubic-bezier(.2,.8,.2,1), background .35s, color .35s, visibility .45s" style-hover="box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 0 0 1px #A9C4D6" style-focus="outline:2px solid #A9C4D6;outline-offset:3px">
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">{{ hdrLabel }}</span><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.7">{{ hdrSub }}</span></span>
+        <span style="width:40px;height:40px;border-radius:50%;background:#44799A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:18px;transform:rotate({{ hdrRot }}deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)">↻</span>
+      </button>
+    </div>
+
+    <div ref="{{ rMain }}" style="position:relative;flex:1;min-height:0;display:grid;grid-template-columns:{{ mainCols }};gap:clamp(20px,4vw,72px);align-items:center">
+      <div style="display:grid;align-items:{{ ovAlign }};min-height:0;opacity:{{ uiO }};pointer-events:{{ uiPE }};transition:opacity .6s">
+        <sc-for list="{{ ovs }}" as="ov" hint-placeholder-count="3">
+          <div style="grid-area:1/1;display:{{ ov.disp }};flex-direction:column;gap:clamp(12px,2vh,22px);opacity:{{ ov.o }};transform:translateY({{ ov.y }}px);pointer-events:{{ ov.pe }};visibility:{{ ov.vis }};transition:opacity .55s, transform .7s cubic-bezier(.2,.8,.2,1), visibility .55s">
+            <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#A9C4D6">{{ ov.kicker }}</span>
+            <span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:{{ ovFs }};line-height:.98;letter-spacing:-.04em;color:#FFFFFF;text-wrap:balance">{{ ov.label }}</span>
+            <p style="margin:0;font-size:{{ fwFs }};line-height:1.55;color:#C9D6DF;max-width:46ch">{{ ov.forWhom }}</p>
+            <div style="display:grid;grid-template-columns:{{ listCols }};gap:4px 20px;max-width:620px">
+              <sc-for list="{{ ov.items }}" as="it" hint-placeholder-count="0">
+                <button type="button" onClick="{{ it.go }}" style="border:none;cursor:pointer;background:transparent;text-align:left;display:flex;align-items:baseline;gap:10px;padding:{{ liPad }} 0;border-bottom:1px solid rgba(255,255,255,.1);color:#FFFFFF;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:{{ liFs }};font-weight:400;transition:color .25s" style-hover="color:#A9C4D6" style-focus="outline:2px solid #A9C4D6;outline-offset:2px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.14em;color:#7FAAC4;min-width:18px;flex-shrink:0">{{ it.n }}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:{{ liWs }}">{{ it.label }}</span></button>
+              </sc-for>
+            </div>
+            
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px"><sc-if value="{{ ov.hasLine }}" hint-placeholder-val="{{ false }}"><span style="font-size:13.5px;line-height:1.55;color:#A9C4D6;max-width:52ch">{{ ov.line }}</span></sc-if>
+            
+            <sc-if value="{{ ov.cta }}" hint-placeholder-val="{{ false }}"><a href="mailto:hello@nineacredesign.com" style="align-self:flex-start;font-size:14px;font-weight:500;padding:12px 22px;border-radius:999px;background:#44799A;color:#FFFFFF;text-decoration:none" style-hover="background:#5B8EAE;color:#FFFFFF">Start a project</a></sc-if></div>
+          </div>
+        </sc-for>
+        <div aria-live="polite" style="grid-area:1/1;display:{{ stDisp }};flex-direction:column;gap:clamp(12px,2vh,22px);opacity:{{ stO }};transform:translateX({{ stX }}px);pointer-events:{{ stPE }};visibility:{{ stVis }};transition:opacity .55s, transform .7s cubic-bezier(.2,.8,.2,1), visibility .55s">
+          
+          <span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(36px,min(4.4vw,8vh),80px);line-height:.98;letter-spacing:-.04em;color:#FFFFFF">Runs on a production-grade stack.</span>
+          <p style="margin:0;font-size:clamp(14px,1.2vw,17px);line-height:1.6;color:#C9D6DF;max-width:44ch">Every tool and product we build sits on the same modern foundation, with experienced people owning every layer.</p>
+          <div style="display:grid;grid-template-columns:{{ listCols }};gap:4px 20px;max-width:620px">
+            <sc-for list="{{ stackList }}" as="sk" hint-placeholder-count="0"><div style="display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#FFFFFF"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.14em;color:#A9C4D6;min-width:18px">{{ sk.n }}</span>{{ sk.label }}</div></sc-for>
+          </div>
+          <button type="button" onClick="{{ backStack }}" style="align-self:flex-start;border:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#FFFFFF;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:13px" style-hover="background:rgba(255,255,255,.16)" style-focus="outline:2px solid #A9C4D6;outline-offset:2px"><span style="width:22px;height:22px;border-radius:50%;background:#44799A;display:flex;align-items:center;justify-content:center;font-size:12px">↺</span>Back to services</button>
+        </div>
+        <div role="dialog" aria-label="{{ det.label }}" style="grid-area:1/1;display:{{ detDisp }};flex-direction:column;gap:clamp(12px,2vh,22px);opacity:{{ detO }};transform:translateX({{ detX }}px);pointer-events:{{ detPE }};visibility:{{ detVis }};transition:opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1), visibility .5s">
+          <button type="button" onClick="{{ closeDet }}" style="align-self:flex-start;border:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#FFFFFF;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:13px" style-hover="background:rgba(255,255,255,.16)" style-focus="outline:2px solid #A9C4D6;outline-offset:2px"><span style="width:22px;height:22px;border-radius:50%;background:#44799A;display:flex;align-items:center;justify-content:center;font-size:13px">←</span>{{ det.back }}</button>
+          <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#A9C4D6">Service {{ det.n }}</span>
+          <span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(36px,min(4.4vw,8vh),80px);line-height:.98;letter-spacing:-.04em;color:#FFFFFF">{{ det.label }}</span>
+          <p style="margin:0;font-size:clamp(15px,1.3vw,19px);line-height:1.6;color:#DCE6EE;max-width:40ch">{{ det.summary }}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);max-width:560px">
+            <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#A9C4D6">What you get</span>
+            <sc-for list="{{ det.gets }}" as="g" hint-placeholder-count="0"><div style="display:flex;gap:12px;align-items:baseline;padding:{{ liPad }} 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:{{ liFs }};line-height:1.45;color:#FFFFFF"><span style="width:6px;height:6px;border-radius:50%;background:#A9C4D6;flex-shrink:0;transform:translateY(-2px)"></span>{{ g }}</div></sc-for>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start;max-width:560px;padding:12px 16px;border-radius:14px;background:rgba(68,121,154,.22)"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#A9C4D6;white-space:nowrap;padding-top:2px">Why it matters</span><span style="font-size:13.5px;line-height:1.55;color:#FFFFFF">{{ det.why }}</span></div>
+          <sc-if value="{{ det.hasStack }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:560px">
+              <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#A9C4D6">Runs on</span>
+              <div style="display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ stack }}" as="c" hint-placeholder-count="0"><span style="padding:4px 10px;border-radius:999px;border:1px solid rgba(169,196,214,.35);font-size:11.5px;color:#DCE6EE">{{ c }}</span></sc-for></div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div ref="{{ rCube }}" style="position:relative;z-index:{{ cZ }};transform:translate({{ cTx }}px,{{ cTy }}px);transition:transform 1.3s cubic-bezier(.2,.8,.2,1);order:{{ cubeOrder }};height:{{ cubeH }};display:flex;align-items:center;justify-content:center;perspective:2200px">
+        <button type="button" onClick="{{ goCos }}" style="position:absolute;bottom:0;{{ exPos }};z-index:3;border:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(169,196,214,.3);color:#DCE6EE;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:13px;font-weight:500;white-space:nowrap;opacity:{{ exO }};visibility:{{ exVis }};transition:opacity .45s, visibility .45s, background .25s" style-hover="background:rgba(255,255,255,.14);color:#FFFFFF" style-focus="outline:2px solid #A9C4D6;outline-offset:3px"><span style="width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#A9C4D6,#44799A 70%);display:flex;align-items:center;justify-content:center;font-size:13px;color:#FFFFFF">✦</span>Explore the system</button>
+        <button type="button" onClick="{{ hdrGo }}" aria-pressed="{{ hdrPressed }}" style="display:{{ tglMD2 }};position:absolute;right:0;bottom:0;z-index:2;border:none;cursor:pointer;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:{{ hdrBg }};color:{{ hdrFg }};box-shadow:0 8px 24px rgba(0,0,0,.3), inset 0 0 0 1px rgba(169,196,214,.35);font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:13px;font-weight:500;opacity:{{ hdrO }};visibility:{{ hdrVis }};transition:opacity .4s, background .3s, color .3s, visibility .4s" style-focus="outline:2px solid #A9C4D6;outline-offset:3px"><span style="width:28px;height:28px;border-radius:50%;background:#44799A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px;transform:rotate({{ hdrRot }}deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)">↻</span>{{ hdrLabel }}</button>
+        <div style="position:absolute;left:50%;top:50%;width:{{ cbGlow }}px;height:{{ cbGlow }}px;margin:calc({{ cbGlow }}px / -2) 0 0 calc({{ cbGlow }}px / -2);border-radius:50%;background:radial-gradient(closest-side,rgba(68,121,154,.34),rgba(68,121,154,0));pointer-events:none;animation:{{ glowAnim }};opacity:{{ glowO }};transition:opacity .8s"></div>
+        <div style="position:relative;width:{{ cbS }}px;height:{{ cbS }}px;transform-style:preserve-3d;animation:{{ pulseAnim }}">
+        <div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translate3d(0,0,{{ cbTz }}px) scale3d({{ cbSc }},{{ cbSc }},{{ cbSc }}) rotateX({{ cbRx }}deg) rotateY({{ cbRy }}deg);transition:{{ cbTr }}">
+          <sc-for list="{{ cEdges }}" as="e" hint-placeholder-count="0"><div style="position:absolute;left:50%;top:50%;width:{{ e.w }}px;height:{{ e.h }}px;margin-top:{{ e.mt }}px;transform-origin:0 50%;transform:{{ e.tf }};background:{{ e.bg }};box-shadow:{{ e.sh }};opacity:{{ e.o }};transition:opacity .9s {{ e.d }}, background .5s, box-shadow .5s;pointer-events:none;border-radius:2px"></div></sc-for>
+          <sc-for list="{{ cubies }}" as="q" hint-placeholder-count="0">
+            <div onClick="{{ q.go }}" title="{{ q.title }}" style="position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:{{ q.tf }};transition:{{ q.tr }};cursor:{{ q.cur }}">
+              <div style="position:absolute;left:0;top:0;transform:{{ q.lt }};opacity:{{ q.lo }};transition:opacity .6s {{ q.d }};pointer-events:none"><span style="position:absolute;left:0;top:0;transform:translate(-50%,0);white-space:nowrap;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:{{ q.lfs }}px;font-weight:500;color:{{ q.lc }};text-shadow:0 2px 12px rgba(0,0,0,.6)">{{ q.label }}</span></div>
+              <sc-for list="{{ q.faces }}" as="fc" hint-placeholder-count="0"><div style="position:absolute;left:{{ q.h }}px;top:{{ q.h }}px;width:{{ q.c }}px;height:{{ q.c }}px;box-sizing:border-box;border-radius:{{ q.r }}px;background:{{ fc.bg }};border:1px solid {{ fc.bd }};box-shadow:{{ fc.sh }};transform:{{ fc.tf }};backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:{{ q.fs }}px;letter-spacing:.06em;color:{{ fc.tc }};transition:background .7s {{ q.d }}, border-color .7s {{ q.d }}, box-shadow .7s {{ q.d }}, color .5s">{{ fc.t }}</div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;inset:0;z-index:8;pointer-events:none;opacity:{{ cosO }};visibility:{{ cosVis }};transition:opacity .8s, visibility .8s">
+      <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);top:clamp(20px,4vh,40px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+        <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#A9C4D6">The Nine Acre system</span><span style="display:{{ cHintD }};font-size:13px;color:#9FB1BF">{{ cosHint }}</span></div>
+        <button type="button" onClick="{{ exitCos }}" style="pointer-events:auto;border:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(169,196,214,.3);color:#FFFFFF;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:13px;font-weight:500" style-hover="background:rgba(255,255,255,.16)" style-focus="outline:2px solid #A9C4D6;outline-offset:2px"><span style="width:26px;height:26px;border-radius:50%;background:#44799A;display:flex;align-items:center;justify-content:center;font-size:12px">✕</span>{{ cBackLbl }}</button>
+      </div>
+      <div aria-live="polite" style="position:absolute;left:{{ cpL }};bottom:{{ cpB }};width:{{ cpW }};max-height:{{ cpMH }};overflow:auto;pointer-events:auto;box-sizing:border-box;border-radius:{{ cpR }};background:rgba(18,27,34,.66);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(169,196,214,.2), 0 30px 80px rgba(0,0,0,.4);padding:{{ cpPad }};display:flex;flex-direction:column;gap:{{ cpGap }}">
+        <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#A9C4D6">{{ cd.kicker }}</span>
+        <span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(26px,2.4vw,36px);line-height:1.02;letter-spacing:-.03em;color:#FFFFFF;text-wrap:balance">{{ cd.title }}</span>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#C9D6DF">{{ cd.body }}</p>
+        <sc-if value="{{ cd.showGets }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{ cd.gets }}" as="g" hint-placeholder-count="0"><div style="display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;line-height:1.45;color:#FFFFFF"><span style="width:5px;height:5px;border-radius:50%;background:#A9C4D6;flex-shrink:0;transform:translateY(-2px)"></span>{{ g }}</div></sc-for>
+        </div></sc-if>
+        <sc-if value="{{ cd.hasLinks }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#A9C4D6">Connects to</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ cd.links }}" as="l" hint-placeholder-count="0"><button type="button" onClick="{{ l.go }}" style="border:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(68,121,154,.32);box-shadow:inset 0 0 0 1px rgba(169,196,214,.3);color:#FFFFFF;font-family:var(--na-body,'Instrument Sans',sans-serif);font-size:12.5px" style-hover="background:#44799A" style-focus="outline:2px solid #A9C4D6;outline-offset:2px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.12em;color:#A9C4D6">{{ l.n }}</span>{{ l.label }} →</button></sc-for></div>
+        </div></sc-if>
+        <sc-if value="{{ cd.hasEng }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#7F93A3;margin-right:4px">Part of</span><sc-for list="{{ cd.engs }}" as="en" hint-placeholder-count="0"><span style="padding:4px 10px;border-radius:999px;border:1px solid rgba(169,196,214,.3);font-size:11.5px;color:#DCE6EE">{{ en }}</span></sc-for></div></sc-if>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tick: 0, eng: 'brand', det: null, noFit: null, cos: false, csel: null, crx: -14, cry: -30, drag: false };
+  EDGES = [['brand-identity','web-social'],['brand-identity','design-system'],['brand-identity','business-strategy'],['design-system','product-design'],['product-design','usability-testing'],['business-strategy','product-strategy'],['business-strategy','company-setup'],['company-setup','web-social'],['product-strategy','problem-solution-fit'],['product-strategy','product-design'],['problem-solution-fit','product-market-fit'],['usability-testing','engineering'],['engineering','launch'],['launch','growth'],['product-market-fit','growth']];
+  enterCos(sid) {
+    this.setState({ cos: true, det: null, stack: false, csel: null, crx: -14, cry: -30 });
+    if (sid) { clearTimeout(this._cs); this._cs = setTimeout(() => this.cSel(sid), 1100); }
+  }
+  exitCos() { clearTimeout(this._cs); this.setState({ cos: false, csel: null, drag: false }); }
+  cSel(id) {
+    const P = this._cpos && this._cpos[id]; if (!P) { this.setState({ csel: id }); return; }
+    const d = 180 / Math.PI;
+    let ry = Math.atan2(-P.x, P.z) * d;
+    const zp = -P.x * Math.sin(ry / d) + P.z * Math.cos(ry / d);
+    const rx = Math.max(-50, Math.min(50, Math.atan2(P.y, zp) * d));
+    const cur = this.state.cry; while (ry - cur > 180) ry -= 360; while (ry - cur < -180) ry += 360;
+    this.setState({ csel: id, crx: rx, cry: ry });
+  }
+  rSec = React.createRef(); rCube = React.createRef(); rIn = React.createRef(); rMain = React.createRef();
+  D = {
+    services: [
+      { id: 'brand-identity', label: 'Brand identity', summary: 'A name, look, and voice people recognize and trust.', gets: ["Name and positioning direction","Logo suite with lockups for every use","Color, typography, and voice guidelines"], why: "People decide whether to trust you in seconds. A clear identity makes that decision easy." },
+      { id: 'web-social', label: 'Web & social presence', summary: 'The site and channels where people first meet you.', gets: ["A fast, responsive website","Social profiles set up and on-brand","Launch-ready templates for posts and updates"], why: "This is where most people meet you first, and it should feel like you." },
+      { id: 'design-system', label: 'Design system', summary: 'Reusable components that keep the brand consistent everywhere.', gets: ["A shared component library","Design tokens for color, type, and spacing","Usage guidance your whole team can follow"], why: "Consistency at scale, without starting from scratch every time." },
+      { id: 'business-strategy', label: 'Business strategy', summary: 'Business model, positioning, and a path to success.', gets: ["Business model and revenue path","Positioning against real alternatives","A focused plan for the first year"], why: "A great product with no clear path to success is still a risk." },
+      { id: 'product-strategy', label: 'Product strategy', summary: 'What to build, for whom, and in what order.', gets: ["A prioritized roadmap","Defined users and core jobs to be done","Success measures for each release"], why: "Building the right thing first saves months of building the wrong one." },
+      { id: 'problem-solution-fit', label: 'Problem/solution fit', summary: 'Confirm the problem is real and the idea actually solves it.', gets: ["Interviews with the people who have the problem","A clear problem statement","Early concepts tested against real needs"], why: "Confirming the problem early is the cheapest insurance a product can buy." },
+      { id: 'product-design', label: 'Product design', summary: 'Clear, usable UX and UI, grounded in the brand.', gets: ["User flows and wireframes","High-fidelity UX and UI","An interactive prototype"], why: "Good design makes complex tools feel simple, and simple tools feel considered." },
+      { id: 'usability-testing', label: 'Usability testing', summary: 'Real users and real tasks, then fixes for what trips them up.', gets: ["Moderated sessions with real users","A prioritized list of findings","Design fixes, retested"], why: "You can’t see your own blind spots. Real users find them in minutes." },
+      { id: 'engineering', label: 'Engineering', summary: 'AI-accelerated development, reviewed and owned by people.', gets: ["Production-ready, reviewed code","Clean architecture and documentation","A codebase your team can own"], why: "Speed from AI, with experienced people accountable for every line.", stack: true },
+      { id: 'launch', label: 'Launch', summary: 'Automated deployment, hosting, and domains, live in minutes.', gets: ["Automated deployment and hosting","Domains and DNS configured","Monitoring from day one"], why: "Shipping should be routine, not a risky event.", stack: true },
+      { id: 'company-setup', label: 'Company setup', summary: 'Incorporation and domains, ready to operate.', gets: ["Business formation guidance","Domains secured","Accounts and tools ready to operate"], why: "Get the foundations right once, so nothing slows you down later." },
+      { id: 'product-market-fit', label: 'Product/market fit', summary: 'Prove enough people want it.', gets: ["Pricing and willingness-to-pay tests","Early adopter signals","Go-to-market experiments"], why: "Proof that enough people want it before you scale." },
+      { id: 'growth', label: 'Growth', summary: 'Analytics and payments, ready from day one.', gets: ["Product analytics setup","Payments and subscriptions","Dashboards for the numbers that matter"], why: "Decisions grounded in real usage, and revenue from day one.", stack: true },
+    ],
+    stack: ['Version control', 'AI-accelerated development', 'Data & backend', 'Secure sign-in', 'Deployment & hosting', 'Domains & DNS', 'Product analytics', 'Payments', 'Security'],
+    engagements: [
+      { id: 'brand', label: 'Brand', title: 'Brand Identity & Strategy', forWhom: 'For businesses that need a name, look, and voice people recognize and trust.', line: 'Pairs naturally with a New Product engagement when you’re ready to build.',
+        services: ['brand-identity', 'web-social', 'design-system'] },
+      { id: 'internal-tools', label: 'Internal Tools', title: 'Internal Product Development', forWhom: 'For teams building tools for their own people, and wanting them done right.',
+        services: ['business-strategy', 'product-strategy', 'problem-solution-fit', 'design-system', 'product-design', 'usability-testing', 'engineering', 'launch'],
+        modes: [
+          { id: 'build', label: 'We build it', summary: 'We design and build the tool for your team.' },
+          { id: 'co-build', label: 'We build with you', summary: 'We work alongside your team, start to finish.' },
+          { id: 'guide', label: 'We guide you', summary: 'Your team builds; we bring the strategy, design, and review.' },
+        ] },
+      { id: 'new-product', label: 'New Product', title: 'New Product Introduction', forWhom: 'For founders and businesses bringing a new product to market.', line: 'The same process we use to build our own products.', cta: true,
+        services: ['business-strategy', 'product-strategy', 'brand-identity', 'company-setup', 'web-social', 'problem-solution-fit', 'product-market-fit', 'design-system', 'product-design', 'usability-testing', 'engineering', 'launch', 'growth'] },
+    ],
+  };
+  componentDidMount() {
+    this._on = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; this.setState(x => ({ tick: x.tick + 1 })); }); };
+    window.addEventListener('scroll', this._on, { passive: true, capture: true });
+    window.addEventListener('resize', this._on);
+    this._key = e => { if (e.key !== 'Escape') return; if (this.state.cos) { if (this.state.csel) this.setState({ csel: null }); else this.exitCos(); return; } if (this.state.det) this.setState({ det: null }); };
+    this._drift = setInterval(() => { if (this.state.cos && !this.state.csel && !this.state.drag && !this.reduced()) this.setState(x => ({ cry: x.cry - 9 })); }, 2600);
+    window.addEventListener('keydown', this._key);
+    this._mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (this._mq && this._mq.addEventListener) this._mq.addEventListener('change', this._on);
+    setTimeout(this._on, 60);
+    this._acc = 0;
+    this._wheel = e => {
+      if (e.ctrlKey) return;
+      const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0; if (!dy) return;
+      const pl = this.plan(dy > 0 ? 1 : -1, Math.abs(dy));
+      if (!pl.handle) { this._acc = 0; return; }
+      e.preventDefault();
+      if (!pl.act) return;
+      this._acc += dy; if (Math.abs(this._acc) < 18) return;
+      this._acc = 0; this.doAct(pl.act);
+    };
+    this._keys = e => {
+      const t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+      const dn = ['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key) && !e.shiftKey, up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if (!dn && !up) return;
+      const pl = this.plan(dn ? 1 : -1, Infinity); if (!pl.handle) return;
+      e.preventDefault(); if (pl.act) this.doAct(pl.act);
+    };
+    this._ts = e => { this._ty = e.touches[0].clientY; this._tFired = false; };
+    this._tm = e => {
+      if (this._ty == null) return;
+      const dy = this._ty - e.touches[0].clientY; if (Math.abs(dy) < 4) return;
+      const pl = this.plan(dy > 0 ? 1 : -1, this._tFired ? 0 : Infinity); if (!pl.handle) return;
+      e.preventDefault();
+      if (pl.act && !this._tFired && Math.abs(dy) > 36) { this._tFired = true; this.doAct(pl.act); }
+    };
+    this._te = () => { this._ty = null; };
+    this._idle = () => {
+      if (!this.isSticky()) { this._side = null; return; }
+      const g = this.geo(); if (!g) return;
+      const side = g.s < g.top - 4 ? 'above' : g.s > g.top + 4 ? 'below' : 'at';
+      const prev = this._side; this._side = side;
+      const vh = window.innerHeight || 800;
+      if (prev === 'above' && side === 'below' && g.s < g.top + vh * 0.6) { window.scrollTo({ top: Math.round(g.top), behavior: 'auto' }); this.doAct({ step: 0 }); this._side = 'at'; }
+      else if (prev === 'below' && side === 'above' && g.s > g.top - vh * 0.6) { window.scrollTo({ top: Math.round(g.top), behavior: 'auto' }); this.doAct({ step: 2 }); this._side = 'at'; }
+    };
+    window.addEventListener('wheel', this._wheel, { passive: false });
+    window.addEventListener('keydown', this._keys);
+    window.addEventListener('touchstart', this._ts, { passive: true });
+    window.addEventListener('touchmove', this._tm, { passive: false });
+    window.addEventListener('touchend', this._te, { passive: true });
+    window.addEventListener('scroll', this._idle, { passive: true, capture: true });
+  }
+  geo() {
+    const el = this.rSec.current; if (!el) return null;
+    const se = document.scrollingElement || document.documentElement, vh = window.innerHeight || 800;
+    const top = el.getBoundingClientRect().top + se.scrollTop, range = Math.max(1, el.offsetHeight - vh);
+    return { top, range, s: se.scrollTop, t: [0, 1, 2].map(i => top + ((i + 0.5) / 3) * range) };
+  }
+  locked() { return performance.now() < (this._lockT || 0); }
+  plan(dir, abs) {
+    if (!this.isSticky()) return { handle: false };
+    if (this.state.cos) return { handle: true, act: null };
+    const g = this.geo(); if (!g) return { handle: false };
+    const { top, s: y } = g, vh = window.innerHeight || 800;
+    const near = Math.abs(y - top) <= 4;
+    const approach = dir > 0 ? (y < top - 4 && top - y < vh * 0.3) : (y > top + 4 && y - top < vh * 0.3);
+    const now = performance.now(), gap = now - (this._lastW || 0), prevAbs = this._lastAbs || 0;
+    this._lastW = now; this._lastAbs = abs === Infinity ? 0 : abs;
+    if (!near && !approach) return { handle: false };
+    if (now < (this._lockT || 0)) return { handle: true, act: null };
+    const inertia = abs !== Infinity && now < (this._snapAt || 0) + 1500 && gap < 90 && abs <= prevAbs * 1.15 + 1;
+    if (inertia) return { handle: true, act: null };
+    if (approach) return { handle: true, act: { y: top, step: dir > 0 ? 0 : 2 } };
+    const st = this.state.step || 0;
+    if (dir > 0 && st < 2) return { handle: true, act: { step: st + 1 } };
+    if (dir < 0 && st > 0) return { handle: true, act: { step: st - 1 } };
+    return { handle: false };
+  }
+  doAct(a) {
+    const n = performance.now(); this._snapAt = n; this._lockT = n + 650; this._acc = 0;
+    if (a.y != null) window.scrollTo({ top: Math.round(a.y), behavior: 'smooth' });
+    this.setState({ step: a.step, det: null, stack: false });
+  }
+  snapTo(y) {
+    const n = performance.now(); this._snapAt = n; this._lockT = n + 650; this._acc = 0;
+    window.scrollTo({ top: Math.round(y), behavior: 'smooth' });
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this._on, { capture: true });
+    window.removeEventListener('resize', this._on);
+    window.removeEventListener('keydown', this._key);
+    clearInterval(this._drift); clearTimeout(this._cs);
+    if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._on);
+    window.removeEventListener('wheel', this._wheel, { passive: false });
+    window.removeEventListener('keydown', this._keys);
+    window.removeEventListener('touchstart', this._ts);
+    window.removeEventListener('touchmove', this._tm, { passive: false });
+    window.removeEventListener('touchend', this._te);
+    window.removeEventListener('scroll', this._idle, { capture: true });
+    clearTimeout(this._idleT);
+  }
+  reduced() { return !!(this._mq && this._mq.matches); }
+  vpKey() { return (window.innerWidth || 0) + 'x' + (window.innerHeight || 0); }
+  isSticky() { const vw = window.innerWidth || 1200, vh = window.innerHeight || 800; return vw >= 700 && vh >= 600 && !this.reduced() && this.state.noFit !== this.vpKey(); }
+  fitZ() { return this.state.fitKey === this.vpKey() ? this.state.fitZ : 1; }
+  componentDidUpdate() {
+    if (!this.isSticky()) return;
+    const inn = this.rIn.current, main = this.rMain.current, vh = window.innerHeight || 800;
+    if (!inn || !main) return;
+    const over = main.scrollHeight > main.clientHeight + 2 || inn.scrollHeight > inn.clientHeight + 2;
+    if (!over) return;
+    const z = this.fitZ();
+    if (z > 0.89) this.setState({ fitKey: this.vpKey(), fitZ: Math.round(z * 0.94 * 100) / 100 });
+    else this.setState({ noFit: this.vpKey() });
+  }
+  pivot(k) {
+    if (this.reduced()) return;
+    clearTimeout(this._pv); this.setState({ pv: k });
+    this._pv = setTimeout(() => { this.setState({ pv: k + 1 }); this._pv = setTimeout(() => this.setState({ pv: null }), 900); }, 900);
+  }
+  goStep(i) {
+    const el = this.rSec.current, e = this.D.engagements[i];
+    const vw0 = window.innerWidth || 1200;
+    if (!this.isSticky() && el && vw0 >= 700 && !this.reduced()) { const se0 = document.scrollingElement || document.documentElement, vh0 = window.innerHeight || 800, r0 = el.getBoundingClientRect(); window.scrollTo({ top: r0.top + se0.scrollTop + ((i + 0.5) / 3) * r0.height - vh0 * 0.5, behavior: 'smooth' }); this.setState({ det: null, stack: false }); return; }
+    if (!this.isSticky() || !el) { this.setState({ eng: e.id, det: null, stack: false }); return; }
+    const g = this.geo();
+    if (g && Math.abs(g.s - g.top) <= 4) { this.setState({ step: i, det: null, stack: false }); return; }
+    this.doAct({ y: g ? g.top : null, step: i });
+  }
+  goStack(i, on) { this.setState({ stack: on, det: null }); }
+  renderVals() {
+    const D = this.D, vh = window.innerHeight || 800, vw = window.innerWidth || 1200;
+    const C = x => Math.max(0, Math.min(1, x));
+    const sticky = this.isSticky(), reduced = this.reduced();
+    const el = this.rSec.current, b = el ? el.getBoundingClientRect() : null;
+    const p = sticky && b ? C(-b.top / Math.max(1, b.height - vh)) : 0;
+    const scrollFlow = !sticky && vw >= 700 && !reduced;
+    const pf0 = scrollFlow && b ? C((vh * 0.5 - b.top) / Math.max(1, b.height)) : 0;
+    const step = sticky ? Math.max(0, Math.min(2, this.state.step || 0)) : scrollFlow ? Math.min(2, Math.floor(pf0 * 3)) : D.engagements.findIndex(e => e.id === this.state.eng);
+    const stackOn = !!this.state.stack && step > 0;
+    const eng = D.engagements[step];
+    if ((sticky || scrollFlow) && this._lastStep !== undefined && this._lastStep !== step && (this.state.det || this.state.stack)) setTimeout(() => this.setState({ det: null, stack: false }), 0);
+    this._lastStep = step;
+    const svc = id => D.services.find(s => s.id === id);
+    const num = id => String(D.services.findIndex(s => s.id === id) + 1).padStart(2, '0');
+    const detId = this.state.det && eng.services.includes(this.state.det) ? this.state.det : null;
+    const openDet = id => this.setState({ det: id });
+    const v = {};
+    const fz = sticky ? this.fitZ() : 1;
+    v.fitZ = fz;
+    const bs = this.props.bloomS, hasB = typeof bs === 'number' && !isNaN(bs);
+    v.blS = hasB ? bs : 1; v.blR = hasB ? Math.max(0, this.props.bloomR || 0) : 0; v.secBg = hasB ? '#FFFFFF' : '#1C2933'; v.secH = sticky ? '100vh' : 'auto'; v.inPos = sticky ? 'sticky' : 'relative'; v.inH = sticky ? (100 / fz).toFixed(2) + 'vh' : 'auto';
+    const twoCol = sticky || vw >= 1000, cpt = sticky && vh < 780;
+    v.mainCols = twoCol ? (cpt ? 'minmax(0,1.3fr) minmax(0,.7fr)' : 'minmax(0,1.1fr) minmax(0,.9fr)') : 'minmax(0,1fr)';
+    v.inPadT = cpt ? '68px' : 'clamp(84px,11vh,112px)'; v.inGap = cpt ? '14px' : 'clamp(16px,2.6vh,32px)';
+    v.topCols = v.mainCols; v.tglJs = 'center'; v.tglD = twoCol ? 'flex' : 'none'; v.tglMD = twoCol ? 'none' : 'flex';
+    v.h2Fs = cpt ? 'clamp(24px,min(3vw,5vh),40px)' : 'clamp(30px,min(3.4vw,6vh),60px)';
+    v.ovFs = cpt ? 'clamp(28px,min(3.4vw,6vh),52px)' : 'clamp(40px,min(5vw,9vh),92px)';
+    v.fwFs = cpt ? '13px' : 'clamp(14px,1.2vw,17px)';
+    v.liPad = cpt ? '4px' : '7px'; v.liFs = cpt ? '12px' : '13.5px'; v.liWs = cpt ? 'nowrap' : 'normal';
+    v.mSumD = cpt && vh < 680 ? 'none' : 'block';
+    v.mPad = cpt ? '6px 10px' : '9px 14px'; v.modeCols = 'repeat(auto-fit,minmax(min(100%,' + (cpt ? 140 : 170) + 'px),1fr))';
+    v.cubeH = twoCol ? '100%' : (vw < 700 ? 'min(260px,62vw)' : '320px'); v.ovAlign = twoCol ? 'center' : 'start';
+    if (!twoCol) { v.inPadT = 'clamp(72px,10vh,96px)'; v.inGap = 'clamp(14px,2.4vh,22px)'; v.ovFs = 'clamp(40px,11vw,60px)'; } v.cubeOrder = twoCol ? 0 : -1;
+    v.listCols = vw >= 700 ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)';
+    v.ovs = D.engagements.map((e, i) => { const on = i === step && !detId && !stackOn; return {
+      kicker: String(i + 1).padStart(2, '0') + ' / 03 · ' + e.services.length + ' of ' + D.services.length + ' services', label: e.title || e.label, forWhom: e.forWhom, count: e.services.length + ' of ' + D.services.length + ' services',
+      items: e.services.map(id => ({ n: num(id), label: svc(id).label, go: () => openDet(id) })).sort((a, b2) => a.n.localeCompare(b2.n)),
+      hasStack: i > 0, goStack: () => this.goStack(i, true), hasModes: !!e.modes, modes: e.modes || [], hasLine: !!e.line, line: e.line || '', cta: !!e.cta,
+      disp: twoCol || on ? 'flex' : 'none', o: on ? 1 : 0, y: on ? 0 : (i < step ? -24 : 24), pe: on ? 'auto' : 'none', vis: on ? 'visible' : 'hidden' }; });
+    const ds = detId ? svc(detId) : D.services[0];
+    v.det = { n: num(ds.id), label: ds.label, summary: ds.summary, gets: ds.gets || [], why: ds.why || '', back: 'Back to ' + eng.label, hasStack: false,
+      engs: D.engagements.map(e => { const yes = e.services.includes(ds.id); return { label: e.label, dot: yes ? '#A9C4D6' : 'transparent', bd: yes ? 'rgba(169,196,214,.5)' : 'rgba(255,255,255,.12)', fg: yes ? '#FFFFFF' : '#6F8494' }; }) };
+    v.detDisp = twoCol || detId ? 'flex' : 'none'; v.detO = detId ? 1 : 0; v.detX = detId ? 0 : 30; v.detPE = detId ? 'auto' : 'none'; v.detVis = detId ? 'visible' : 'hidden';
+    v.closeDet = () => this.setState({ det: null });
+    v.stDisp = twoCol || (stackOn && !detId) ? 'flex' : 'none'; v.stO = stackOn && !detId ? 1 : 0; v.stX = stackOn ? 0 : 30; v.stPE = stackOn && !detId ? 'auto' : 'none'; v.stVis = stackOn && !detId ? 'visible' : 'hidden';
+    v.stKicker = eng.label + ' · Runs on';
+    v.stackList = D.stack.map((t, i) => ({ n: 'S' + (i + 1), label: t }));
+    v.backStack = () => this.goStack(step, false);
+    const canStack = step > 0 && !detId;
+    v.hdrO = canStack ? 1 : 0; v.hdrVis = canStack ? 'visible' : 'hidden'; v.hdrY = canStack ? 0 : 10;
+    v.hdrLabel = stackOn ? 'Back to services' : 'See what it runs on'; v.hdrSub = stackOn ? 'Flip the cube back' : '9 layers · Flip the cube';
+    v.hdrBg = stackOn ? '#FFFFFF' : 'rgba(255,255,255,.08)'; v.hdrFg = stackOn ? '#1C2933' : '#FFFFFF'; v.hdrRot = stackOn ? -180 : 0; v.hdrPressed = stackOn ? 'true' : 'false';
+    v.hdrGo = () => this.goStack(step, !stackOn);
+    v.stack = D.stack;
+    // cube
+    const cb = this.rCube.current;
+    const aw = cb ? cb.clientWidth : 300, ah = cb ? cb.clientHeight - 30 : 300;
+    const S = Math.round(Math.max(120, Math.min(aw / 1.6, ah / (twoCol ? 1.55 : 1.45), 340))), pitch = S / 3, c = pitch * 0.92, h = -c / 2, tz = c / 2;
+    v.cbS = S; v.cbGlow = Math.round(S * 2.1); 
+    v.hintO = detId ? 0 : 1; v.cubeHint = stackOn ? 'Each lit cube is one layer of the stack.' : 'Each lit cube is a service. Select one to explore.';
+    const ord9 = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+    const slots = ord9.map(i => ({ x: Math.floor(i / 3) - 1, y: -1, z: (i % 3) - 1 })).concat([{ x: -1, y: 0, z: 1 }, { x: 0, y: 0, z: 1 }, { x: 1, y: 0, z: 1 }, { x: 1, y: 0, z: 0 }]);
+    const slotOf = {}; D.services.forEach((s, i) => { slotOf[slots[i].x + ',' + slots[i].y + ',' + slots[i].z] = s.id; });
+    const TW = [['Y', 'y', -1, 90], ['X', 'x', 1, -90], ['Z', 'z', 1, 90], ['Y', 'y', 1, -90], ['X', 'x', -1, 90], ['Z', 'z', -1, -90]];
+    const TWS = [['Y', 'y', -1, 90], ['X', 'x', 1, -90], ['Z', 'z', 1, 90]];
+    const phase = reduced || detId || stackOn ? null : TWS[step];
+    v.cbRx = -26; v.cbRy = (reduced ? -38 : [-22, -44, -62][step]) - (stackOn ? 180 : 0);
+    const FT = [['translateZ(' + tz + 'px)', 1, 1], ['rotateY(180deg) translateZ(' + tz + 'px)', 1, 0], ['rotateY(90deg) translateZ(' + tz + 'px)', 2, 1], ['rotateY(-90deg) translateZ(' + tz + 'px)', 2, 0], ['rotateX(90deg) translateZ(' + tz + 'px)', 0, 1], ['rotateX(-90deg) translateZ(' + tz + 'px)', 2, 0]];
+    const lit = ['#7FAAC4', '#5B8EAE', '#44799A'], hot = ['#DCE6EE', '#A9C4D6', '#7FAAC4'], dim = ['#33495A', '#2A3D4B', '#22323E'];
+    const fLit = ['#3D5668', '#354C5D', '#2E4251'], fDim = ['#283A48', '#233441', '#1F2E3A'];
+    const cos = !!this.state.cos, csel = cos ? this.state.csel : null;
+    v.cbSc = detId && !cos ? 0.8 : 1;
+    const inn = this.rIn.current, mainEl = this.rMain.current;
+    const W = inn ? inn.clientWidth : vw, H = inn ? inn.clientHeight : vh;
+    const narrow = !twoCol;
+    const Rr = narrow ? Math.max(S * 0.7, Math.min(W * 0.36, H * 0.2)) : Math.max(S * 0.95, Math.min(W * 0.32, H * 0.34));
+    const nk = 0.6;
+    const cpos = {}; D.services.forEach((sv, i) => { const n = D.services.length, yy = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - yy * yy), th = i * 2.39996 + 0.6; cpos[sv.id] = { x: Math.cos(th) * rr * Rr, y: yy * Rr * 0.86, z: Math.sin(th) * rr * Rr }; });
+    this._cpos = cpos;
+    const nbr = {}; this.EDGES.forEach(([a, b2]) => { (nbr[a] = nbr[a] || []).push(b2); (nbr[b2] = nbr[b2] || []).push(a); });
+    const crx = this.state.crx, cry = this.state.cry;
+    if (cos) { v.cbRx = crx; v.cbRy = cry; }
+    v.cbTz = csel ? Math.round(Rr * (narrow ? 0.3 : 0.55)) : 0;
+    v.cbTr = cos ? (this.state.drag ? 'none' : csel ? 'transform 1.5s cubic-bezier(.2,.8,.2,1)' : 'transform 2.6s linear') : 'transform 1.4s cubic-bezier(.2,.8,.2,1)';
+    if (cos && mainEl && cb) { v.cTx = Math.round(W / 2 - (mainEl.offsetLeft + cb.offsetLeft + cb.offsetWidth / 2)); v.cTy = Math.round((narrow ? Math.max(Rr + 110, H * 0.3) : H / 2) - (mainEl.offsetTop + cb.offsetTop + cb.offsetHeight / 2)); } else { v.cTx = 0; v.cTy = 0; }
+    v.cZ = cos ? 6 : 'auto';
+    v.cosO = cos ? 1 : 0; v.cosVis = cos ? 'visible' : 'hidden'; v.uiO = cos ? 0 : 1; v.uiPE = cos ? 'none' : 'auto';
+    v.tglMD2 = cos ? 'none' : v.tglMD;
+    v.cTouch = cos ? 'none' : 'auto';
+    v.cubeTitle = '';
+    const idle = !cos && !detId && !stackOn && !reduced;
+    v.pulseAnim = 'none'; v.glowAnim = 'none';
+    const exOn = !cos && !detId && !stackOn;
+    v.exO = exOn ? 1 : 0; v.exVis = exOn ? 'visible' : 'hidden'; v.exPos = twoCol ? 'left:50%;transform:translateX(-50%)' : 'left:0;top:0;bottom:auto';
+    v.goCos = () => this.enterCos(null); v.glowO = cos ? 0 : 1;
+    if (!this._stars) { let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280; this._stars = Array.from({ length: 90 }, () => ({ x: (rnd() * 100).toFixed(2), y: (rnd() * 100).toFixed(2), s: (rnd() < 0.85 ? 1 + rnd() * 1.2 : 2.4).toFixed(1), dur: (2.5 + rnd() * 4).toFixed(1), dl: (-rnd() * 6).toFixed(1) })); }
+    v.stars = this._stars;
+    const dg = 180 / Math.PI;
+    v.cEdges = this.EDGES.map(([a, b2]) => { const A = cpos[a], B = cpos[b2], dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, len = Math.hypot(dx, dy, dz), hz = Math.hypot(dx, dz);
+      const hl = !!csel && (a === csel || b2 === csel);
+      return { w: Math.round(len), h: hl ? 2 : 1, mt: hl ? -1 : -0.5, tf: 'translate3d(' + A.x.toFixed(1) + 'px,' + A.y.toFixed(1) + 'px,' + A.z.toFixed(1) + 'px) rotateY(' + (Math.atan2(-dz, dx) * dg).toFixed(2) + 'deg) rotateZ(' + (Math.atan2(dy, hz) * dg).toFixed(2) + 'deg)',
+        bg: hl ? 'linear-gradient(90deg,#FFFFFF,#A9C4D6)' : 'linear-gradient(90deg,rgba(169,196,214,.65),rgba(127,170,196,.35))', sh: hl ? '0 0 12px rgba(169,196,214,.9)' : 'none',
+        o: cos ? (csel ? (hl ? 1 : 0.18) : 0.6) : 0, d: cos ? '.7s' : '0s' }; });
+    const cs = csel ? svc(csel) : null;
+    v.cosHint = csel ? 'Follow a connection to travel there.' : 'Drag to orbit · Select a cube';
+    v.cd = cs ? { kicker: 'Service ' + num(cs.id), title: cs.label, body: cs.summary, hasGets: true, gets: cs.gets || [],
+      hasLinks: true, links: (nbr[cs.id] || []).map(id => ({ n: num(id), label: svc(id).label, go: () => this.cSel(id) })),
+      hasEng: true, engs: D.engagements.filter(e => e.services.includes(cs.id)).map(e => e.title || e.label) }
+      : { kicker: 'Explore', title: 'Thirteen services, one connected practice.', body: 'Every engagement draws on the same system. Drag to orbit, then select any cube to see what it is and how it connects.', hasGets: false, gets: [], hasLinks: false, links: [], hasEng: false, engs: [] };
+    v.exitCos = () => this.exitCos();
+    v.cpL = narrow ? '12px' : 'clamp(20px,3.4vw,48px)'; v.cpB = narrow ? '12px' : 'clamp(20px,4vh,40px)'; v.cpW = narrow ? 'calc(100% - 24px)' : 'min(400px,calc(100% - 40px))';
+    v.cpMH = narrow ? '46%' : 'min(54%,520px)'; v.cpR = narrow ? '18px' : '20px'; v.cpPad = narrow ? '16px 18px' : '20px 22px'; v.cpGap = narrow ? '9px' : '12px';
+    v.cBackLbl = narrow ? 'Back' : 'Back to engagements'; v.cHintD = narrow ? 'none' : 'block';
+    v.cd.showGets = v.cd.hasGets && !narrow;
+    v.cDown = e => {
+      if (!this.state.cos || e.button > 0) return;
+      const t = e.target; if (t && t.closest && t.closest('button')) return;
+      const x0 = e.clientX, y0 = e.clientY, bx = this.state.crx, by = this.state.cry; this._dragged = false;
+      const mv = ev => { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (!this._dragged && Math.hypot(dx, dy) < 5) return; this._dragged = true; this.setState({ drag: true, cry: by + dx * 0.32, crx: Math.max(-70, Math.min(70, bx - dy * 0.32)) }); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); this.setState({ drag: false }); setTimeout(() => { this._dragged = false; }, 0); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    };
+    const list = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) list.push({ x, y, z });
+    v.cubies = list.map(q => {
+      const isSk = q.z === -1, skI = isSk ? (q.y + 1) * 3 + (1 - q.x) : -1;
+      const sid = stackOn && !cos ? null : slotOf[q.x + ',' + q.y + ',' + q.z];
+      const on = stackOn ? isSk : (!!sid && eng.services.includes(sid));
+      const sel = on && !!detId && !!sid && sid === detId;
+      const inT = phase && q[phase[1]] === phase[2];
+      const ang = inT ? phase[3] : 0;
+      const rx = inT && phase[0] === 'X' ? ang : 0, ry = inT && phase[0] === 'Y' ? ang : 0, rz = inT && phase[0] === 'Z' ? ang : 0;
+      const pk = (1 / v.cbSc).toFixed(3);
+      const pop = sel ? (q.y === -1 ? 'translate3d(0,' + (-pitch * 1.05) + 'px,0) scale3d(' + pk + ',' + pk + ',' + pk + ')' : 'translate3d(' + (q.x === 1 && q.z === 0 ? pitch * 0.95 : 0) + 'px,0,' + (q.z === 1 ? pitch * 1.05 : 0) + 'px) scale3d(' + pk + ',' + pk + ',' + pk + ')') : 'translate3d(0,0,0) scale3d(1,1,1)';
+      const wht = sel || (stackOn && on);
+      const bg = !!detId && !sel;
+      let pal = wht ? hot : bg ? (on ? fLit : fDim) : on ? lit : dim;
+      let tf = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) translate3d(' + (q.x * pitch) + 'px,' + (q.y * pitch) + 'px,' + (q.z * pitch) + 'px) ' + pop;
+      let cOn = false, cHot = false, cLbl = false, cNb = false;
+      if (cos) {
+        if (sid) { const P = cpos[sid]; cOn = true; cHot = sid === csel; cNb = !!csel && (nbr[csel] || []).includes(sid); cLbl = true;
+          const k = cHot ? nk * 1.35 : nk; tf = 'translate3d(' + P.x.toFixed(1) + 'px,' + P.y.toFixed(1) + 'px,' + P.z.toFixed(1) + 'px) scale3d(' + k + ',' + k + ',' + k + ')';
+          pal = cHot ? hot : (!csel || cNb) ? lit : fLit; }
+        else { const L = Math.hypot(q.x, q.y, q.z) || 1, ux = q.x ? q.x / L : 0.35, uy = q.y ? q.y / L : -0.8, uz = q.z ? q.z / L : 0.45; const f = Rr * 1.75;
+          tf = 'translate3d(' + (ux * f).toFixed(1) + 'px,' + (uy * f).toFixed(1) + 'px,' + (uz * f).toFixed(1) + 'px) scale3d(.16,.16,.16)'; pal = fDim; }
+      }
+      const cWht = cos && cHot;
+      return {
+        tf, tr: 'transform ' + (cos ? '1.6s cubic-bezier(.16,1,.3,1) ' : '1.1s cubic-bezier(.65,0,.25,1) ') + (cos && !this.state.csel ? ((reduced ? 0 : ((Math.abs(q.x) + Math.abs(q.y) + Math.abs(q.z)) * 0.08)).toFixed(2) + 's') : (reduced ? '0s' : ((q.x + q.y + q.z + 3) * 0.035).toFixed(2) + 's')),
+        label: cLbl ? svc(sid).label : '', lo: cos && cLbl ? (csel ? (cHot || cNb ? 1 : (narrow ? 0 : 0.35)) : (narrow ? 0.7 : 0.85)) : 0, lc: cHot ? '#FFFFFF' : '#DCE6EE',
+        lfs: Math.round((cHot ? (narrow ? 13 : 15) : (narrow ? 10.5 : 12.5)) / (cHot ? nk * 1.35 : nk)), lt: 'rotateY(' + (-v.cbRy).toFixed(1) + 'deg) rotateX(' + (-v.cbRx).toFixed(1) + 'deg) translate3d(0,' + Math.round(c * 0.78) + 'px,0)',
+        o: detId && !sel ? (on ? 0.32 : 0.18) : 1, h, c, r: Math.round(c * 0.12), fs: Math.max(9, Math.round(c * 0.2)),
+        d: (reduced ? 0 : (q.x + q.y + q.z + 3) * 0.035).toFixed(2) + 's', cur: cos ? (sid ? 'pointer' : 'default') : (on && !stackOn ? 'pointer' : 'default'), title: cos ? '' : on ? (stackOn ? D.stack[skI] : svc(sid).label) : '',
+        go: () => { if (this._dragged) return; if (this.state.cos) { if (sid) this.cSel(sid); return; } if (on && !stackOn) this.setState(z => ({ det: z.det === sid ? null : sid })); },
+        faces: FT.map(([tf, sh, show], fi) => cos ? ({ tf, bg: pal[sh], t: cOn && show ? num(sid) : '', tc: cWht ? '#1C2933' : 'rgba(255,255,255,.92)',
+          bd: cWht ? '#FFFFFF' : cOn ? 'rgba(220,230,238,.55)' : 'rgba(169,196,214,.12)', sh: cWht ? '0 0 70px rgba(220,230,238,.85)' : cOn && (!csel || cNb) ? '0 0 34px rgba(127,170,196,.55)' : 'none' }) : ({ tf, bg: pal[sh], t: on && (stackOn ? fi === 1 : show) ? (stackOn ? 'S' + (skI + 1) : num(sid)) : '', tc: wht ? '#1C2933' : bg ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.92)',
+          bd: wht ? '#FFFFFF' : bg ? 'rgba(169,196,214,.1)' : on ? 'rgba(220,230,238,.5)' : 'rgba(169,196,214,.14)',
+          sh: wht ? '0 0 60px rgba(169,196,214,.7)' : bg ? 'none' : on && sh !== 2 ? 'inset 0 0 0 1px rgba(255,255,255,.14), 0 0 30px rgba(91,142,174,.4)' : 'inset 0 1px 0 rgba(255,255,255,.05)' })),
+      };
+    });
+    v.rail = D.engagements.map((e, i) => ({ n: String(i + 1).padStart(2, '0'), label: e.title || e.label, count: e.services.length + ' services', pressed: i === step ? 'true' : 'false',
+      fill: i === step ? 100 : 0, c: i === step ? '#FFFFFF' : '#7F93A3', go: () => this.goStep(i) }));
+    return { ...v, rSec: this.rSec, rCube: this.rCube, rIn: this.rIn, rMain: this.rMain };
+  }
+}
+</script>
+</body>
+</html>

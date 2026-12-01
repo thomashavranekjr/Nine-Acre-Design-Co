@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&amp;family=Josefin+Sans:wght@700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<script src="colorAudit.js"></script>
+<style>body{margin:0;background:#F4F6F7}a{color:#44799A;text-decoration:none}a:hover{color:#2F5F7E}@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important}}</style>
+</helmet>
+
+<div data-screen-label="Client portal" style="min-height:100vh;background:#F4F6F7;color:#22313D;font-family:var(--na-body,'Instrument Sans',sans-serif);font-weight:400;display:flex;align-items:flex-start">
+
+  <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+  <aside aria-label="Portal navigation" style="position:sticky;top:12px;margin:12px 0 12px 12px;width:{{ asW }}px;transition:width .35s cubic-bezier(.2,.8,.2,1);height:calc(100vh - 24px);flex-shrink:0;box-sizing:border-box;background:#FFFFFF;border-radius:20px;box-shadow:0 0 0 1px rgba(34,49,61,.06), 0 2px 4px rgba(34,49,61,.04), 0 24px 48px -16px rgba(34,49,61,.16);display:flex;flex-direction:column;overflow:visible;z-index:5">
+    <div style="display:flex;align-items:center;justify-content:{{ hdJ }};gap:8px;padding:{{ hdPad }};min-height:30px">
+      <a href="#/" onClick="{{ goHome }}" style="display:{{ exB }};flex-shrink:0"><img src="assets/logo-nineacre-blue.svg" alt="Nine Acre Design Co." style="height:28px;width:auto;display:block"></a>
+      <button type="button" onClick="{{ toggleNav }}" aria-label="{{ navToggleLabel }}" aria-expanded="{{ navExp }}" title="{{ navToggleLabel }}" style="border:none;cursor:pointer;width:32px;height:32px;flex-shrink:0;border-radius:9px;background:transparent;color:#6B7883;display:flex;align-items:center;justify-content:center;transition:background .2s, color .2s" style-hover="background:#F4F6F7;color:#22313D">
+        <span style="position:relative;width:16px;height:13px;border-radius:3px;border:1.5px solid currentColor;box-sizing:border-box;display:block"><span style="position:absolute;top:0;bottom:0;left:{{ tgL }};width:1.5px;background:currentColor;transition:left .3s"></span></span>
+      </button>
+    </div>
+    <div style="position:relative;padding:0 12px 12px">
+      <button type="button" onClick="{{ toggleSwitch }}" aria-expanded="{{ swOpenAttr }}" title="{{ cl.name }}" style="width:100%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:{{ itJ }};gap:12px;padding:{{ swPad }};border-radius:14px;background:#F4F6F7;text-align:left;font-family:inherit;color:#22313D;transition:background .2s" style-hover="background:#ECF0F3">
+        <span style="width:40px;height:40px;border-radius:11px;flex-shrink:0;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.08), 0 2px 6px rgba(34,49,61,.08);display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;color:{{ cl.accent }}">{{ cl.mono }}</span>
+        <span style="flex:1;min-width:0;display:{{ exF }};flex-direction:column;gap:2px"><span style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cl.name }}</span><span style="font-size:11.5px;color:#6B7883;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cl.engagement }}</span></span>
+        <span style="display:{{ exB }};font-size:11px;color:#8C969F;transform:rotate({{ swRot }}deg);transition:transform .25s">▾</span>
+      </button>
+      <div style="position:absolute;left:12px;width:252px;top:calc(100% - 6px);z-index:10;background:#FFFFFF;border-radius:14px;padding:6px;box-shadow:0 0 0 1px rgba(34,49,61,.08), 0 18px 40px -8px rgba(34,49,61,.28);opacity:{{ swO }};visibility:{{ swVis }};transform:translateY({{ swY }}px);transition:opacity .2s, transform .25s cubic-bezier(.2,.8,.2,1), visibility .2s">
+        <span style="display:block;padding:8px 10px 6px;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#8C969F">Your projects</span>
+        <sc-for list="{{ clientList }}" as="c" hint-placeholder-count="0">
+          <button type="button" onClick="{{ c.go }}" style="width:100%;border:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:{{ c.bg }};text-align:left;font-family:inherit;color:#22313D" style-hover="background:#F4F6F7">
+            <span style="width:28px;height:28px;border-radius:8px;flex-shrink:0;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.1);display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;color:{{ c.accent }}">{{ c.mono }}</span>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">{{ c.name }}</span><span style="font-size:11px;color:#6B7883">{{ c.engagement }}</span></span>
+            <span style="font-size:12px;color:#44799A;opacity:{{ c.chk }}">✓</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <nav style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 12px 12px;display:flex;flex-direction:column;gap:{{ grpGap }}">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="display:{{ exB }};padding:0 10px 6px;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#9AA4AD;white-space:nowrap">{{ g.label }}</span><span style="display:{{ coB }};height:1px;margin:0 10px 8px;background:#EEF1F3"></span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <button type="button" onClick="{{ it.go }}" aria-current="{{ it.cur }}" aria-label="{{ it.label }}" title="{{ it.label }}" style="border:none;cursor:pointer;display:flex;align-items:center;justify-content:{{ itJ }};gap:11px;padding:8px 10px;border-radius:10px;background:{{ it.bg }};box-shadow:{{ it.sh }};text-align:left;font-family:inherit;font-size:13.5px;font-weight:{{ it.fw }};color:{{ it.fg }};transition:background .2s, color .2s" style-hover="background:#F4F6F7;color:#22313D">
+              <span style="position:relative;width:24px;height:24px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;background:{{ it.icBg }};color:{{ it.icFg }};transition:background .2s, color .2s">{{ it.ic }}<span style="display:{{ it.dotD }};position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#44799A;box-shadow:0 0 0 2px #FFFFFF"></span></span>
+              <span style="flex:1;min-width:0;display:{{ exB }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.label }}</span>
+              <sc-if value="{{ it.hasBadgeX }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#44799A;color:#FFFFFF;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ it.badge }}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:12px;border-top:1px solid #EEF1F3;display:flex;flex-direction:column;gap:10px">
+      <div style="display:{{ exF }};padding:4px 8px 6px;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px"><span style="font-weight:600">{{ cl.phaseName }}</span><span style="color:#6B7883">{{ cl.phaseOf }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px"><sc-for list="{{ phaseBars }}" as="pb" hint-placeholder-count="4"><div style="height:4px;border-radius:2px;background:{{ pb.bg }}"></div></sc-for></div>
+        <span style="font-size:11.5px;color:#6B7883">Deploys to {{ cl.domain }} at launch</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:{{ itJ }};gap:10px;padding:4px 6px">
+        <span title="{{ cl.user }}" style="width:32px;height:32px;border-radius:50%;background:#DCE6EE;color:#22313D;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ cl.userInit }}</span>
+        <span style="flex:1;min-width:0;display:{{ exF }};flex-direction:column"><span style="font-size:13px;font-weight:500;white-space:nowrap">{{ cl.user }}</span><span style="font-size:11px;color:#6B7883">{{ cl.userRole }}</span></span>
+        <button type="button" onClick="{{ signOut }}" style="display:{{ exB }};border:none;cursor:pointer;background:transparent;font-family:inherit;font-size:12px;color:#6B7883;padding:6px 8px;border-radius:8px;white-space:nowrap" style-hover="background:#F4F6F7;color:#22313D">Sign out</button>
+      </div>
+    </div>
+  </aside>
+  </sc-if>
+
+  <main style="flex:1;min-width:0;box-sizing:border-box;padding:{{ mainPad }};display:flex;flex-direction:column;gap:22px">
+
+    <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+      <div style="position:sticky;top:0;z-index:5;margin:{{ mobBarM }};padding:12px 16px 0;background:rgba(244,246,247,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <button type="button" onClick="{{ cycleClient }}" style="border:none;cursor:pointer;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:12px;box-shadow:0 0 0 1px rgba(34,49,61,.06), 0 4px 14px -6px rgba(34,49,61,.2);font-family:inherit;color:#22313D;min-width:0">
+            <span style="width:30px;height:30px;border-radius:8px;background:#F4F6F7;display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;color:{{ cl.accent }};flex-shrink:0">{{ cl.mono }}</span>
+            <span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cl.short }}</span><span style="font-size:10px;color:#8C969F">⇄</span>
+          </button>
+          <button type="button" onClick="{{ signOut }}" style="border:none;cursor:pointer;background:transparent;font-family:inherit;font-size:12.5px;color:#6B7883">Sign out</button>
+        </div>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none">
+          <sc-for list="{{ flatItems }}" as="it" hint-placeholder-count="5"><button type="button" onClick="{{ it.go }}" style="flex-shrink:0;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:{{ it.mBg }};color:{{ it.mFg }};box-shadow:{{ it.mSh }};font-family:inherit;font-size:13px;font-weight:500;white-space:nowrap">{{ it.label }}<sc-if value="{{ it.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#44799A;color:#FFFFFF;font-size:10.5px;display:flex;align-items:center;justify-content:center">{{ it.badge }}</span></sc-if></button></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:{{ hdrPad }}">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8C969F;min-width:0"><span>{{ cl.short }}</span><span style="color:#C6CED5">/</span><span>{{ sec.group }}</span><span style="color:#C6CED5">/</span><span style="color:#22313D;font-weight:500">{{ sec.label }}</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.06), 0 2px 6px -2px rgba(34,49,61,.1);font-size:12px;color:#4A5763"><span style="width:7px;height:7px;border-radius:50%;background:#E0A93B;box-shadow:0 0 0 3px rgba(224,169,59,.18)"></span>Work in progress</span>
+        <div style="display:flex">
+          <sc-for list="{{ teamStack }}" as="tm" hint-placeholder-count="3"><span title="{{ tm.name }}" style="width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #F4F6F7;background:{{ tm.bg }};color:{{ tm.fg }};font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ tm.init }}</span></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:22px;padding:{{ bodyPad }};opacity:{{ fadeO }};transform:translateY({{ fadeY }}px);transition:opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1)">
+      <header style="display:flex;flex-direction:column;gap:10px;max-width:760px">
+        <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#44799A">{{ sec.group }}</span>
+        <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(34px,3.6vw,52px);line-height:1.04;letter-spacing:-.03em;color:#22313D;text-wrap:balance">{{ sec.title }}</h1>
+        <sc-if value="{{ sec.hasIntro }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15.5px;line-height:1.65;color:#5A6873;max-width:62ch;text-wrap:pretty">{{ sec.intro }}</p></sc-if>
+        <sc-if value="{{ sec.hasMeta }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:#8C969F;padding-top:4px"><sc-for list="{{ sec.meta }}" as="m" hint-placeholder-count="0"><span>{{ m }}</span></sc-for></div></sc-if>
+      </header>
+
+      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start;grid-auto-flow:dense">
+        <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="0">
+          <section style="grid-column:span {{ b.span }};min-width:0;box-sizing:border-box;border-radius:18px;background:{{ b.bg }};color:{{ b.fg }};box-shadow:{{ b.sh }};padding:{{ b.pad }};display:flex;flex-direction:column;gap:16px;overflow:hidden">
+            <sc-if value="{{ b.hasHead }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:14px;font-weight:600">{{ b.title }}</span><span style="font-size:12px;color:#8C969F">{{ b.aside }}</span></div></sc-if>
+
+            <sc-if value="{{ b.isHero }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;align-items:end">
+                <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;color:#C9D9E5">{{ b.kicker }}</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(28px,2.6vw,40px);line-height:1.08;letter-spacing:-.025em;color:#FFFFFF;text-wrap:balance">{{ b.headline }}</span><span style="font-size:14px;line-height:1.6;color:#DCE6EE;max-width:48ch">{{ b.body }}</span></div>
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                    <sc-for list="{{ b.phases }}" as="ph" hint-placeholder-count="0"><div style="display:flex;flex-direction:column;gap:8px"><div style="height:5px;border-radius:3px;background:{{ ph.bar }}"></div><span style="font-size:12.5px;font-weight:500;color:{{ ph.fg }}">{{ ph.name }}</span><span style="font-size:11px;color:{{ ph.sub }}">{{ ph.state }}</span></div></sc-for>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onClick="{{ b.cta }}" style="border:none;cursor:pointer;padding:11px 18px;border-radius:999px;background:#FFFFFF;color:#22313D;font-family:inherit;font-size:13.5px;font-weight:600;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)" style-hover="background:#EEF3F7">{{ b.ctaLabel }}</button><span style="display:flex;align-items:center;padding:0 6px;font-size:12.5px;color:#C9D9E5">{{ b.next }}</span></div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isReview }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:{{ b.revCols }};gap:12px">
+                <sc-for list="{{ b.items }}" as="rv" hint-placeholder-count="0">
+                  <div style="display:flex;flex-direction:column;border-radius:14px;background:{{ rv.cBg }};box-shadow:{{ rv.cSh }};overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1)" style-hover="transform:translateY(-2px)">
+                    <div style="position:relative;aspect-ratio:16/9;background:{{ rv.pbg }};border-radius:{{ rv.imgR }};display:flex;align-items:center;justify-content:center;overflow:hidden">
+                      <sc-if value="{{ rv.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ rv.title }}" style="position:absolute;inset:{{ rv.inset }};background-image:{{ rv.bgImg }};background-size:{{ rv.fit }};background-position:center;background-repeat:no-repeat"></div></sc-if>
+                      <sc-if value="{{ rv.hasSw }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex"><sc-for list="{{ rv.sw }}" as="sw" hint-placeholder-count="0"><div style="flex:1;background:{{ sw }}"></div></sc-for></div></sc-if>
+                      <span style="position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(34,49,61,.12);font-size:11px;font-weight:500;color:#22313D">{{ rv.round }}</span>
+                    </div>
+                    <div style="padding:{{ rv.tp }};display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:14px;font-weight:600">{{ rv.title }}</span><span style="font-size:12px;color:#6B7883">{{ rv.meta }}</span></div><span style="flex-shrink:0;padding:4px 9px;border-radius:999px;background:{{ rv.stBg }};color:{{ rv.stFg }};font-size:11px;font-weight:600;white-space:nowrap">{{ rv.st }}</span></div>
+                      <sc-if value="{{ rv.pending }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px"><button type="button" onClick="{{ rv.approve }}" style="flex:1;border:none;cursor:pointer;padding:9px 12px;border-radius:10px;background:#22313D;color:#FFFFFF;font-family:inherit;font-size:12.5px;font-weight:600" style-hover="background:#44799A">Approve</button><button type="button" onClick="{{ rv.changes }}" style="flex:1;border:none;cursor:pointer;padding:9px 12px;border-radius:10px;background:#F4F6F7;color:#22313D;font-family:inherit;font-size:12.5px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(34,49,61,.08)" style-hover="background:#ECF0F3">Request changes</button></div></sc-if>
+                      <sc-if value="{{ rv.done }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ rv.undo }}" style="align-self:flex-start;border:none;cursor:pointer;background:transparent;padding:0;font-family:inherit;font-size:12px;color:#6B7883;text-decoration:underline;text-underline-offset:3px">Undo</button></sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isActivity }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ b.items }}" as="ac" hint-placeholder-count="0"><div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #EEF1F3"><span style="width:28px;height:28px;border-radius:50%;flex-shrink:0;background:{{ ac.bg }};color:{{ ac.fg }};font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ ac.init }}</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:13px;line-height:1.45;color:#22313D">{{ ac.text }}</span><span style="font-size:11.5px;color:#8C969F">{{ ac.when }}</span></div></div></sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isTeam }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+                <sc-for list="{{ b.items }}" as="pp" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="width:34px;height:34px;border-radius:50%;flex-shrink:0;background:{{ pp.bg }};color:{{ pp.fg }};font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center">{{ pp.init }}</span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13px;font-weight:500">{{ pp.name }}</span><span style="font-size:11.5px;color:#6B7883">{{ pp.role }}</span></span></div></sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isDoc }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:{{ docCols }};gap:28px 48px;align-items:start">
+                <sc-if value="{{ wideDoc }}" hint-placeholder-val="{{ true }}"><div style="position:sticky;top:24px;display:flex;flex-direction:column;gap:2px"><span style="padding-bottom:8px;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#9AA4AD">On this page</span><sc-for list="{{ b.toc }}" as="tc" hint-placeholder-count="0"><span style="padding:6px 10px;border-left:2px solid {{ tc.bd }};font-size:13px;color:{{ tc.fg }}">{{ tc.h }}</span></sc-for></div></sc-if>
+                <div style="display:flex;flex-direction:column;gap:30px;max-width:68ch">
+                  <sc-for list="{{ b.sections }}" as="ds" hint-placeholder-count="0"><div style="display:flex;flex-direction:column;gap:10px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">{{ ds.n }}</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:26px;line-height:1.15;letter-spacing:-.02em;color:#22313D">{{ ds.h }}</h3><sc-for list="{{ ds.p }}" as="pa" hint-placeholder-count="0"><p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;text-wrap:pretty">{{ pa }}</p></sc-for><sc-if value="{{ ds.hasQuote }}" hint-placeholder-val="{{ false }}"><blockquote style="margin:6px 0 0;padding:16px 20px;border-radius:14px;background:#F2F6F9;font-family:'Fraunces',serif;font-weight:300;font-size:20px;line-height:1.4;color:#22313D">{{ ds.quote }}</blockquote></sc-if></div></sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isGallery }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{ b.minW }},1fr));gap:12px">
+                <sc-for list="{{ b.items }}" as="gi" hint-placeholder-count="0">
+                  <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+                    <div style="position:relative;aspect-ratio:{{ gi.ar }};border-radius:14px;background:{{ gi.bg }};box-shadow:0 0 0 1px rgba(34,49,61,.06), 0 10px 24px -14px rgba(34,49,61,.3);overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s" style-hover="transform:translateY(-3px);box-shadow:0 0 0 1px rgba(34,49,61,.08), 0 24px 40px -16px rgba(34,49,61,.35)">
+                      <sc-if value="{{ gi.hasImg }}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{ gi.cap }}" style="position:absolute;inset:{{ gi.inset }};background-image:{{ gi.bgImg }};background-size:{{ gi.fit }};background-position:center;background-repeat:no-repeat;filter:{{ gi.filter }}"></div></sc-if>
+                      <sc-if value="{{ gi.ph }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#8C969F">{{ gi.phText }}</span></sc-if>
+                    </div>
+                    <figcaption style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px"><span style="font-weight:500;color:#22313D">{{ gi.cap }}</span><span style="color:#8C969F">{{ gi.meta }}</span></figcaption>
+                  </figure>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isPalette }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px">
+                <sc-for list="{{ b.items }}" as="co" hint-placeholder-count="0">
+                  <button type="button" onClick="{{ co.copy }}" style="border:none;cursor:pointer;padding:0;text-align:left;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.07), 0 10px 24px -14px rgba(34,49,61,.3);overflow:hidden;font-family:inherit;color:#22313D;display:flex;flex-direction:column;transition:transform .25s cubic-bezier(.2,.8,.2,1)" style-hover="transform:translateY(-3px)">
+                    <div style="height:{{ co.h }}px;background:{{ co.hex }};box-shadow:inset 0 -1px 0 rgba(34,49,61,.06);display:flex;align-items:flex-end;padding:10px 12px;box-sizing:border-box"><span style="font-size:11px;font-weight:600;color:{{ co.on }};opacity:{{ co.cO }};transition:opacity .2s">Copied</span></div>
+                    <div style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13.5px;font-weight:600">{{ co.name }}</span><span style="font-size:12px;color:#6B7883;font-variant-numeric:tabular-nums">{{ co.hex }} · {{ co.rgb }}</span><span style="font-size:11.5px;color:#8C969F">{{ co.role }}</span></div>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isType }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ b.items }}" as="ty" hint-placeholder-count="0">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 32px;padding:22px 0;border-top:1px solid #EEF1F3;align-items:center">
+                    <span style="font-family:{{ ty.ff }};font-weight:{{ ty.fw }};font-size:{{ ty.fs }};line-height:1.05;letter-spacing:{{ ty.ls }};color:#22313D">{{ ty.sample }}</span>
+                    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13.5px;font-weight:600">{{ ty.name }}</span><span style="font-size:12.5px;color:#6B7883">{{ ty.role }}</span><span style="font-size:12px;color:#8C969F">{{ ty.specs }}</span></div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isFiles }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ b.items }}" as="fl" hint-placeholder-count="0">
+                  <div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 8px;border-top:1px solid #EEF1F3;border-radius:10px;transition:background .2s" style-hover="background:#F7F9FA">
+                    <span style="width:36px;height:40px;border-radius:8px;background:{{ fl.tBg }};color:{{ fl.tFg }};font-size:9.5px;font-weight:700;letter-spacing:.04em;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-sizing:border-box">{{ fl.ext }}</span>
+                    <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fl.name }}</span><span style="font-size:12px;color:#8C969F">{{ fl.meta }}</span></div>
+                    <span style="padding:7px 12px;border-radius:9px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.1);font-size:12px;font-weight:500;color:#22313D;cursor:pointer">Download</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ b.isTimeline }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ b.items }}" as="ms" hint-placeholder-count="0">
+                  <div style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:start">
+                    <div style="display:flex;flex-direction:column;align-items:center;align-self:stretch"><span style="width:12px;height:12px;margin-top:4px;border-radius:50%;background:{{ ms.dot }};box-shadow:{{ ms.ring }};flex-shrink:0"></span><span style="flex:1;width:1.5px;background:{{ ms.line }};margin:4px 0"></span></div>
+                    <div style="display:flex;flex-direction:column;gap:4px;padding-bottom:22px"><span style="font-size:14px;font-weight:600;color:{{ ms.fg }}">{{ ms.title }}</span><span style="font-size:13px;line-height:1.55;color:#6B7883">{{ ms.desc }}</span></div>
+                    <span style="font-size:12px;color:{{ ms.wf }};white-space:nowrap;padding-top:2px">{{ ms.when }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </section>
+        </sc-for>
+      </div>
+      <sc-if value="{{ isColor }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing:border-box;border-radius:18px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.05), 0 1px 2px rgba(34,49,61,.04), 0 14px 34px -16px rgba(34,49,61,.18);padding:{{ roPad }};display:grid;grid-template-columns:{{ docCols }};gap:28px 56px;align-items:start">
+  <sc-if value="{{ wideDoc }}" hint-placeholder-val="{{ true }}"><nav aria-label="On this page" style="position:sticky;top:24px;display:flex;flex-direction:column;gap:2px"><span style="padding-bottom:8px;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#9AA4AD">On this page</span><sc-for list="{{ caToc }}" as="tc" hint-placeholder-count="6"><button type="button" onClick="{{ tc.go }}" style="border:none;border-left:2px solid {{ tc.bd }};cursor:pointer;background:transparent;text-align:left;padding:6px 10px;font-family:inherit;font-size:13px;color:{{ tc.fg }};transition:color .2s, border-color .2s" style-hover="color:#22313D">{{ tc.h }}</button></sc-for></nav></sc-if>
+  <div style="display:flex;flex-direction:column;gap:clamp(48px,6vw,72px);min-width:0">
+    <div style="display:flex;flex-direction:column;gap:18px"><div data-toc="1" id="ca-1" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">01</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Overview</h3></div>
+      <p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;max-width:68ch;text-wrap:pretty">Twelve colors in four families were found in PCS’s current materials. This readout documents each color, measures how much the variants within each family differ, and assesses contrast, accessibility, and versatility. It makes no recommendations at this stage.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:20px"><sc-for list="{{ caStats }}" as="sx" hint-placeholder-count="5"><div style="border-top:1px solid #DDE3E8;padding-top:14px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:40px;line-height:1;letter-spacing:-.03em;color:#22313D;font-variant-numeric:tabular-nums">{{ sx.n }}</span><span style="font-size:12.5px;line-height:1.4;color:#6B7883">{{ sx.l }}</span></div></sc-for></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px"><div data-toc="1" id="ca-2" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">02</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Inventory</h3></div>
+      <span style="font-size:13px;color:#8C969F">Click a HEX value to copy it.</span>
+      <sc-for list="{{ caFam }}" as="fm" hint-placeholder-count="0"><div style="display:flex;flex-direction:column;gap:14px;border-top:1px solid #E6EAEE;padding-top:18px">
+        <div style="display:flex;align-items:baseline;gap:12px"><span style="font-size:15.5px;font-weight:600;color:#22313D">{{ fm.name }}</span><span style="font-size:12.5px;color:#8C969F">{{ fm.countLabel }}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:24px 18px"><sc-for list="{{ fm.sw }}" as="sw" hint-placeholder-count="0"><div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+          <div role="img" aria-label="{{ sw.aria }}" style="height:104px;border-radius:12px;background:{{ sw.hex }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.08);display:flex;align-items:flex-end;padding:10px 12px;box-sizing:border-box"><span style="font-size:11.5px;font-weight:600;color:{{ sw.lab }}">{{ sw.labText }}</span></div>
+          <button type="button" onClick="{{ sw.copy }}" aria-label="{{ sw.copyLabel }}" style="align-self:flex-start;border:none;cursor:pointer;background:transparent;padding:0;font-family:inherit;font-size:14.5px;font-weight:600;color:#22313D;font-variant-numeric:tabular-nums" style-hover="color:#44799A">{{ sw.hex }}</button>
+          <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px;line-height:1.45;color:#4A5763;font-variant-numeric:tabular-nums"><span style="color:#8C969F">RGB</span><span>{{ sw.rgb }}</span><span style="color:#8C969F">HSL</span><span>{{ sw.hsl }}</span><span style="color:#8C969F">OKLCH</span><span>{{ sw.okl }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #EEF1F3;padding-top:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#4A5763"><span>vs White <strong style="font-weight:600;color:#22313D;font-variant-numeric:tabular-nums">{{ sw.cw }}</strong></span><span style="padding:2px 7px;border-radius:999px;background:{{ sw.bw.bg }};color:{{ sw.bw.fg }};font-size:10.5px;font-weight:600;white-space:nowrap">{{ sw.bw.t }}</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#4A5763"><span>vs Black <strong style="font-weight:600;color:#22313D;font-variant-numeric:tabular-nums">{{ sw.cb }}</strong></span><span style="padding:2px 7px;border-radius:999px;background:{{ sw.bb.bg }};color:{{ sw.bb.fg }};font-size:10.5px;font-weight:600;white-space:nowrap">{{ sw.bb.t }}</span></div>
+          </div>
+        </div></sc-for></div>
+      </div></sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px"><div data-toc="1" id="ca-3" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">03</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Variance within families</h3></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:#6B7883"><span style="font-weight:600;color:#22313D">ΔE00 scale</span><sc-for list="{{ caLegend }}" as="lg" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:7px"><span style="width:14px;height:14px;border-radius:4px;background:{{ lg.bg }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.08)"></span>{{ lg.l }}</span></sc-for></div>
+      <sc-for list="{{ caVar }}" as="vf" hint-placeholder-count="0"><div style="display:flex;flex-direction:column;gap:18px;border-top:1px solid #E6EAEE;padding-top:20px">
+        <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px"><span style="font-size:15.5px;font-weight:600;color:#22313D">{{ vf.title }}</span><span style="font-size:12.5px;color:#8C969F">{{ vf.range }}</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6B7883">Sorted by OKLCH lightness</span><div style="display:flex;gap:4px"><sc-for list="{{ vf.strip }}" as="st" hint-placeholder-count="0"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div role="img" aria-label="{{ st.aria }}" style="height:52px;border-radius:8px;background:{{ st.hex }}"></div><span style="font-size:11px;color:#4A5763;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ st.hex }} · L {{ st.l }}</span></div></sc-for></div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6B7883">ΔE00 heatmap</span>
+            <div style="overflow-x:auto"><div role="grid" aria-label="{{ vf.hmLabel }}" style="display:grid;grid-template-columns:{{ vf.hmCols }};gap:3px;min-width:{{ vf.hmMin }}">
+              <span></span><sc-for list="{{ vf.heads }}" as="hd" hint-placeholder-count="0"><span role="columnheader" aria-label="{{ hd.hex }}" style="height:22px;border-radius:5px;background:{{ hd.hex }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.08)"></span></sc-for>
+              <sc-for list="{{ vf.cells }}" as="cl" hint-placeholder-count="0"><sc-if value="{{ cl.isHead }}" hint-placeholder-val="{{ false }}"><span role="rowheader" style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:#4A5763;font-variant-numeric:tabular-nums"><span style="width:14px;height:14px;border-radius:4px;flex-shrink:0;background:{{ cl.hex }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.14)"></span>{{ cl.hex }}</span></sc-if><sc-if value="{{ cl.isCell }}" hint-placeholder-val="{{ false }}"><button type="button" role="gridcell" aria-label="{{ cl.aria }}" title="{{ cl.aria }}" style="border:none;cursor:default;height:40px;border-radius:6px;background:{{ cl.bg }};color:{{ cl.fg }};font-family:inherit;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(34,49,61,.05)" style-focus="outline:2px solid #22313D;outline-offset:1px">{{ cl.t }}</button></sc-if></sc-for>
+            </div></div>
+          </div>
+          <figure style="margin:0;display:flex;flex-direction:column;gap:10px;min-width:0"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6B7883">Lightness vs chroma (OKLCH)</span>
+            <div role="img" aria-label="{{ vf.scLabel }}" style="position:relative;height:210px;margin:4px 0 22px 34px;border-left:1px solid #C6CED5;border-bottom:1px solid #C6CED5">
+              <div style="position:absolute;left:0;right:0;top:0;border-top:1px dashed #EEF1F3"></div><div style="position:absolute;left:0;right:0;top:50%;border-top:1px dashed #EEF1F3"></div>
+              <span style="position:absolute;left:-34px;top:-6px;font-size:10.5px;color:#8C969F">0.20</span><span style="position:absolute;left:-34px;top:calc(50% - 6px);font-size:10.5px;color:#8C969F">0.10</span><span style="position:absolute;left:-20px;bottom:-6px;font-size:10.5px;color:#8C969F">0</span>
+              <span style="position:absolute;left:0;bottom:-20px;font-size:10.5px;color:#8C969F">L {{ vf.x0 }}</span><span style="position:absolute;right:0;bottom:-20px;font-size:10.5px;color:#8C969F">L {{ vf.x1 }}</span>
+              <sc-for list="{{ vf.dots }}" as="dt" hint-placeholder-count="0"><span title="{{ dt.aria }}" style="position:absolute;left:{{ dt.x }}%;bottom:{{ dt.y }}%;width:16px;height:16px;margin:0 0 -8px -8px;border-radius:50%;background:{{ dt.hex }};box-shadow:0 0 0 2px #FFFFFF, 0 0 0 3px rgba(34,49,61,.25)"></span></sc-for>
+            </div>
+            <figcaption style="font-size:11.5px;line-height:1.55;color:#8C969F">{{ vf.scText }}</figcaption>
+          </figure>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:72ch"><sc-for list="{{ vf.findings }}" as="f" hint-placeholder-count="0"><li style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.65;color:#3E4C58"><span style="width:5px;height:5px;margin-top:10px;border-radius:50%;background:#A9C4D6"></span><span><strong style="font-weight:600;color:#22313D">{{ f.lead }}</strong> {{ f.rest }}</span></li></sc-for></ul>
+      </div></sc-for>
+      <div style="border-left:2px solid #A9C4D6;padding:4px 0 4px 18px;display:flex;flex-direction:column;gap:10px;max-width:72ch"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6B7883">Considerations</span><sc-for list="{{ caQ1 }}" as="q" hint-placeholder-count="0"><span style="font-size:14.5px;line-height:1.65;color:#3E4C58">{{ q }}</span></sc-for></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px"><div data-toc="1" id="ca-4" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">04</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Contrast &amp; accessibility</h3></div>
+      <p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;max-width:68ch;text-wrap:pretty">Rows are the text or foreground color; columns are the background. Hover or focus a cell to preview the pair.</p>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:12.5px;color:#6B7883;margin-right:4px">Highlight pairs that pass</span><sc-for list="{{ caFilters }}" as="fb" hint-placeholder-count="2"><button type="button" onClick="{{ fb.go }}" aria-pressed="{{ fb.pr }}" style="border:none;cursor:pointer;padding:8px 14px;border-radius:999px;background:{{ fb.bg }};color:{{ fb.fg }};box-shadow:{{ fb.sh }};font-family:inherit;font-size:12.5px;font-weight:500;transition:background .2s, color .2s">{{ fb.l }}</button></sc-for></div>
+      <div aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 28px;align-items:center">
+        <div style="border-radius:14px;background:{{ caPv.bg }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.1);padding:22px 24px;display:flex;flex-direction:column;gap:6px;min-height:118px;box-sizing:border-box;justify-content:center"><span style="font-family:'Fraunces',serif;font-weight:300;font-size:34px;line-height:1.05;letter-spacing:-.02em;color:{{ caPv.fg }}">Known, loved, prepared.</span><span style="font-size:14px;color:{{ caPv.fg }}">Every student is known. Admissions open now.</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#6B7883">{{ caPv.pair }}</span><div style="display:flex;align-items:center;gap:12px"><span style="font-family:'Fraunces',serif;font-weight:300;font-size:44px;line-height:1;letter-spacing:-.03em;color:#22313D;font-variant-numeric:tabular-nums">{{ caPv.ratio }}</span><span style="padding:2px 7px;border-radius:999px;background:{{ caPv.b.bg }};color:{{ caPv.b.fg }};font-size:10.5px;font-weight:600;white-space:nowrap">{{ caPv.b.t }}</span></div></div>
+      </div>
+      <div style="overflow:auto;max-height:660px;border-radius:12px;box-shadow:inset 0 0 0 1px #EEF1F3">
+        <div role="grid" aria-label="Contrast matrix: rows are foreground, columns are background" style="display:grid;grid-template-columns:104px repeat(14,58px);gap:2px;width:max-content;padding:0 2px 2px 0">
+          <span style="position:sticky;top:0;left:0;z-index:3;background:#FFFFFF;display:flex;align-items:flex-end;padding:6px 8px;font-size:10px;color:#8C969F">Text ↓ / Bg →</span>
+          <sc-for list="{{ caMxHead }}" as="mh" hint-placeholder-count="0"><span role="columnheader" style="position:sticky;top:0;z-index:2;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 4px"><span style="width:22px;height:22px;border-radius:6px;background:{{ mh.hex }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.14)"></span><span style="font-size:9.5px;color:#4A5763;font-variant-numeric:tabular-nums">{{ mh.short }}</span></span></sc-for>
+          <sc-for list="{{ caMx }}" as="mc" hint-placeholder-count="0"><sc-if value="{{ mc.isHead }}" hint-placeholder-val="{{ false }}"><span role="rowheader" style="position:sticky;left:0;z-index:1;background:#FFFFFF;display:flex;align-items:center;gap:7px;padding:0 8px;font-size:10.5px;color:#4A5763;font-variant-numeric:tabular-nums"><span style="width:14px;height:14px;border-radius:4px;flex-shrink:0;background:{{ mc.sw }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.14)"></span>{{ mc.hex }}</span></sc-if><sc-if value="{{ mc.isCell }}" hint-placeholder-val="{{ false }}"><button type="button" role="gridcell" onMouseEnter="{{ mc.pick }}" onFocus="{{ mc.pick }}" onClick="{{ mc.pick }}" aria-label="{{ mc.aria }}" style="border:none;cursor:pointer;height:44px;border-radius:6px;background:{{ mc.bg }};color:{{ mc.fg }};opacity:{{ mc.o }};box-shadow:{{ mc.ring }};font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:opacity .2s" style-focus="outline:2px solid #22313D;outline-offset:1px"><span style="font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums">{{ mc.r }}</span><span style="font-size:8.5px;font-weight:600;letter-spacing:.04em">{{ mc.lv }}</span></button></sc-if></sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:#6B7883"><sc-for list="{{ caLv }}" as="lv" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:7px"><span style="padding:2px 7px;border-radius:999px;background:{{ lv.bg }};color:{{ lv.fg }};font-size:10.5px;font-weight:600">{{ lv.t }}</span>{{ lv.d }}</span></sc-for></div>
+      <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:72ch"><sc-for list="{{ caF4 }}" as="f" hint-placeholder-count="0"><li style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.65;color:#3E4C58"><span style="width:5px;height:5px;margin-top:10px;border-radius:50%;background:#A9C4D6"></span><span><strong style="font-weight:600;color:#22313D">{{ f.lead }}</strong> {{ f.rest }}</span></li></sc-for></ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px"><div data-toc="1" id="ca-5" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">05</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Color vision &amp; grayscale</h3></div>
+      <div role="group" aria-label="Simulation" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:#F4F6F7;align-self:flex-start"><sc-for list="{{ caModes }}" as="md" hint-placeholder-count="5"><button type="button" onClick="{{ md.go }}" aria-pressed="{{ md.pr }}" style="border:none;cursor:pointer;padding:8px 14px;border-radius:9px;background:{{ md.bg }};color:{{ md.fg }};box-shadow:{{ md.sh }};font-family:inherit;font-size:12.5px;font-weight:500;transition:background .2s, color .2s">{{ md.l }}</button></sc-for></div>
+      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px"><sc-for list="{{ caSim }}" as="sm" hint-placeholder-count="12"><div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div role="img" aria-label="{{ sm.aria }}" style="height:56px;border-radius:8px;background:{{ sm.hex }};box-shadow:inset 0 0 0 1px rgba(34,49,61,.08);transition:background .35s"></div><span style="font-size:9.5px;color:#6B7883;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sm.hex }}</span></div></sc-for></div>
+      <div role="img" aria-label="{{ caCmp.aria }}" style="position:relative;border-radius:16px;background:{{ caCmp.navy }};padding:clamp(22px,4vw,44px);display:flex;flex-direction:column;gap:16px;overflow:hidden;transition:background .35s">
+        <span style="width:56px;height:6px;border-radius:3px;background:{{ caCmp.yellow }};transition:background .35s"></span>
+        <span style="font-family:'Fraunces',serif;font-weight:300;font-size:clamp(26px,3vw,40px);line-height:1.08;letter-spacing:-.02em;color:#FFFFFF;max-width:16ch">Portersville Christian School</span>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="padding:10px 18px;border-radius:999px;background:{{ caCmp.yellow }};color:{{ caCmp.navy }};font-size:13px;font-weight:600;transition:background .35s, color .35s">Apply now</span><span style="width:34px;height:34px;border-radius:50%;background:{{ caCmp.lb }};transition:background .35s"></span><span style="flex:1;min-width:80px;max-width:220px;height:6px;border-radius:3px;background:{{ caCmp.gray }};transition:background .35s"></span></div>
+        <span style="position:absolute;right:16px;bottom:12px;font-size:11px;color:#FFFFFF;opacity:.75">{{ caCmp.label }}</span>
+      </div>
+      <div style="overflow-x:auto"><div role="table" style="min-width:560px;display:flex;flex-direction:column;border-bottom:1px solid #EEF1F3">
+        <div role="row" style="display:grid;grid-template-columns:1.8fr repeat(4,1fr);gap:12px;padding:0 0 8px;border-bottom:1px solid #22313D;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#6B7883"><span>ΔE00 between</span><span>Normal</span><span>Deutan</span><span>Protan</span><span>Tritan</span></div>
+        <sc-for list="{{ caCvdT }}" as="cr" hint-placeholder-count="3"><div role="row" style="display:grid;grid-template-columns:1.8fr repeat(4,1fr);gap:12px;padding:10px 0;border-top:1px solid #EEF1F3;font-size:13px;color:#3E4C58;font-variant-numeric:tabular-nums"><span style="color:#22313D;font-weight:500">{{ cr.pair }}</span><span>{{ cr.n }}</span><span>{{ cr.d }}</span><span>{{ cr.p }}</span><span>{{ cr.t }}</span></div></sc-for>
+      </div></div>
+      <span style="font-size:11.5px;color:#8C969F">Simulation: Brettel, Viénot &amp; Mollon (1997), full severity. Grayscale uses OKLCH lightness.</span>
+      <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;max-width:72ch"><sc-for list="{{ caF5 }}" as="f" hint-placeholder-count="0"><li style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.65;color:#3E4C58"><span style="width:5px;height:5px;margin-top:10px;border-radius:50%;background:#A9C4D6"></span><span><strong style="font-weight:600;color:#22313D">{{ f.lead }}</strong> {{ f.rest }}</span></li></sc-for></ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px"><div data-toc="1" id="ca-6" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">06</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Palette health</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px 32px"><sc-for list="{{ caHealth }}" as="hl" hint-placeholder-count="6"><div style="border-top:2px solid #22313D;padding-top:14px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:#22313D">{{ hl.label }}</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:26px;line-height:1.1;letter-spacing:-.02em;color:#44799A">{{ hl.status }}</span><span style="font-size:13.5px;line-height:1.6;color:#4A5763">{{ hl.ev }}</span></div></sc-for></div>
+      <div style="border-left:2px solid #A9C4D6;padding:4px 0 4px 18px;display:flex;flex-direction:column;gap:10px;max-width:72ch"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6B7883">Considerations</span><sc-for list="{{ caQ2 }}" as="q" hint-placeholder-count="0"><span style="font-size:14.5px;line-height:1.65;color:#3E4C58">{{ q }}</span></sc-for></div>
+    </div>
+  </div>
+</section>
+</sc-if>
+      <sc-if value="{{ isReadout }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing:border-box;border-radius:18px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(34,49,61,.05), 0 1px 2px rgba(34,49,61,.04), 0 14px 34px -16px rgba(34,49,61,.18);padding:{{ roPad }};display:grid;grid-template-columns:{{ docCols }};gap:28px 56px;align-items:start">
+  <sc-if value="{{ wideDoc }}" hint-placeholder-val="{{ true }}"><nav aria-label="On this page" style="position:sticky;top:24px;display:flex;flex-direction:column;gap:2px"><span style="padding-bottom:8px;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#9AA4AD">On this page</span><sc-for list="{{ roToc }}" as="tc" hint-placeholder-count="7"><button type="button" onClick="{{ tc.go }}" style="border:none;border-left:2px solid {{ tc.bd }};cursor:pointer;background:transparent;text-align:left;padding:6px 10px;font-family:inherit;font-size:13px;color:{{ tc.fg }};transition:color .2s, border-color .2s" style-hover="color:#22313D">{{ tc.h }}</button></sc-for></nav></sc-if>
+  <div style="display:flex;flex-direction:column;gap:clamp(48px,6vw,72px);min-width:0">
+
+    <div style="display:flex;flex-direction:column;gap:18px"><div data-toc="1" id="ra-1" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">01</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Overview</h3></div>
+      <p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;max-width:68ch;text-wrap:pretty">Language from PCS's existing materials and testimonials was collected and affinity-mapped into two pillars, seven themes, and seven values, then linked back to the Mission and Vision.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:20px">
+        <sc-for list="{{ roStats }}" as="sx" hint-placeholder-count="5"><div style="border-top:1px solid #DDE3E8;padding-top:14px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:40px;line-height:1;letter-spacing:-.03em;color:#22313D;font-variant-numeric:tabular-nums">{{ sx.n }}</span><span style="font-size:12.5px;line-height:1.4;color:#6B7883">{{ sx.l }}</span></div></sc-for>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px"><div data-toc="1" id="ra-2" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">02</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Mission &amp; vision</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 40px">
+        <div style="border-top:2px solid #22313D;padding-top:18px;display:flex;flex-direction:column;gap:14px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#22313D">Mission</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:21px;line-height:1.42;letter-spacing:-.01em;color:#22313D">“The mission of PCS is to glorify God by preparing students to serve Jesus Christ as Lord, partnering with family and church, and instilling high spiritual, academic, social, and physical standards.”</span></div>
+        <div style="border-top:2px solid #44799A;padding-top:18px;display:flex;flex-direction:column;gap:14px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#44799A">Vision</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:21px;line-height:1.42;letter-spacing:-.01em;color:#22313D">“To graduate students with a heart for God who are prepared to serve Him in every area of life.”</span></div>
+      </div>
+    </div>
+
+    
+
+    <div style="display:flex;flex-direction:column;gap:18px"><div data-toc="1" id="ra-4" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">PILLAR 1</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">A Christian Harbor</h3></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;max-width:68ch;text-wrap:pretty">{{ roPH.intro }}</p></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px"><span style="font-size:12.5px;color:#8C969F">{{ roPH.meta }}</span><sc-if value="{{ roPH.hasLinks }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ roPH.links }}" as="lk" hint-placeholder-count="0"><span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:{{ lk.bg }};color:{{ lk.fg }};font-size:11.5px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{ lk.dot }}"></span>{{ lk.l }}</span></sc-for></div></sc-if><sc-if value="{{ roPH.noLinks }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #DDE3E8;color:#8C969F;font-size:11.5px">No mapped relationships</span></sc-if></div>
+  <div style="display:flex;flex-direction:column;border-bottom:1px solid #E6EAEE">
+  <sc-for list="{{ roHaven }}" as="c" hint-placeholder-count="0">
+    <div style="border-top:1px solid #E6EAEE;padding:20px 0;display:grid;grid-template-columns:{{ rowCols }};gap:12px 40px;align-items:start;min-width:0">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><span style="font-size:15.5px;font-weight:600;line-height:1.35;color:#22313D">{{ c.name }}</span><div style="display:flex;align-items:center;gap:12px"><span style="min-width:20px;font-family:'Fraunces',serif;font-weight:300;font-size:26px;line-height:1;letter-spacing:-.02em;color:#22313D;font-variant-numeric:tabular-nums">{{ c.count }}</span><div style="flex:1;max-width:160px;height:4px;border-radius:2px;background:#EEF1F3;overflow:hidden"><div style="height:100%;width:{{ c.pct }}%;border-radius:2px;background:#44799A"></div></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0"><span style="font-size:14px;line-height:1.6;color:#4A5763">{{ c.summary }}</span><sc-if value="{{ c.hasLinks }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ c.links }}" as="lk" hint-placeholder-count="0"><span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:{{ lk.bg }};color:{{ lk.fg }};font-size:11.5px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{ lk.dot }}"></span>{{ lk.l }}</span></sc-for></div></sc-if><sc-if value="{{ c.noLinks }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #DDE3E8;color:#8C969F;font-size:11.5px">No mapped relationships</span></sc-if><button type="button" onClick="{{ c.toggle }}" aria-expanded="{{ c.exp }}" style="align-self:flex-start;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0;background:transparent;color:#44799A;font-family:inherit;font-size:13px;font-weight:500;transition:color .2s" style-hover="color:#22313D"><span>{{ c.srcLabel }}</span><span style="font-size:10px;color:#6B7883;transform:rotate({{ c.rot }}deg);transition:transform .25s">▾</span></button></div>
+      <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+        <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;padding-top:6px;max-width:72ch">
+          <sc-for list="{{ c.groups }}" as="g" hint-placeholder-count="0">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-if value="{{ g.hasLabel }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#6B7883">{{ g.label }} · {{ g.n }}</span></sc-if>
+              <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="0"><div style="padding:{{ it.pad }};border-radius:{{ it.rad }};border-left:2px solid {{ it.bd }};background:{{ it.bg }};font-family:{{ it.ff }};font-weight:{{ it.fw }};font-size:{{ it.fs }};line-height:{{ it.lh }};color:{{ it.fg }};text-wrap:pretty">{{ it.t }}</div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div></div>
+    <div style="display:flex;flex-direction:column;gap:18px"><div data-toc="1" id="ra-5" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;color:#44799A">PILLAR 2</span><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Preparing well-rounded students for life.</h3></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;max-width:68ch;text-wrap:pretty">{{ roPP.intro }}</p></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px"><span style="font-size:12.5px;color:#8C969F">{{ roPP.meta }}</span><sc-if value="{{ roPP.hasLinks }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ roPP.links }}" as="lk" hint-placeholder-count="0"><span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:{{ lk.bg }};color:{{ lk.fg }};font-size:11.5px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{ lk.dot }}"></span>{{ lk.l }}</span></sc-for></div></sc-if><sc-if value="{{ roPP.noLinks }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #DDE3E8;color:#8C969F;font-size:11.5px">No mapped relationships</span></sc-if></div>
+  <div style="display:flex;flex-direction:column;border-bottom:1px solid #E6EAEE">
+  <sc-for list="{{ roPrepared }}" as="c" hint-placeholder-count="0">
+    <div style="border-top:1px solid #E6EAEE;padding:20px 0;display:grid;grid-template-columns:{{ rowCols }};gap:12px 40px;align-items:start;min-width:0">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><span style="font-size:15.5px;font-weight:600;line-height:1.35;color:#22313D">{{ c.name }}</span><div style="display:flex;align-items:center;gap:12px"><span style="min-width:20px;font-family:'Fraunces',serif;font-weight:300;font-size:26px;line-height:1;letter-spacing:-.02em;color:#22313D;font-variant-numeric:tabular-nums">{{ c.count }}</span><div style="flex:1;max-width:160px;height:4px;border-radius:2px;background:#EEF1F3;overflow:hidden"><div style="height:100%;width:{{ c.pct }}%;border-radius:2px;background:#44799A"></div></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0"><span style="font-size:14px;line-height:1.6;color:#4A5763">{{ c.summary }}</span><sc-if value="{{ c.hasLinks }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ c.links }}" as="lk" hint-placeholder-count="0"><span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:{{ lk.bg }};color:{{ lk.fg }};font-size:11.5px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{ lk.dot }}"></span>{{ lk.l }}</span></sc-for></div></sc-if><sc-if value="{{ c.noLinks }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #DDE3E8;color:#8C969F;font-size:11.5px">No mapped relationships</span></sc-if><button type="button" onClick="{{ c.toggle }}" aria-expanded="{{ c.exp }}" style="align-self:flex-start;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0;background:transparent;color:#44799A;font-family:inherit;font-size:13px;font-weight:500;transition:color .2s" style-hover="color:#22313D">Source language ({{ c.count }})<span style="font-size:10px;color:#6B7883;transform:rotate({{ c.rot }}deg);transition:transform .25s">▾</span></button></div>
+      <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+        <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;padding-top:6px;max-width:72ch">
+          <sc-for list="{{ c.groups }}" as="g" hint-placeholder-count="0">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-if value="{{ g.hasLabel }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#6B7883">{{ g.label }} · {{ g.n }}</span></sc-if>
+              <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="0"><div style="padding:{{ it.pad }};border-radius:{{ it.rad }};border-left:2px solid {{ it.bd }};background:{{ it.bg }};font-family:{{ it.ff }};font-weight:{{ it.fw }};font-size:{{ it.fs }};line-height:{{ it.lh }};color:{{ it.fg }};text-wrap:pretty">{{ it.t }}</div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div></div>
+
+    <div style="display:flex;flex-direction:column;gap:18px"><div data-toc="1" id="ra-6" style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:24px"><h3 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz,72);font-size:clamp(24px,2.2vw,30px);line-height:1.12;letter-spacing:-.02em;color:#22313D">Values</h3></div>
+      <p style="margin:0;font-size:15px;line-height:1.75;color:#3E4C58;max-width:68ch;text-wrap:pretty">Seven values emerged across the language. 35 items.</p>
+      <div style="overflow-x:auto">
+        <div role="table" style="min-width:640px;display:flex;flex-direction:column;border-bottom:1px solid #EEF1F3">
+          <div role="row" style="display:grid;grid-template-columns:1.3fr .9fr 1.4fr 2fr;gap:16px;padding:0 0 10px;border-bottom:1px solid #22313D;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#6B7883"><span>Value</span><span>Items</span><span>Linked from</span><span>What the language emphasizes</span></div>
+          <sc-for list="{{ roValues }}" as="vr" hint-placeholder-count="7"><div role="row" style="display:grid;grid-template-columns:1.3fr .9fr 1.4fr 2fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #EEF1F3;font-size:13px;color:#3E4C58"><span style="font-weight:600;color:#22313D">{{ vr.name }}</span><span style="display:flex;align-items:center;gap:10px"><span style="min-width:18px;font-variant-numeric:tabular-nums;font-weight:600;color:#22313D">{{ vr.count }}</span><span style="flex:1;max-width:90px;height:4px;border-radius:2px;background:#EEF1F3;overflow:hidden"><span style="display:block;height:100%;width:{{ vr.pct }}%;background:#44799A;border-radius:2px"></span></span></span><span style="color:{{ vr.fromC }}">{{ vr.from }}</span><span>{{ vr.summary }}</span></div></sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;border-bottom:1px solid #E6EAEE">
+  <sc-for list="{{ roValues }}" as="c" hint-placeholder-count="0">
+    <div style="border-top:1px solid #E6EAEE;padding:20px 0;display:grid;grid-template-columns:{{ rowCols }};gap:12px 40px;align-items:start;min-width:0">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><span style="font-size:15.5px;font-weight:600;line-height:1.35;color:#22313D">{{ c.name }}</span><div style="display:flex;align-items:center;gap:12px"><span style="min-width:20px;font-family:'Fraunces',serif;font-weight:300;font-size:26px;line-height:1;letter-spacing:-.02em;color:#22313D;font-variant-numeric:tabular-nums">{{ c.count }}</span><div style="flex:1;max-width:160px;height:4px;border-radius:2px;background:#EEF1F3;overflow:hidden"><div style="height:100%;width:{{ c.pct }}%;border-radius:2px;background:#44799A"></div></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0"><span style="font-size:14px;line-height:1.6;color:#4A5763">{{ c.summary }}</span><sc-if value="{{ c.hasLinks }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ c.links }}" as="lk" hint-placeholder-count="0"><span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:{{ lk.bg }};color:{{ lk.fg }};font-size:11.5px;font-weight:500"><span style="width:6px;height:6px;border-radius:50%;background:{{ lk.dot }}"></span>{{ lk.l }}</span></sc-for></div></sc-if><sc-if value="{{ c.noLinks }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #DDE3E8;color:#8C969F;font-size:11.5px">No mapped relationships</span></sc-if><button type="button" onClick="{{ c.toggle }}" aria-expanded="{{ c.exp }}" style="align-self:flex-start;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0;background:transparent;color:#44799A;font-family:inherit;font-size:13px;font-weight:500;transition:color .2s" style-hover="color:#22313D">Source language ({{ c.count }})<span style="font-size:10px;color:#6B7883;transform:rotate({{ c.rot }}deg);transition:transform .25s">▾</span></button></div>
+      <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+        <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;padding-top:6px;max-width:72ch">
+          <sc-for list="{{ c.groups }}" as="g" hint-placeholder-count="0">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-if value="{{ g.hasLabel }}" hint-placeholder-val="{{ false }}"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#6B7883">{{ g.label }} · {{ g.n }}</span></sc-if>
+              <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="0"><div style="padding:{{ it.pad }};border-radius:{{ it.rad }};border-left:2px solid {{ it.bd }};background:{{ it.bg }};font-family:{{ it.ff }};font-weight:{{ it.fw }};font-size:{{ it.fs }};line-height:{{ it.lh }};color:{{ it.fg }};text-wrap:pretty">{{ it.t }}</div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div>
+    </div>
+
+    
+
+  </div>
+</section>
+</sc-if>
+    </div>
+  </main>
+
+  <div aria-live="polite" style="position:fixed;left:50%;bottom:24px;z-index:20;transform:translate(-50%,{{ toastY }}px);opacity:{{ toastO }};transition:opacity .25s, transform .35s cubic-bezier(.2,.8,.2,1);padding:11px 18px;border-radius:999px;background:#22313D;color:#FFFFFF;font-size:13px;box-shadow:0 16px 40px -10px rgba(34,49,61,.5);pointer-events:none">{{ toast }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:860},&quot;onHome&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(e)=&gt;void&quot;},&quot;onSignOut&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(e)=&gt;void&quot;}}">class Component extends DCLogic {
+  state = { client: 'pcs', sec: 'overview', appr: {}, sw: false, copied: null, toast: '', toastOn: false, fade: 1, vw: 1200 };
+  componentDidMount() {
+    let nc = false; try { nc = localStorage.getItem('naPortalNavC') === '1'; } catch (e) {}
+    if (nc) this.setState({ navC: true });
+    if (!window.ColorAudit) { this._caT = setInterval(() => { if (window.ColorAudit) { clearInterval(this._caT); this.forceUpdate(); } }, 100); }
+    this._rs = () => this.setState({ vw: window.innerWidth || 1200 });
+    window.addEventListener('resize', this._rs); this._rs();
+    this._doc = e => { if (this.state.sw && !(e.target.closest && e.target.closest('aside'))) this.setState({ sw: false }); };
+    document.addEventListener('pointerdown', this._doc);
+    this._sp = () => { if (this._spr) return; this._spr = requestAnimationFrame(() => { this._spr = 0; let a = 1; document.querySelectorAll('[data-toc]').forEach((el, i) => { if (el.getBoundingClientRect().top < window.innerHeight * 0.35) a = i + 1; }); if (a !== this.state.roAct) this.setState({ roAct: a }); }); };
+    window.addEventListener('scroll', this._sp, { passive: true });
+  }
+  componentWillUnmount() { clearInterval(this._caT); window.removeEventListener('scroll', this._sp); window.removeEventListener('resize', this._rs); document.removeEventListener('pointerdown', this._doc); clearTimeout(this._tt); clearTimeout(this._ft); }
+  nav(sec, client) {
+    if (sec === this.state.sec && (!client || client === this.state.client)) return;
+    this.setState({ fade: 0 });
+    clearTimeout(this._ft);
+    this._ft = setTimeout(() => { this.setState({ sec, client: client || this.state.client, fade: 1, sw: false }); const se = document.scrollingElement || document.documentElement; if (se.scrollTop > 0) window.scrollTo({ top: 0 }); }, 140);
+  }
+  say(t) { clearTimeout(this._tt); this.setState({ toast: t, toastOn: true }); this._tt = setTimeout(() => this.setState({ toastOn: false }), 2000); }
+  data() {
+    const P = (n, r, bg, fg) => ({ name: n, role: r, init: n.split(' ').map(w => w[0]).join('').slice(0, 2), bg, fg });
+    return {
+      pcs: {
+        name: 'Portersville Christian School', short: 'Portersville CS', mono: 'PCS', accent: '#1E3557', engagement: 'Brand Identity & Strategy', domain: 'brand.ourpcs.org',
+        user: 'Anna Rhoden', userInit: 'AR', userRole: 'Guidance Office', phase: 2, phases: ['Discover', 'Define', 'Design', 'Deliver'], phaseState: 'Round 1',
+        team: [P('Thomas Havranek', 'Nine Acre · Lead designer', '#44799A', '#FFFFFF'), P('Anna Rhoden', 'Day-to-day contact', '#DCE6EE', '#22313D'), P('Mike McDonald', 'Head Administrator', '#E8E2D4', '#5A4A2A')],
+        nav: [
+          { label: 'Project', items: [['overview', 'Overview', '◎'], ['reviews', 'Reviews', '✓'], ['timeline', 'Timeline', '→']] },
+          { label: 'Brand system', items: [['audit', 'Brand audit', '¶'], ['story', 'Story & messaging', '“'], ['logo', 'Logo suite', '◆'], ['color', 'Color', '◐'], ['type', 'Typography', 'Aa'], ['athletics', 'Athletics marks', '★']] },
+          { label: 'Resources', items: [['files', 'Files', '↓']] },
+        ],
+        reviews: [
+          { id: 'p1', title: 'Secondary lockups', meta: 'Logo suite · 6 lockups', round: 'Round 1', img: 'assets/pcs-current-logo.png', pbg: '#F2F4F6', fit: 'contain' },
+          { id: 'p2', title: 'Core palette', meta: 'Color · Core + supporting', round: 'Round 2', sw: ['#1E3557', '#C9A43B', '#6E9CC8', '#EDEAE3', '#1C2430'] },
+          { id: 'p3', title: 'Athletics wordmark', meta: 'Athletics · Primary', round: 'Round 1', img: 'assets/pcs-current-logo.png', pbg: '#1E3557', fit: 'contain' },
+        ],
+        activity: [['TH', 'Thomas posted secondary lockups for review', 'Today, 9:14 AM'], ['MM', 'Dr. McDonald approved Story & messaging', 'Yesterday'], ['TH', 'Brand audit summary published', 'Nov 18'], ['AR', 'Anna left 3 comments on the palette', 'Nov 16']],
+        sections: {
+          timeline: { title: 'Timeline', intro: 'Approximate, and flexible to fit both teams’ schedules.', blocks: [{ t: 'timeline', span: 12, items: [['Kickoff', 'Goals, contacts, and how we’ll work together.', 'Oct 6', 2], ['Brand audit', 'Every current material gathered and reviewed objectively.', 'Oct 20', 2], ['Story & messaging', 'Mission, vision, and values expressed as one clear story.', 'Nov 10', 2], ['Design · Round 1', 'Logo suite extended, color and type explored.', 'Now', 1], ['Design · Round 2', 'Refinements based on your feedback.', 'Dec', 0], ['Deliver', 'Living brand portal and every final file.', 'Jan', 0]] }] },
+          audit: { title: 'Brand language audit', intro: 'An organized readout of how PCS currently describes itself, across institutional copy and alumni, parent, and student voices.', meta: ['Readout · Language audit', 'Prepared by Nine Acre Design Co.'], readout: true, blocks: [] },
+          story: { title: 'Story & messaging', intro: 'The school’s established mission, vision, and values, expressed as one clear story.', meta: ['Approved Nov 24', 'By Dr. Mike McDonald'], blocks: [{ t: 'doc', span: 12, sections: [
+            { h: 'Brand story', p: ['Portersville Christian School exists to partner with families in raising up students who know Christ, love learning, and serve others well.'] },
+            { h: 'Positioning', p: ['For families seeking a Christ-centered education, PCS offers academic excellence within a close, caring community where every student is known.'] },
+            { h: 'Voice', p: ['Warm, confident, and sincere. We speak plainly, celebrate students, and let our values show through what we do.'], quote: 'Known, loved, and prepared.' },
+            { h: 'Key messages', p: ['Every student is known. Faith shapes everything we do. Excellence is an act of worship. Our community is a family.'] }] }] },
+          logo: { title: 'Logo suite', intro: 'The current PCS logo, retained and extended into a flexible suite for every use.', meta: ['Round 1 · In review'], blocks: [{ t: 'gallery', span: 12, minW: '240px', items: [['Primary', 'Full color', '#F2F4F6', 0], ['Primary reversed', 'On navy', '#1E3557', 1], ['One color', 'Navy', '#FFFFFF', 2], ['Horizontal lockup', 'Draft', '#F2F4F6', 0], ['Icon', 'Draft', '#EDEAE3', 0], ['Social avatar', 'Draft', '#C9A43B', 1]] }] },
+          color: { title: 'Color palette audit', intro: 'An objective look at the colors PCS currently uses: what they are, how much they vary, and how well they work together.', meta: ['Readout · Current state', 'Prepared by Nine Acre Design Co.'], blocks: [] },
+          type: { title: 'Typography', intro: 'A classic serif for headlines paired with a clean sans for everything else.', meta: ['Round 1 · Draft'], blocks: [{ t: 'type', span: 12, items: [['Fraunces Light', 'Display · Headlines', 'Known, loved, prepared.', "'Fraunces',serif", 300, 'clamp(34px,3.4vw,52px)', '-.03em', '48 / 52 · −3% tracking'], ['Instrument Sans', 'Text · Body and UI', 'Every student is known.', "'Instrument Sans',sans-serif", 400, '24px', '-.01em', '16 / 26 · 0% tracking'], ['Josefin Sans Bold', 'Labels · Small caps', 'ADMISSIONS · ATHLETICS', "'Josefin Sans',sans-serif", 700, '16px', '.22em', '11 / 16 · +22% tracking']] }] },
+          athletics: { title: 'Athletics marks', intro: 'Spirit marks that connect athletics back to the core identity.', meta: ['Round 1 · Exploring'], blocks: [{ t: 'gallery', span: 12, minW: '220px', items: [['Primary athletic mark', 'Concept A', '#1E3557', 1], ['Wordmark', 'Concept A', '#F2F4F6', 0], ['Jersey application', 'Placeholder', null, 0], ['Apparel', 'Placeholder', null, 0]] }] },
+          files: { title: 'Files', intro: 'Every working and final file, organized and ready to download.', blocks: [{ t: 'files', span: 12, items: [['PCS-Brand-Audit.pdf', 'PDF', '4.2 MB · Nov 18'], ['PCS-Story-and-Messaging.pdf', 'PDF', '1.1 MB · Nov 24'], ['PCS-Logo-Suite-R1.zip', 'ZIP', '18.6 MB · Today'], ['PCS-Palette-R2.ase', 'ASE', '12 KB · Nov 16'], ['PCS-Type-Specimen.pdf', 'PDF', '2.3 MB · Nov 14']] }] },
+        },
+      },
+      optima: {
+        name: 'Optima Analytics', short: 'Optima', mono: 'OA', accent: '#2C6E63', engagement: 'Internal Product Development', domain: 'ops.optima-analytics.com',
+        user: 'Jordan Ellis', userInit: 'JE', userRole: 'Director of Operations', phase: 2, phases: ['Shape', 'Prove', 'Design', 'Build'], phaseState: 'Sprint 3',
+        team: [P('Thomas Havranek', 'Nine Acre · Product lead', '#44799A', '#FFFFFF'), P('Jordan Ellis', 'Product owner', '#D8E8E4', '#1F4F47'), P('Priya Shah', 'Ops analyst', '#EDE4F3', '#4B3366'), P('Sam Ortiz', 'Engineering', '#E6EAEE', '#22313D')],
+        nav: [
+          { label: 'Project', items: [['overview', 'Overview', '◎'], ['reviews', 'Reviews', '✓'], ['roadmap', 'Roadmap', '→']] },
+          { label: 'Product', items: [['strategy', 'Product strategy', '¶'], ['prototype', 'Prototype', '▦'], ['research', 'Usability findings', '◉']] },
+          { label: 'Resources', items: [['files', 'Files', '↓']] },
+        ],
+        reviews: [
+          { id: 'o1', title: 'Dashboard · Home', meta: 'Prototype · 4 screens', round: 'Sprint 3', img: 'assets/work/optima.png', pbg: '#E9EEF0', fit: 'cover' },
+          { id: 'o2', title: 'Report builder flow', meta: 'Prototype · 7 screens', round: 'Sprint 3', pbg: '#F2F4F6' },
+        ],
+        activity: [['TH', 'Thomas shared the report builder flow', 'Today, 11:02 AM'], ['PS', 'Priya finished 5 usability sessions', 'Yesterday'], ['JE', 'Jordan approved the product strategy', 'Nov 20']],
+        sections: {
+          roadmap: { title: 'Roadmap', intro: 'Sprints are approximate and adjust as we learn.', blocks: [{ t: 'timeline', span: 12, items: [['Shape', 'Business and product strategy for the ops tool.', 'Oct', 2], ['Prove', 'Problem/solution fit with the ops team.', 'Oct', 2], ['Design · Sprint 3', 'Dashboard and report builder, tested with users.', 'Now', 1], ['Build · Sprint 4–6', 'Engineering and staged rollout.', 'Dec–Jan', 0], ['Launch', 'Deployed to your environment.', 'Feb', 0]] }] },
+          strategy: { title: 'Product strategy', intro: 'What we’re building, for whom, and in what order.', meta: ['Approved Nov 20'], blocks: [{ t: 'doc', span: 12, sections: [
+            { h: 'The problem', p: ['Weekly reporting takes the ops team roughly a day and a half, stitched together from four spreadsheets.'] },
+            { h: 'Who it’s for', p: ['Ops analysts who build reports, and the leaders who read them every Monday.'] },
+            { h: 'What we’ll build first', p: ['A live dashboard and a guided report builder. Exports and scheduling follow once the core flow is proven.'], quote: 'From a day and a half to under an hour.' }] }] },
+          prototype: { title: 'Prototype', intro: 'Current screens from Sprint 3.', meta: ['Sprint 3 · In review'], blocks: [{ t: 'gallery', span: 12, minW: '300px', items: [['Dashboard · Home', 'Sprint 3', '#E9EEF0', 3], ['Report builder · Step 1', 'Sprint 3', null, 0], ['Report builder · Preview', 'Sprint 3', null, 0]] }] },
+          research: { title: 'Usability findings', intro: 'Five moderated sessions with the ops team.', meta: ['Published yesterday', 'By Priya Shah'], blocks: [{ t: 'doc', span: 12, sections: [
+            { h: 'What worked', p: ['Every participant found the weekly summary within ten seconds.'] },
+            { h: 'What tripped people up', p: ['Three of five missed the filter panel. Date ranges were confusing when spanning months.'] },
+            { h: 'What we’re changing', p: ['Filters move inline above the chart, and date ranges get presets for common periods.'] }] }] },
+          files: { title: 'Files', intro: 'Working files and handoff documents.', blocks: [{ t: 'files', span: 12, items: [['Optima-Product-Strategy.pdf', 'PDF', '1.8 MB · Nov 20'], ['Usability-Findings-S3.pdf', 'PDF', '2.6 MB · Yesterday'], ['Prototype-S3.fig', 'FIG', 'Link · Today']] }] },
+        },
+      },
+    };
+  }
+  roData() { return {"haven":[{"name":"Christian Foundation","summary":"A biblical worldview, an identity rooted in Christ, and spiritual growth in a nurturing community.","links":[{"l":"Mission","c":"b"},{"l":"Community","c":"p"},{"l":"Partnership","c":"p"}],"groups":[{"label":"","items":["At the end of the day all earthly possessions return to dust. I could easily have gotten caught up in the rat race reaching for things that ultimately don't matter. Only by the grace of God and being taught with a biblical worldview I try to focus on my treasures in heaven and not earth.","\"It has provided a space and opportunity for me to grow and mature in my own faith, fellowship with other believers, and focus on that which is good, true, and beautiful.\"","the school desires to build and strengthen each student in a Christ-centered and nurturing community.","\"Families should consider PCS because we live in a world that is trying to tear down the family and destroy our kid's self-image and values. Children, as well as adults, need someone to speak truth into their lives, to build them up and equip them to face the world and then win the battles that they are going to face every day. That's what we do here. And we do it in a setting where kids get a great education and a fantastic overall school experience. One of the best decisions I ever made was to send my kids to PCS. Not just my kids, but my whole family has been transformed by our experience here.\"","a strong foundation in my identity in Christ and my work ethic for studying","\"I got to grow in my walk with Christ while doing it with my friends.\"","\"always being reminded about God and His love and mercy for us and this is something I will take into my everyday life.\"","a distinctively Christian, academically excellent education.","students who have a passion for God and will make disciples for Christ.","A safe family atmosphere"]}]},{"name":"Freedom of Religion","summary":"The founding story: a school started so students could freely pray and worship.","links":[],"groups":[{"label":"","items":["The Supreme Court decision removing prayer from public schools on the grounds that it violated the separation of church and state was the catalyst for starting a school in a church basement for 26 students. For more than 60 years, the school has provided a place where students can learn, pray, grow intellectually, physically and spiritually, and worship Jesus as their Savior.","founded the school to be a place where students could freely pray, talk about their faith in Christ, and worship God."]}]},{"name":"Reflect Christ's Goodness","summary":"Faith expressed outwardly through conduct and performance.","links":[],"groups":[{"label":"","items":["glorify Him through performance.","reflect Christ through kindness, integrity, humility, leadership, and service."]}]}],"prepared":[{"name":"Well rounded adults, Christians. Prepared for the world.","summary":"Graduates whose faith, character, and skills hold up beyond PCS.","links":[{"l":"Mission","c":"b"},{"l":"Character/Integrity","c":"p"},{"l":"Servant Leadership","c":"p"}],"groups":[{"label":"","items":["help students grow through service, academics, and leadership opportunities.","PCS graduates students who will be well-rounded adults, faithfully following Jesus in all aspects of their lives.","\"Learning what it means to have a proper Christian worldview.\"","I'm grateful for having grown up in a setting that helped me make wise decisions with my life from the start, during a time where my heart and mind were very moldable, so that I had a stronger foundation going into college when the tougher questions of life arose, I was not easily shaken.","It also taught me how to deal with all types of people.","After being out of Portersville and into the workforce, you find out that the rest of the world is not such a kind place and it is nice to have a strong background and faith before being turned out into the world.","If you asked my 17 year old self if I appreciated being at PCS I would have told you NO. I felt I was restricted because of the small school and limitations that came with it. But my focus was on worldly training and experiences. I am thankful for my parents wisdom in sending me to PCS. Without a doubt PCS was a key factor into the adult I have become and helped set a firm foundation so I can rest in the saving grace of Christ. It didn't take me much time after graduation to see the blessings that were provided for me as I went through college. I was raised and trained differently and that was a gift. It took me a few more years to really understand and see God's divine providence in my life. I'm thankful hindsight is 20/20 and I can see that everything works together for God's glory.","Lovingly and graciously defends and shares their faith, especially to those who are different.","Able to know why and explain what they believe.","using their gifts and skills to share the love of Christ.","Desire to reflect God's holiness, which starts with teaching students what \"The Good\" really means; must be well-rounded: body + mind + spirit"]}]},{"name":"Life after graduation","summary":"Readiness for college, career, and the next stage of life.","links":[],"groups":[{"label":"","items":["to equip them with the knowledge, skills, discipline, and confidence needed for life after graduation.","prepares students for success beyond graduation through challenging coursework, personalized guidance, and meaningful learning experiences.","PCS prepared her well for writing in college and beyond.","Ready for the next stage of their life; emotionally, academically, spiritually, vocationally"]}]},{"name":"Life Skills beyond school","summary":"Practical competence: communication, problem-solving, and financial responsibility.","links":[{"l":"Critical Thinking","c":"p"}],"groups":[{"label":"","items":["Communicates clearly; can write well; can interview; able to resolve conflict","how to calculate further expenses like a car or house from consumer math.\"","Has basic life skills, including fiscal responsibility; able to solve problems"]}]},{"name":"Curiosity and a love of learning","summary":"Foundational skills and curiosity, mostly in the elementary years.","links":[{"l":"Creativity/Beauty of Creation","c":"p"}],"groups":[{"label":"","items":["The elementary years lay the foundation for lifelong learning. At PCS, students build strong skills in reading, writing, mathematics, science, and critical thinking in a nurturing environment that fosters curiosity, confidence, and a love of learning."]}]}],"values":[{"name":"Character/Integrity","from":"Well rounded adults","summary":"Integrity, kindness, diligence, role-modeling","links":[{"l":"Well rounded adults","c":"p"}],"groups":[{"label":"","items":["lead with integrity as they grow and develop in their Christian character.","lifelong learners who are diligent and dependable in setting goals and working towards those goals.","\"Be nice, you never know what somebody is going through.\"","Matt expressed that he wishes to be a positive role model because, too often in our culture today, negative role models are highlighted more frequently than positive role models.","\"that it is easy to not like someone, but you need to love everyone for there has never been a need and to enjoy every moment even in the hard times.\"","\"Whatever you do, work at it with all your heart, as working for the Lord, not for men.\"","\"I want to lead others to greatness and teaching is the best way I know how.","encourage students' creativity, leadership, and character development"]}]},{"name":"Critical Thinking","from":"Life Skills beyond school","summary":"Discernment, problem-solving, thinking through a biblical lens","links":[{"l":"Life Skills beyond school","c":"p"}],"groups":[{"label":"","items":["we challenge students to think critically and work diligently.","students develop critical-thinking and problem-solving skills while building a strong foundation for future success.","critical-thinking, communication, and problem-solving skills through college-preparatory courses, advanced classes, and electives. Whether pursuing college, trade school, entrepreneurship, military service, or the workforce, graduates are equipped with the knowledge, confidence, and character to serve God in every area of life.","PCS gave me a biblical foundation in which I could institute critical thinking and filter the world through a biblical perspective.","Can discern; able to think critically and learn; is curious/inquisitive; values learning"]}]},{"name":"Servant Leadership","from":"Mission; Well rounded adults","summary":"Service to neighbors and community; outward focus","links":[{"l":"Mission","c":"b"},{"l":"Well rounded adults","c":"p"}],"groups":[{"label":"","items":["servant leadership.","an outward focus of service.","servant leader","serve their neighbors, their community, and the world. They use their gifts and skills to share the love of Christ."]}]},{"name":"Creativity/Beauty of Creation","from":"Curiosity and a love of learning","summary":"Music as worship; looking deeper","links":[{"l":"Curiosity and a love of learning","c":"p"}],"groups":[{"label":"","items":["Giving students the opportunity to participate in music opens the door for them to worship God and reflect on His wonderful gifts.","Never listen to music at face value, dig deeper.\""]}]},{"name":"Community","from":"Christian Foundation","summary":"Supportive relationships; small classes; 7:1 ratio","links":[{"l":"Christian Foundation","c":"p"}],"groups":[{"label":"Supportive Community","items":["as someone who doesn't consider themselves an academic, PCS provided an environment of teachers and students that was safe, encouraging and allowed me to develop physically, emotionally and spiritually.","\"the community and the people, some of whom I have been surrounded by for most of my life.\"","really solid community","\"I will miss the sense of community and being surrounded by like-minded people.\"","\"Being able to have good conversations with some faculty members.\"","I gained confidence in my abilities in sports, musicals, and serving because of the faculty who empowered me to do so.","PCS is a place where lives are transformed, not just the students, but the lives of the families and staff"]},{"label":"Healthy student-to-teacher ratio","items":["small communities helps build lasting relationships with faculty and students","Student-to-teacher ratio: 7:1","Going to a small school was helpful in having me gain confidence in my ability to learn and speak about what I've learned. I also got a lot of public speaking practice because of the small class sizes.","Smaller class sizes"]}]},{"name":"Partnership","from":"Mission; Christian Foundation","summary":"Partnering with parents and churches","links":[{"l":"Mission","c":"b"},{"l":"Christian Foundation","c":"p"}],"groups":[{"label":"","items":["Faculty and staff come alongside parents","view partnering with families and churches as integral to our mission.","partner with parents"]}]},{"name":"Outcomes/Performance","from":"—","summary":"Scholarships; advanced coursework","links":[],"groups":[{"label":"","items":["Scholarships awarded: 80-100% of our students pursuing college receive substantial scholarship funding","Advanced courses offered: advanced placement, dual credit, honors level"]}]}],"obs":[["Faith language appears in both pillars.","Most of the \"Well rounded adults\" theme, the largest theme in the readiness pillar, is about defending, explaining, and living out faith."],["Distribution is uneven.","Community (11), Well rounded adults (11), Christian Foundation (10), and Character/Integrity (8) hold over half of all items. Curiosity (1), Creativity (2), Outcomes (2), Freedom of Religion (2), and Reflect Christ's Goodness (2) are thinly represented."],["Testimonial voice is concentrated.","First-person alumni and parent testimony sits mostly in Christian Foundation, Well rounded adults, and Community. A recurring pattern is reflection in hindsight: the value of a PCS foundation becomes clear after graduation."],["Quantitative proof is limited.","Measurable claims appear only in Outcomes/Performance (scholarships, advanced courses) and Community (7:1 ratio)."],["Some vocabulary repeats across themes.","The terms in Reflect Christ's Goodness (kindness, integrity, humility, leadership, service) also appear in Character/Integrity and Servant Leadership. Life after graduation and Life Skills beyond school use closely related language."],["Four groupings have no mapped relationships:","Life after graduation, Freedom of Religion, Reflect Christ's Goodness, and Outcomes/Performance."],["The Mission connects to both pillars.","The Vision connects only to Prepared for Life, Well Rounded. Servant Leadership and Partnership are the only values linked both to the Mission and to a theme."]]}; }
+  roGo(i) { const el = document.getElementById(typeof i === 'number' ? 'ra-' + i : i); if (!el) return; const se = document.scrollingElement || document.documentElement; const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: el.getBoundingClientRect().top + se.scrollTop - 24, behavior: rm ? 'auto' : 'smooth' }); }
+  renderVals() {
+    const D = this.data(), st = this.state, cid = D[st.client] ? st.client : 'pcs', C = D[cid];
+    const vw = st.vw, wide = vw >= 960, mob = vw < 640, navC = !!st.navC;
+    const allItems = []; C.nav.forEach(g => g.items.forEach(([id, label, ic]) => allItems.push({ id, label, ic, group: g.label })));
+    const secId = allItems.find(i => i.id === st.sec) ? st.sec : 'overview';
+    const cur = allItems.find(i => i.id === secId);
+    const ap = id => st.appr[cid + ':' + id];
+    const pending = C.reviews.filter(r => !ap(r.id)).length;
+    const shCard = '0 0 0 1px rgba(34,49,61,.05), 0 1px 2px rgba(34,49,61,.04), 0 14px 34px -16px rgba(34,49,61,.18)';
+    const card = (o, span) => Object.assign({ span: mob ? 12 : span, bg: '#FFFFFF', fg: '#22313D', sh: shCard, pad: mob ? '18px' : '22px 24px', hasHead: false, title: '', aside: '' }, o);
+    const flags = t => ({ isHero: t === 'hero', isReview: t === 'review', isActivity: t === 'activity', isTeam: t === 'team', isDoc: t === 'doc', isGallery: t === 'gallery', isPalette: t === 'palette', isType: t === 'type', isFiles: t === 'files', isTimeline: t === 'timeline' });
+    const reviewItems = (list, flat) => list.map(r => { const s = ap(r.id); const k = cid + ':' + r.id;
+      const set = val => () => { this.setState(x => ({ appr: Object.assign({}, x.appr, { [k]: val }) })); this.say(val === 'approved' ? r.title + ' approved' : val === 'changes' ? 'Changes requested on ' + r.title : 'Review reopened'); };
+      const cover = r.fit === 'cover';
+      return { cBg: flat ? 'transparent' : '#FFFFFF', cSh: flat ? 'none' : '0 0 0 1px rgba(34,49,61,.07), 0 6px 18px -10px rgba(34,49,61,.2)', imgR: flat ? '12px' : '0', tp: flat ? '12px 0 0' : '14px 16px 16px', title: r.title, meta: r.meta, round: r.round, pbg: r.pbg || '#F2F4F6', hasImg: !!r.img, img: r.img || '', fit: r.fit || 'contain', inset: cover ? '0' : '20% 27%', bgImg: r.img ? 'url(' + r.img + ')' : 'none',
+        hasSw: !!r.sw, sw: r.sw || [], pending: !s, done: !!s, st: s === 'approved' ? 'Approved' : s === 'changes' ? 'Changes requested' : 'Needs review',
+        stBg: s === 'approved' ? '#E3F1EA' : s === 'changes' ? '#FBEFD9' : '#EAF1F6', stFg: s === 'approved' ? '#23704B' : s === 'changes' ? '#8A5A0B' : '#2F5F7E',
+        approve: set('approved'), changes: set('changes'), undo: set(undefined) }; });
+    let sec, blocks;
+    if (secId === 'overview') {
+      sec = { title: 'Welcome back, ' + C.user.split(' ')[0] + '.', intro: '', meta: [] };
+      blocks = [
+        card({ t: 'hero', bg: 'linear-gradient(135deg,#44799A 0%,#36637F 100%)', fg: '#FFFFFF', sh: '0 1px 2px rgba(34,49,61,.1), 0 24px 48px -20px rgba(47,95,126,.6)', pad: mob ? '22px' : '28px 30px',
+          kicker: C.engagement, headline: pending ? pending + (pending === 1 ? ' item needs' : ' items need') + ' your review.' : 'You’re all caught up.', body: 'We’re in ' + C.phases[C.phase] + ', ' + C.phaseState + '. Everything we’re working on lives here until launch, then moves to ' + C.domain + '.',
+          phases: C.phases.map((n, i) => ({ name: n, state: i < C.phase ? 'Complete' : i === C.phase ? 'In progress' : 'Up next', bar: i < C.phase ? '#FFFFFF' : i === C.phase ? 'linear-gradient(90deg,#FFFFFF 55%,rgba(255,255,255,.3) 55%)' : 'rgba(255,255,255,.25)', fg: i <= C.phase ? '#FFFFFF' : '#C9D9E5', sub: i <= C.phase ? '#DCE6EE' : '#A9C4D6' })),
+          cta: () => this.nav('reviews'), ctaLabel: pending ? 'Review now' : 'See reviews', next: 'Next: ' + (C.phases[C.phase + 1] || 'Launch') }, 12),
+        card({ t: 'review', hasHead: true, title: 'Awaiting your review', aside: pending + ' open', items: reviewItems(C.reviews.slice(0, 2), true), revCols: mob ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))' }, vw >= 1180 ? 8 : 12),
+        card({ t: 'activity', hasHead: true, title: 'Recent activity', items: C.activity.map(([i, t, w]) => { const m = C.team.find(p => p.init === i) || { bg: '#E6EAEE', fg: '#22313D' }; return { init: i, text: t, when: w, bg: m.bg, fg: m.fg }; }) }, vw >= 1180 ? 4 : 12),
+        card({ t: 'team', hasHead: true, title: 'Your team', aside: C.team.length + ' people', items: C.team }, 12),
+      ];
+    } else if (secId === 'reviews') {
+      sec = { title: 'Reviews', intro: 'Approve work or request changes. Your feedback goes straight to the Nine Acre team.', meta: [pending + ' open', (C.reviews.length - pending) + ' completed'] };
+      blocks = [card({ t: 'review', items: reviewItems(C.reviews), revCols: 'repeat(auto-fill,minmax(min(100%,280px),1fr))', bg: 'transparent', sh: 'none', pad: '0' }, 12)];
+    } else {
+      const S = C.sections[secId] || { title: cur.label, blocks: [] };
+      sec = { title: S.title, intro: S.intro || '', meta: S.meta || [] };
+      blocks = S.blocks.map(b => {
+        if (b.t === 'doc') return card({ t: 'doc', pad: mob ? '20px' : '32px 36px', toc: b.sections.map((x, i) => ({ h: x.h, bd: i === 0 ? '#44799A' : '#E6EAEE', fg: i === 0 ? '#22313D' : '#6B7883' })), sections: b.sections.map((x, i) => ({ n: String(i + 1).padStart(2, '0'), h: x.h, p: x.p, hasQuote: !!x.quote, quote: x.quote || '' })) }, b.span);
+        if (b.t === 'gallery') return card({ t: 'gallery', minW: b.minW, bg: 'transparent', sh: 'none', pad: '0', items: b.items.map(([cap, meta, bg, mode]) => {
+          const opt = mode === 3, has = bg !== null;
+          return { cap, meta, ar: opt ? '16/10' : '4/3', bg: has ? bg : 'repeating-linear-gradient(135deg,#F2F4F6 0 12px,#ECEFF2 12px 24px)', hasImg: has, img: opt ? 'assets/work/optima.png' : 'assets/pcs-current-logo.png', inset: opt ? '0' : '22% 26%', bgImg: has ? 'url(' + (opt ? 'assets/work/optima.png' : 'assets/pcs-current-logo.png') + ')' : 'none', fit: opt ? 'cover' : 'contain', filter: mode === 1 ? 'brightness(0) invert(1)' : mode === 2 ? 'grayscale(1) brightness(.35)' : 'none', ph: !has, phText: 'Coming in a later round' }; }) }, b.span);
+        if (b.t === 'palette') return card({ t: 'palette', bg: 'transparent', sh: 'none', pad: '0', items: b.items.map(([name, hex, role], i) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255, lum = (r * 299 + g * 587 + bl * 114) / 1000;
+          return { name, hex, role, rgb: r + ' ' + g + ' ' + bl, h: i === 0 ? 150 : 120, on: lum > 150 ? '#22313D' : '#FFFFFF', cO: st.copied === hex ? 1 : 0, copy: () => { try { navigator.clipboard && navigator.clipboard.writeText(hex); } catch (e) {} this.setState({ copied: hex }); this.say(hex + ' copied'); setTimeout(() => this.setState(x => x.copied === hex ? { copied: null } : null), 1600); } }; }) }, b.span);
+        if (b.t === 'type') return card({ t: 'type', pad: mob ? '6px 18px' : '6px 28px', items: b.items.map(([name, role, sample, ff, fw, fs, ls, specs]) => ({ name, role, sample, ff, fw, fs, ls, specs })) }, b.span);
+        if (b.t === 'files') return card({ t: 'files', pad: mob ? '8px 12px' : '8px 16px', items: b.items.map(([name, ext, meta]) => ({ name, ext, meta, tBg: ext === 'PDF' ? '#FBE9E7' : ext === 'ZIP' ? '#EAF1F6' : '#EEF0F3', tFg: ext === 'PDF' ? '#B3402E' : ext === 'ZIP' ? '#2F5F7E' : '#4A5763' })) }, b.span);
+        if (b.t === 'timeline') return card({ t: 'timeline', pad: mob ? '20px' : '26px 28px', items: b.items.map(([title, desc, when, s], i, a) => ({ title, desc, when, dot: s === 2 ? '#44799A' : s === 1 ? '#FFFFFF' : '#DDE3E8', ring: s === 1 ? '0 0 0 3px #44799A, 0 0 0 7px rgba(68,121,154,.15)' : 'none', line: i === a.length - 1 ? 'transparent' : s === 2 ? '#44799A' : '#E6EAEE', fg: s === 0 ? '#6B7883' : '#22313D', wf: s === 1 ? '#44799A' : '#8C969F' })) }, b.span);
+        return card({ t: b.t }, b.span);
+      });
+    }
+    blocks = blocks.map(b => Object.assign(b, flags(b.t)));
+    const groups = C.nav.map(g => ({ label: g.label, items: g.items.map(([id, label, ic]) => { const on = id === secId, bd = id === 'reviews' ? pending : 0;
+      return { label, ic, go: () => this.nav(id), cur: on ? 'page' : 'false', bg: on ? '#EEF3F7' : 'transparent', sh: on ? 'inset 0 0 0 1px rgba(68,121,154,.12)' : 'none', fw: on ? 600 : 500, fg: on ? '#22313D' : '#4A5763',
+        icBg: on ? '#44799A' : '#F1F4F6', icFg: on ? '#FFFFFF' : '#6B7883', hasBadge: bd > 0, hasBadgeX: bd > 0 && !navC, dotD: bd > 0 && navC ? 'block' : 'none', badge: bd }; }) }));
+    const flatItems = []; groups.forEach(g => g.items.forEach(it => flatItems.push(Object.assign({}, it, { mBg: it.cur === 'page' ? '#22313D' : '#FFFFFF', mFg: it.cur === 'page' ? '#FFFFFF' : '#22313D', mSh: it.cur === 'page' ? '0 6px 16px -8px rgba(34,49,61,.5)' : '0 0 0 1px rgba(34,49,61,.07)' }))));
+
+
+    const isColor = cid === 'pcs' && secId === 'color' && !!window.ColorAudit;
+    const ca = {};
+    if (isColor) {
+      const A = window.ColorAudit, PAL = A.auditedPalette, all = [].concat(...PAL.map(f => f.hexes));
+      const f2 = v => v.toFixed(2), f1 = v => v.toFixed(1), f3 = v => v.toFixed(3);
+      const LV = { 'AAA': ['#E3F1EA', '#23704B', 'AAA'], 'AA': ['#EAF1F6', '#2F5F7E', 'AA'], 'AA Large / UI': ['#FBEFD9', '#8A5A0B', '3:1'], 'Fail': ['#F7E3E1', '#A23B2C', 'Fail'] };
+      const badge = r => { const k = A.wcag(r); return { t: k, bg: LV[k][0], fg: LV[k][1] }; };
+      const labOn = h => A.contrast(h, '#FFFFFF') >= A.contrast(h, '#000000') ? '#FFFFFF' : '#000000';
+      const okl = h => { const o = A.oklch(h); return f3(o.l) + ' / ' + f3(o.c) + ' / ' + (o.h == null ? '—' : Math.round(o.h)); };
+      const hslS = h => { const x = A.hsl(h); return Math.round(x.h) + '°, ' + Math.round(x.s) + '%, ' + Math.round(x.l) + '%'; };
+      const fam = name => PAL.find(f => f.family === name).hexes;
+      const pairs = hs => { const o = []; hs.forEach((a, i) => hs.slice(i + 1).forEach(b => o.push(A.deltaE2000(a, b)))); return o; };
+      const Yd = pairs(fam('Yellow')), Bd = pairs(fam('Blue'));
+      const nonBlue3 = all.filter(h => !fam('Blue').includes(h) && A.contrast(h, '#FFFFFF') >= 3).length;
+      ca.caStats = [[all.length, 'colors identified'], [PAL.length, 'families'], [fam('Yellow').length, 'yellow variants (ΔE up to ' + f1(Math.max(...Yd)) + ')'], [fam('Blue').length, 'blue variants (ΔE up to ' + f1(Math.max(...Bd)) + ')'], [nonBlue3, 'colors, other than the blues, that reach 3:1 against white']].map(([n, l]) => ({ n, l }));
+      ca.caFam = PAL.map(f => ({ name: f.family, countLabel: f.hexes.length + (f.hexes.length === 1 ? ' color' : ' colors'), sw: f.hexes.map(h => { const [r, g, b] = A.hexToRgb(h), cw = A.contrast(h, '#FFFFFF'), cb = A.contrast(h, '#000000');
+        return { hex: h, rgb: r + ', ' + g + ', ' + b, hsl: hslS(h), okl: okl(h), cw: f2(cw), cb: f2(cb), bw: badge(cw), bb: badge(cb), lab: labOn(h), labText: f.family, aria: f.family + ' ' + h, copyLabel: 'Copy ' + h,
+          copy: () => { try { navigator.clipboard && navigator.clipboard.writeText(h); } catch (e) {} this.say(h + ' copied'); } }; }) }));
+      const bins = [[2, '#F4F7F9', '#22313D', 'Under 2 · hard to tell apart side by side', 'hard to tell apart side by side'], [5, '#D6E3EC', '#22313D', '2–5 · noticeable side by side', 'noticeable side by side'], [10, '#8FB0C6', '#22313D', '5–10 · clearly different', 'clearly different'], [1e9, '#44799A', '#FFFFFF', 'Over 10 · distinct colors', 'distinct colors']];
+      const bin = d => bins.find(b => d < b[0]);
+      ca.caLegend = bins.map(b => ({ bg: b[1], l: b[3] }));
+      const mkVar = (name, findings) => { const hs = fam(name), n = hs.length, ds = pairs(hs), O = hs.map(h => A.oklch(h));
+        const Ls = O.map(o => o.l), Cs = O.map(o => o.c), x0 = Math.min(...Ls) - 0.02, x1 = Math.max(...Ls) + 0.02;
+        const cells = []; hs.forEach(a => { cells.push({ isHead: true, isCell: false, hex: a }); hs.forEach(b => { if (a === b) cells.push({ isHead: false, isCell: true, t: '—', bg: '#FAFBFC', fg: '#B9C3CB', aria: a + ' vs itself' }); else { const d = A.deltaE2000(a, b), bb = bin(d); cells.push({ isHead: false, isCell: true, t: f1(d), bg: bb[1], fg: bb[2], aria: a + ' vs ' + b + ': ΔE ' + f1(d) + ', ' + bb[4] }); } }); });
+        return { title: name + ' (' + n + ' variants)', range: 'ΔE00 ' + f1(Math.min(...ds)) + '–' + f1(Math.max(...ds)) + ' · mean ' + f1(ds.reduce((t, v) => t + v, 0) / ds.length),
+          strip: hs.map((h, i) => ({ h, l: Ls[i] })).sort((a, b) => a.l - b.l).map(x => ({ hex: x.h, l: f3(x.l), aria: x.h + ', OKLCH L ' + f3(x.l) })),
+          heads: hs.map(hex => ({ hex })), cells, hmCols: '72px repeat(' + n + ',minmax(40px,1fr))', hmMin: (72 + n * 43) + 'px', hmLabel: name + ' ΔE00 heatmap',
+          dots: hs.map((h, i) => ({ hex: h, x: ((Ls[i] - x0) / (x1 - x0)) * 100, y: (Cs[i] / 0.2) * 100, aria: h + ': L ' + f3(Ls[i]) + ', C ' + f3(Cs[i]) })), x0: f2(x0), x1: f2(x1),
+          scLabel: name + ' variants plotted by OKLCH lightness and chroma', scText: hs.map((h, i) => h + ' L ' + f3(Ls[i]) + ' C ' + f3(Cs[i])).join(' · '), findings: findings.map(([lead, rest]) => ({ lead, rest })) }; };
+      const yO = fam('Yellow').map(h => A.oklch(h)), bO = fam('Blue').map(h => A.oklch(h)), rg = (a, k, d) => Math.min(...a.map(o => o[k])).toFixed(d) + '–' + Math.max(...a.map(o => o[k])).toFixed(d);
+      ca.caVar = [
+        mkVar('Yellow', [['The hue is tightly grouped (OKLCH ' + Math.round(Math.min(...yO.map(o => o.h))) + '°–' + Math.round(Math.max(...yO.map(o => o.h))) + '°).', 'The variance comes from lightness (' + rg(yO, 'l', 2) + ') and chroma (' + rg(yO, 'c', 2) + '), not hue.'], ['The variants fall into three rough groups:', 'muted golds (#CDA33F, #D3AF56), mid golds (#D4B038, #DEB834), and bright yellows (#F0CB51, #FED105).'], ['Closest pair: #D4B038 / #DEB834 (ΔE ' + f1(A.deltaE2000('#D4B038', '#DEB834')) + ').', 'Furthest pair: #CDA33F / #FED105 (ΔE ' + f1(A.deltaE2000('#CDA33F', '#FED105')) + ').'], ['#FED105 has the highest chroma in the whole palette', '(' + f3(A.oklch('#FED105').c) + ').']]),
+        mkVar('Blue', [['All four are dark navies', '(OKLCH L ' + rg(bO, 'l', 2) + '). The differences are smaller (ΔE ' + f1(Math.min(...Bd)) + '–' + f1(Math.max(...Bd)) + ') than among the yellows.'], ['#163B6D sits slightly toward violet', '(hue ' + Math.round(A.oklch('#163B6D').h) + '° vs ' + Math.round(A.oklch('#184268').h) + '°–' + Math.round(A.oklch('#0F365C').h) + '° for the others) and has the highest chroma of the blues.'], ['#05294B is noticeably darker', 'than the other three.']]),
+      ];
+      ca.caQ1 = ['Do the variants reflect deliberate choices, or differences in source (print vs. screen, file conversions, vendors, sampling from photos or compressed images)?', 'Which variants appear most often, and where (signage, web, athletics, print)?'];
+      const MX = all.concat(['#FFFFFF', '#000000']), filt = st.caFilt || 0;
+      const sel = st.caSel || ['#FED105', '#05294B'];
+      ca.caMxHead = MX.map(h => ({ hex: h, short: h === '#FFFFFF' ? 'White' : h === '#000000' ? 'Black' : h.slice(1) }));
+      const nm = h => h === '#FFFFFF' ? 'White' : h === '#000000' ? 'Black' : h;
+      ca.caMx = []; MX.forEach(f => { ca.caMx.push({ isHead: true, isCell: false, hex: nm(f), sw: f }); MX.forEach(b => { const r = A.contrast(f, b), k = A.wcag(r), on = sel[0] === f && sel[1] === b;
+        ca.caMx.push({ isHead: false, isCell: true, r: r >= 10 ? f1(r) : f2(r), lv: LV[k][2], bg: LV[k][0], fg: LV[k][1], o: filt && r < filt ? 0.22 : 1, ring: on ? 'inset 0 0 0 2px #22313D' : 'none', aria: nm(f) + ' text on ' + nm(b) + ': ' + f2(r) + ' to 1, ' + k, pick: () => { if (!this.state.caSel || this.state.caSel[0] !== f || this.state.caSel[1] !== b) this.setState({ caSel: [f, b] }); } }); }); });
+      const pr = A.contrast(sel[0], sel[1]);
+      ca.caPv = { fg: sel[0], bg: sel[1], ratio: f2(pr) + ':1', b: badge(pr), pair: nm(sel[0]) + ' text on ' + nm(sel[1]) };
+      ca.caFilters = [[4.5, 'Body text (4.5)'], [3, 'Large text / UI (3.0)']].map(([v, l]) => { const on = filt === v; return { l, pr: on ? 'true' : 'false', bg: on ? '#22313D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#22313D', sh: on ? 'none' : 'inset 0 0 0 1px #DDE3E8', go: () => this.setState({ caFilt: this.state.caFilt === v ? 0 : v }) }; });
+      ca.caLv = [['AAA', '7.0 and above'], ['AA', '4.5 and above'], ['AA Large / UI', '3.0 and above'], ['Fail', 'below 3.0']].map(([k, d]) => ({ t: LV[k][2], bg: LV[k][0], fg: LV[k][1], d }));
+      ca.caF4 = [['Navy on white is very strong:', 'every blue reaches AAA (10.4–14.7).'], ['No yellow, the light blue, or the gray reaches even 3:1 on white', '(yellows 1.46–2.36, light blue 1.84, gray 2.71). None of these work as text or as UI shapes on a white background.'], ['Yellow on navy works well:', 'every yellow/blue pair reaches AA except #CDA33F on #184268 (4.41, large text/UI only).'], ['Yellow, light blue, and gray are nearly identical in luminance', '(contrast 1.04–1.85 among them). Paired with each other, they are distinguishable only by hue.'], ['Gray on navy', 'is AA on the two darkest blues and only reaches large text/UI on #163B6D and #184268.']].map(([lead, rest]) => ({ lead, rest }));
+      const mode = st.caMode || 'normal';
+      ca.caModes = [['normal', 'Normal'], ['protanopia', 'Protanopia'], ['deuteranopia', 'Deuteranopia'], ['tritanopia', 'Tritanopia'], ['grayscale', 'Grayscale']].map(([k, l]) => { const on = mode === k; return { l, pr: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#22313D' : '#6B7883', sh: on ? '0 1px 2px rgba(34,49,61,.1), 0 0 0 1px rgba(34,49,61,.06)' : 'none', go: () => this.setState({ caMode: k }) }; });
+      const sim = h => A.simulate(h, mode), mLabel = { normal: 'Normal vision', protanopia: 'Protanopia (simulated)', deuteranopia: 'Deuteranopia (simulated)', tritanopia: 'Tritanopia (simulated)', grayscale: 'Grayscale' }[mode];
+      ca.caSim = all.map(h => { const x = sim(h); return { hex: x, aria: h + ' shown as ' + x + ' (' + mLabel + ')' }; });
+      ca.caCmp = { navy: sim('#05294B'), yellow: sim('#FED105'), lb: sim('#80C8F0'), gray: sim('#9D9D9D'), label: mLabel, aria: 'Sample composition: navy field, yellow accent and button, light blue and gray elements, ' + mLabel };
+      const dCvd = (a, b, m) => f1(A.deltaE2000(A.simulate(a, m), A.simulate(b, m)));
+      ca.caCvdT = [['Yellow #DEB834 vs Light Blue', '#DEB834', '#80C8F0'], ['Yellow #DEB834 vs Gray', '#DEB834', '#9D9D9D'], ['Light Blue vs Gray', '#80C8F0', '#9D9D9D']].map(([pair, a, b]) => ({ pair, n: f1(A.deltaE2000(a, b)), d: dCvd(a, b, 'deuteranopia'), p: dCvd(a, b, 'protanopia'), t: dCvd(a, b, 'tritanopia') }));
+      ca.caF5 = [['With red-green deficiencies (protan, deutan),', 'yellow and navy stay clearly distinct. The palette’s core yellow/blue pairing holds up.'], ['With tritanopia, the yellows shift toward pink', '(#FED105 → about ' + A.simulate('#FED105', 'tritanopia') + '), and the gap between yellow and gray narrows (ΔE ' + f1(A.deltaE2000('#DEB834', '#9D9D9D')) + ' → ' + dCvd('#DEB834', '#9D9D9D', 'tritanopia') + ').'], ['In grayscale', '(photocopies, fax, newsprint, single-color printing), the yellows, light blue, and gray turn into similar mid-to-light grays. Only the navies stay clearly separate.']].map(([lead, rest]) => ({ lead, rest }));
+      ca.caHealth = [['Contrast backbone', 'Strong', 'The navies give high contrast against white and against every yellow.'], ['Consistency', 'Uneven', 'Six yellows across a ΔE range of ' + f1(Math.max(...Yd)) + ' and four navies across ' + f1(Math.max(...Bd)) + '. The family is recognizable, but the exact value varies.'], ['Tonal range', 'Limited', 'Each family is a single band: the navies are all dark (L 0.28–0.37), and the yellows, light blue, and gray sit in the middle-to-light band (L 0.70–0.87). No light tints, off-whites, or dark neutral other than navy were identified.'], ['Accessibility on light backgrounds', 'Limited', 'Only the navies can carry text or UI on white.'], ['Versatility', 'Moderate', 'Navy and yellow work as a high-contrast pair on dark grounds. On light grounds, and in grayscale, the accent colors lose definition.'], ['Supporting colors', 'Thin', 'One light blue and one gray. Neither passes 3:1 on white, and they are low-contrast against each other and against the yellows.']].map(([label, status, ev]) => ({ label, status, ev }));
+      ca.caQ2 = ['How the palette is used across print, digital, signage, and athletics may explain some of the variation.', 'Print reproduction of the most saturated yellow (#FED105) and of the navies may differ by printer and paper. Spot or process color specs weren’t part of this audit.', 'Grayscale and one-color uses (newsletters, embroidery, single-color printing) depend almost entirely on the navies.', 'The audit covers only colors identified in existing materials. It does not account for planned or aspirational colors.'];
+      const act = st.roAct || 1;
+      ca.caToc = ['Overview', 'Inventory', 'Variance', 'Contrast & accessibility', 'Color vision & grayscale', 'Palette health'].map((h, i) => ({ h, go: () => this.roGo('ca-' + (i + 1)), bd: act === i + 1 ? '#44799A' : '#E6EAEE', fg: act === i + 1 ? '#22313D' : '#6B7883' }));
+      ca.roPad = mob ? '20px' : '32px 36px';
+    }
+    const isReadout = cid === 'pcs' && secId === 'audit';
+    const ro = {};
+    if (isReadout) {
+      const R = this.roData(), op = st.roOpen || {};
+      const isQ = t => /^["“]/.test(t) || /\b(I|I'm|I've|my|me)\b/.test(t);
+      const lk = l => ({ l: l.l, bg: l.c === 'b' ? '#E6EFF5' : '#F8E9F0', fg: l.c === 'b' ? '#2F5F7E' : '#9C4570', dot: l.c === 'b' ? '#44799A' : '#C9739A' });
+      const cards = (list, key) => list.map((c, i) => { const k = key + i, cnt = c.groups.reduce((t, g) => t + g.items.length, 0), on = !!op[k];
+        return { name: c.name, summary: c.summary, from: c.from || '', fromC: c.from === '—' ? '#9AA4AD' : '#3E4C58', count: cnt, srcLabel: 'Source language (' + cnt + ')', pct: Math.round(cnt / 11 * 100), links: c.links.map(lk), hasLinks: c.links.length > 0, noLinks: c.links.length === 0,
+          open: on, exp: on ? 'true' : 'false', rot: on ? 180 : 0, toggle: () => this.setState(x => ({ roOpen: Object.assign({}, x.roOpen, { [k]: !(x.roOpen || {})[k] }) })),
+          groups: c.groups.map(g => ({ label: g.label, hasLabel: !!g.label, n: g.items.length, items: g.items.map(t => { const q = isQ(t); return { t, pad: q ? '12px 14px' : '6px 12px', rad: q ? '0 10px 10px 0' : '0', bd: q ? '#A9C4D6' : '#E3E8EC', bg: q ? '#F5F8FA' : 'transparent', ff: q ? "'Fraunces',serif" : 'inherit', fw: q ? 300 : 400, fs: q ? '15.5px' : '13.5px', lh: q ? '1.55' : '1.6', fg: q ? '#22313D' : '#3E4C58' }; }) })) }; });
+      ro.roHaven = cards(R.haven, 'h'); ro.roPrepared = cards(R.prepared, 'p'); ro.roValues = cards(R.values, 'v');
+      ro.roPH = { intro: 'Language describing PCS as a safe, Christ-centered place where students are nurtured in faith and where families find assurance.', meta: '14 items across 3 themes', links: [], hasLinks: false, noLinks: false };
+      ro.roPP = { intro: 'Language describing graduates as whole people, spiritually, academically, emotionally and practically ready for what comes next.', meta: '19 items across 4 themes · Linked from', links: [lk({ l: 'Vision', c: 'b' })], hasLinks: true, noLinks: false };
+      ro.roStats = [[68, 'language items mapped'], [2, 'pillars'], [7, 'themes'], [7, 'values'], [11, 'mapped relationships']].map(([n, l]) => ({ n, l }));
+      ro.roObs = R.obs.map(([lead, rest], i) => ({ n: String(i + 1).padStart(2, '0'), lead, rest }));
+      const act = st.roAct || 1;
+      ro.roToc = ['Overview', 'Mission & vision', 'How it’s organized', 'Christian Haven', 'Prepared for Life', 'Values', 'What the map shows'].map((h, i) => ({ h, go: () => this.roGo(i + 1), bd: act === i + 1 ? '#44799A' : '#E6EAEE', fg: act === i + 1 ? '#22313D' : '#6B7883' }));
+      ro.roPad = mob ? '20px' : '32px 36px';
+      ro.rowCols = vw < 700 ? 'minmax(0,1fr)' : 'minmax(180px,240px) minmax(0,1fr)';
+      const N = {}, nodes = [];
+      const add = (id, l, x, y, w, kind, n, linked) => { N[id] = { x, y, w }; const top = kind === 'top', pil = kind === 'pillar';
+        nodes.push({ l, n: n == null ? '' : n, x, y, w, pad: pil ? '5px 10px' : '7px 11px', bg: top ? '#22313D' : pil ? '#E6EFF5' : '#FFFFFF', fg: top ? '#FFFFFF' : pil ? '#2F5F7E' : '#22313D', bs: linked ? 'solid' : 'dashed', bc: top ? '#22313D' : pil ? '#D3E1EB' : linked ? '#DDE3E8' : '#B9C3CB',
+          sh: top ? '0 8px 18px -10px rgba(34,49,61,.6)' : linked && !pil ? '0 2px 6px -2px rgba(34,49,61,.12)' : 'none', o: linked ? 1 : 0.6, ff: pil ? "'Josefin Sans',sans-serif" : 'inherit', fw: pil ? 700 : top ? 600 : 500, fs: pil ? '9.5px' : '12px', ls: pil ? '.16em' : '0', tt: pil ? 'uppercase' : 'none' }); };
+      add('M', 'Mission', 2, 22, 16, 'top', null, true); add('V', 'Vision', 2, 64, 16, 'top', null, true);
+      add('PH', 'Christian Haven · 14', 28, 8, 22, 'pillar', null, true); add('PP', 'Prepared for Life · 19', 28, 50, 24, 'pillar', null, true);
+      [['CF', 'Christian Foundation', 10, 1], ['FR', 'Freedom of Religion', 2, 0], ['RC', 'Reflect Christ’s Goodness', 2, 0]].forEach(([id, l, n, k], i) => add(id, l, 28, 16 + i * 7.5, 30, 'theme', n, !!k));
+      [['WR', 'Well rounded adults, Christians', 11, 1], ['LA', 'Life after graduation', 4, 0], ['LS', 'Life Skills beyond school', 3, 1], ['CU', 'Curiosity and a love of learning', 1, 1]].forEach(([id, l, n, k], i) => add(id, l, 28, 58 + i * 7.5, 30, 'theme', n, !!k));
+      [['CO', 'Community', 11, 1], ['PA', 'Partnership', 3, 1], ['SL', 'Servant Leadership', 4, 1], ['CI', 'Character/Integrity', 8, 1], ['CT', 'Critical Thinking', 5, 1], ['CR', 'Creativity/Beauty of Creation', 2, 1], ['OP', 'Outcomes/Performance', 2, 0]].forEach(([id, l, n, k], i) => add(id, l, 70, 9 + i * 13, 26, 'value', n, !!k));
+      ro.roNodes = nodes;
+      const R_ = id => N[id].x + N[id].w, L_ = id => N[id].x, Y = id => N[id].y;
+      const cv = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return 'M' + x1 + ' ' + y1 + ' C' + m + ' ' + y1 + ' ' + m + ' ' + y2 + ' ' + x2 + ' ' + y2; };
+      const ch = (y2, cy) => 'M18 22 C23 22 23 ' + cy + ' 27 ' + cy + ' L61 ' + cy + ' C66 ' + cy + ' 66 ' + y2 + ' 70 ' + y2;
+      const paths = [
+        [cv(18, 64, 28, 50), '#44799A'], [cv(18, 22, 28, Y('CF')), '#44799A'], [cv(18, 22, 28, Y('WR')), '#44799A'], [ch(Y('SL'), 41), '#44799A'], [ch(Y('PA'), 42.6), '#44799A'],
+        ...[['WR', 'CI'], ['WR', 'SL'], ['LS', 'CT'], ['CU', 'CR'], ['CF', 'CO'], ['CF', 'PA']].map(([a, b2]) => [cv(R_(a), Y(a), L_(b2), Y(b2)), '#C9739A'])];
+      ro.roLines = React.createElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
+        paths.map(([d, c], i) => React.createElement('path', { key: i, d, fill: 'none', stroke: c, strokeWidth: 1.6, strokeOpacity: 0.85, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' })));
+    }
+    const ids = Object.keys(D);
+    const exB = navC ? 'none' : 'block', exF = navC ? 'none' : 'flex';
+    return {
+      wide, narrow: !wide,
+      asW: navC ? 76 : 276, exB, exF, coB: navC ? 'block' : 'none', hdJ: navC ? 'center' : 'space-between', hdPad: navC ? '20px 12px 14px' : '20px 14px 14px 20px', itJ: navC ? 'center' : 'flex-start', swPad: navC ? '6px' : '10px', grpGap: navC ? '10px' : '18px', tgL: navC ? '8px' : '3.5px',
+      navToggleLabel: navC ? 'Expand sidebar' : 'Collapse sidebar', navExp: navC ? 'false' : 'true',
+      toggleNav: () => { const v = !this.state.navC; try { localStorage.setItem('naPortalNavC', v ? '1' : '0'); } catch (e) {} this.setState({ navC: v, sw: false }); },
+      cl: { name: C.name, short: C.short, mono: C.mono, accent: C.accent, engagement: C.engagement, domain: C.domain, user: C.user, userInit: C.userInit, userRole: C.userRole, phaseName: C.phases[C.phase] + ' · ' + C.phaseState, phaseOf: 'Phase ' + (C.phase + 1) + ' of ' + C.phases.length },
+      phaseBars: C.phases.map((n, i) => ({ bg: i < C.phase ? '#44799A' : i === C.phase ? 'linear-gradient(90deg,#44799A 55%,#DDE3E8 55%)' : '#DDE3E8' })),
+      groups, flatItems,
+      sec: { label: cur.label, group: cur.group, title: sec.title, intro: sec.intro, hasIntro: !!sec.intro, meta: sec.meta, hasMeta: sec.meta.length > 0 },
+      blocks, isReadout, ...ro, isColor, ...ca,
+      teamStack: C.team.slice(0, 3).map(p => ({ name: p.name, init: p.init, bg: p.bg, fg: p.fg })),
+      clientList: ids.map(id => ({ name: D[id].name, mono: D[id].mono, accent: D[id].accent, engagement: D[id].engagement, bg: id === cid ? '#F4F6F7' : 'transparent', chk: id === cid ? 1 : 0, go: () => this.nav('overview', id) })),
+      toggleSwitch: () => this.setState(x => ({ sw: !x.sw })), swOpenAttr: st.sw ? 'true' : 'false', swO: st.sw ? 1 : 0, swVis: st.sw ? 'visible' : 'hidden', swY: st.sw ? 0 : -6, swRot: st.sw ? 180 : 0,
+      cycleClient: () => { const i = ids.indexOf(cid), nx = ids[(i + 1) % ids.length]; this.nav('overview', nx); this.say('Switched to ' + D[nx].name); },
+      mainPad: wide ? '20px clamp(24px,3vw,44px) 64px' : '0 0 56px', mobBarM: '0', hdrPad: wide ? '0' : '0 16px', bodyPad: wide ? '0' : '0 16px',
+      docCols: vw >= 1180 ? '180px minmax(0,1fr)' : 'minmax(0,1fr)', wideDoc: vw >= 1180,
+      fadeO: st.fade, fadeY: st.fade ? 0 : 8,
+      toast: st.toast, toastO: st.toastOn ? 1 : 0, toastY: st.toastOn ? 0 : 12,
+      goHome: e => { if (this.props.onHome) { e && e.preventDefault && e.preventDefault(); this.props.onHome(e); } },
+      signOut: e => { if (this.props.onSignOut) this.props.onSignOut(e); else location.hash = '#/login'; },
+    };
+  }
+}</script>
+</body>
+</html>

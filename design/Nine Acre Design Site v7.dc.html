@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&amp;family=Josefin+Sans:wght@700&amp;family=Poppins:wght@300;400;500&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Geist:wght@300;400;500&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&amp;display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>:root{--na-body:'Instrument Sans',sans-serif;--na-opsz:72}body{margin:0;background:#FFFFFF;color:#22313D;-webkit-font-smoothing:antialiased;overflow-x:hidden}a{color:#22313D;text-decoration:none}a:hover{color:#44799A}input{font:inherit}::selection{background:#44799A;color:#fff}@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}@keyframes naMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}</style>
+</helmet>
+
+<div style="font-family:var(--na-body);color:#22313D;background:#FFFFFF;font-weight:300">
+
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+<header style="position:fixed;left:0;right:0;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transform:translateY({{ navY }}%);transition:transform .45s cubic-bezier(.2,.8,.2,1);border-bottom:1px solid {{ navRule }}">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px clamp(20px,3.4vw,48px)">
+    <a href="#/" onClick="{{ goHome }}" style="display:block;flex-shrink:0"><img src="assets/logo-nineacre-blue.svg" alt="Nine Acre Design Co." style="height:40px;width:auto;display:block"></a>
+    <a href="#/login" onClick="{{ goLogin }}" style="font-size:14px;font-weight:500;padding:12px 22px;border-radius:999px;background:#44799A;color:#FFFFFF;white-space:nowrap;transition:background .25s" style-hover="background:#2F5F7E;color:#FFFFFF" style-focus="outline:2px solid #22313D;outline-offset:3px">Client login</a>
+  </div>
+</header>
+<div style="position:fixed;inset:0;z-index:55;background:#44799A;color:#FFFFFF;opacity:{{ menuO }};pointer-events:{{ menuPE }};transition:opacity .4s;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:100px 28px 40px;box-sizing:border-box">
+  <a href="#/work" onClick="{{ goWorkA }}" style="font-family:'Fraunces',serif;font-weight:300;font-size:48px;letter-spacing:-.03em;color:#FFFFFF">Work</a>
+  <a href="#/approach" onClick="{{ goApproach }}" style="font-family:'Fraunces',serif;font-weight:300;font-size:48px;letter-spacing:-.03em;color:#FFFFFF">Approach</a>
+  <a href="#/services" onClick="{{ goServices }}" style="font-family:'Fraunces',serif;font-weight:300;font-size:48px;letter-spacing:-.03em;color:#FFFFFF">Services</a>
+  <a href="#/studio" onClick="{{ goStudio }}" style="font-family:'Fraunces',serif;font-weight:300;font-size:48px;letter-spacing:-.03em;color:#FFFFFF">Studio</a>
+  <a href="#/contact" onClick="{{ goContact }}" style="font-family:'Fraunces',serif;font-weight:300;font-size:48px;letter-spacing:-.03em;color:#FFFFFF">Contact</a>
+  <a href="#/login" onClick="{{ goLogin }}" style="margin-top:24px;font-size:15px;color:#DCE6EE">Client login →</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+
+<section data-screen-label="Hero" ref="{{ rHeroP }}" style="position:relative;background:#FFFFFF;padding:clamp(130px,22vh,220px) clamp(20px,3.4vw,48px) clamp(56px,9vh,96px);display:flex;flex-direction:column;align-items:center;text-align:center">
+  <h1 ref="{{ rH1 }}" style="margin:0;max-width:16ch;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(44px,7.4vw,138px);line-height:1;letter-spacing:-.03em;color:#22313D">
+    <span style="display:flow-root"><span style="display:block;width:fit-content;max-width:100%;margin:-.14em auto -.24em;padding:.14em .06em .24em;text-wrap:balance;color:#22313D;opacity:{{ hl1.o }};transform:translateY({{ hl1.y }}px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1) 0.1s, transform 1.1s cubic-bezier(.2,.7,.2,1) 0.1s">Elegant solutions for</span></span>
+    <span style="display:flow-root"><span style="display:block;width:fit-content;max-width:100%;margin:-.14em auto -.24em;padding:.14em .06em .24em;text-wrap:balance;color:#22313D;opacity:{{ hl2.o }};transform:translateY({{ hl2.y }}px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1) 0.22s, transform 1.1s cubic-bezier(.2,.7,.2,1) 0.22s">meaningful problems.</span></span>
+  </h1>
+  <p style="margin:clamp(22px,3.6vh,36px) 0 0;max-width:46ch;font-size:clamp(16px,1.35vw,20px);line-height:1.6;color:#5A6873;text-wrap:balance;opacity:{{ hl3.o }};transform:translateY({{ hl3.y }}px);transition:all 1.1s cubic-bezier(.2,.7,.2,1) .38s">We partner with founders and businesses to turn promising ideas into products people love to use. Strategy, brand, design, and engineering under one roof.</p>
+  <div style="margin-top:clamp(28px,4.4vh,44px);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;opacity:{{ hl3.o }};transform:translateY({{ hl3.y }}px);transition:all 1.1s cubic-bezier(.2,.7,.2,1) .5s">
+    <a href="#/contact" onClick="{{ goContact }}" style="font-size:15px;font-weight:400;padding:15px 26px;border-radius:999px;background:#22313D;color:#FFFFFF;transition:background .25s" style-hover="background:#44799A;color:#FFFFFF">Start a project</a>
+    <a href="#/work" onClick="{{ goWorkA }}" style="font-size:15px;font-weight:400;padding:15px 22px;border-radius:999px;background:#F1F4F6;color:#22313D;transition:background .25s" style-hover="background:#E3E9EE;color:#22313D">See the work</a>
+  </div>
+  <span style="margin-top:18px;font-size:13px;color:#8C969F;opacity:{{ hl3.o }};transition:opacity 1.2s .65s">Strategy · Brand · Design · Engineering</span>
+  </section>
+
+<div ref="{{ rServices }}" data-screen-label="What we do"><dc-import name="What We Do" bloom-s="{{ zbS }}" bloom-r="{{ zbR }}" hint-size="100%,100vh"></dc-import></div>
+
+<section data-screen-label="Featured work" style="display:flex;flex-direction:column">
+  
+  
+  <div data-screen-label="Selected work header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:clamp(96px,11vw,168px) clamp(20px,3.4vw,48px) clamp(32px,4vw,56px)">
+    <div style="display:flex;flex-direction:column;gap:18px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#44799A">Selected work</span><h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(36px,4.4vw,76px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance;color:#22313D;max-width:18ch">Identities and products built around a story worth telling.</h2></div>
+    <a href="#/work" onClick="{{ goWorkA }}" style="font-size:14.5px;color:#22313D;border-bottom:1px solid #22313D;padding-bottom:2px" style-hover="color:#44799A">All work →</a>
+  </div>
+  <section ref="{{ rZap }}" data-screen-label="Product: Zaptitude" style="height:100vh;min-height:560px;position:relative;background:#FFFFFF">
+    <div style="position:relative;height:100%;overflow:hidden;background:#1C1430;color:#FFFFFF;box-sizing:border-box;padding:clamp(70px,10vh,110px) clamp(20px,3.4vw,48px) clamp(16px,3vh,40px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(24px,4vw,72px);align-items:center">
+      <div style="position:absolute;right:-10vw;top:-20vh;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(closest-side,rgba(242,163,58,.16),rgba(242,163,58,0));pointer-events:none"></div>
+      <div style="position:relative;display:flex;flex-direction:column;gap:clamp(18px,4vh,40px)">
+        <div style="display:flex;align-items:center;gap:clamp(14px,1.6vw,22px)">
+          <img src="assets/work/zap-icon.png" alt="Zaptitude app icon" style="width:clamp(64px,min(7vw,11vh),112px);height:auto;display:block;border-radius:22%;box-shadow:0 0 0 1px rgba(207,198,230,.18), 0 20px 50px rgba(0,0,0,.45)">
+          <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#CFC6E6">Nine Acre product</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)">
+          <span style="display:block;overflow:hidden;font-size:clamp(48px,min(9vw,13vh),190px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(48px,min(9vw,13vh),190px);line-height:.92;letter-spacing:-.055em;color:#FFFFFF;transform:translateY({{ zNy }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Zaptitude</span></span>
+          <p style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:clamp(19px,min(2.4vw,3.8vh),38px);line-height:1.15;letter-spacing:-.02em;color:#FFFFFF">Build a career path <span style="color:#F2A33A">that zaps.</span></p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:560px">
+          <sc-for list="{{ zCh }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.go }}" style="border:none;background:transparent;cursor:pointer;text-align:left;padding:10px 0;display:flex;flex-direction:column;gap:6px;position:relative" aria-label="{{ c.t }}">
+              <span style="position:absolute;left:0;right:0;top:0;height:2px;border-radius:2px;background:rgba(207,198,230,.2)"></span>
+              <span style="position:absolute;left:0;top:0;height:2px;border-radius:2px;width:{{ c.fill }}%;background:#F2A33A;transition:{{ c.tr }}"></span>
+            </button>
+          </sc-for>
+        </div>
+        <a href="https://www.zaptitude.io/" target="_blank" style="align-self:flex-start;font-size:14px;font-weight:400;padding:clamp(10px,1.8vh,13px) 20px;border-radius:999px;background:#F2A33A;color:#1C1430" style-hover="background:#FFFFFF;color:#1C1430">Visit zaptitude.io ↗</a>
+      </div>
+      <div style="position:relative;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;transform:translateY({{ zPhY }}px)">
+        <div style="position:relative;width:min(100%,calc(66vh * 1.55),900px);margin-right:8%;display:flex;flex-direction:column;align-items:center">
+          <div style="width:86%;aspect-ratio:2380/1540;box-sizing:content-box;padding:1.4%;border-radius:14px 14px 0 0;background:#0E0A1A;box-shadow:0 0 0 1px rgba(207,198,230,.16), 0 40px 110px rgba(0,0,0,.55);position:relative">
+            <div style="position:relative;width:100%;height:100%;border-radius:3px;overflow:hidden;background:#F7F6F3">
+              <img src="assets/work/zap-desk-students.png" alt="Zaptitude for students" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;display:block;opacity:{{ zD0 }};transition:opacity .7s">
+              <img src="assets/work/zap-desk-schools.png" alt="Zaptitude for schools" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;display:block;opacity:{{ zD1 }};transition:opacity .7s">
+            </div>
+          </div>
+          <div style="width:100%;height:clamp(8px,1.6vh,16px);border-radius:2px 2px 14px 14px;background:linear-gradient(180deg,#D9D6E0 0%,#ADA8B8 60%,#857F92 100%);position:relative;box-shadow:0 18px 40px rgba(0,0,0,.45)"><span style="position:absolute;top:0;left:50%;width:14%;height:40%;margin-left:-7%;border-radius:0 0 8px 8px;background:#A29DAE"></span></div>
+          <div style="position:absolute;right:-9%;bottom:-6%;height:82%;aspect-ratio:1170/2532;box-sizing:border-box;padding:min(1.1vh,.55vw);border-radius:min(4.6vh,2.3vw);background:#0E0A1A;box-shadow:0 0 0 1px rgba(207,198,230,.2), 0 30px 80px rgba(0,0,0,.6)">
+            <div style="position:relative;width:100%;height:100%;border-radius:min(3.6vh,1.8vw);overflow:hidden;background:#1C1430"><img src="assets/work/zap-02.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block;opacity:{{ zC0 }};transition:opacity .6s"><img src="assets/work/zap-05.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block;opacity:{{ zC1 }};transition:opacity .6s"><img src="assets/work/zap-07.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block;opacity:{{ zC2 }};transition:opacity .6s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div ref="{{ fr0 }}" style="position:relative;display:block;height:clamp(460px,92vh,1100px);overflow:hidden;color:#FFFFFF;background:#22313D">
+    <img src="assets/work/telli.png" alt="Telli" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale({{ f0.sc }}) translateY({{ f0.ty }}px)">
+    <div style="position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(180deg,rgba(20,30,38,0) 0%,rgba(20,30,38,.55) 100%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(24px,4vh,48px);display:flex;flex-wrap:{{ capWrap }};align-items:flex-end;justify-content:space-between;gap:8px clamp(24px,3vw,48px);pointer-events:none">
+      <span style="display:block;overflow:hidden;min-width:0;flex:0 1 auto;font-size:clamp(40px,min(9vw,14vh),200px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,min(9vw,14vh),200px);line-height:.98;letter-spacing:-.05em;color:#FFFFFF;transform:translateY({{ f0.ny }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Telli</span></span>
+      <div style="display:flex;gap:clamp(16px,2vw,32px);align-items:baseline;flex-shrink:0;white-space:nowrap;padding-bottom:clamp(6px,1.2vh,14px);font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#FFFFFF"><span style="text-align:right">Brand identity</span></div>
+    </div>
+  </div>
+  <div ref="{{ fr1 }}" style="position:relative;display:block;height:clamp(460px,92vh,1100px);overflow:hidden;color:#FFFFFF;background:#22313D">
+    <img src="assets/work/kristas-kitchen-boxes.png" alt="Krista’s Kitchen" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale({{ f1.sc }}) translateY({{ f1.ty }}px)">
+    <div style="position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(180deg,rgba(20,30,38,0) 0%,rgba(20,30,38,.55) 100%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(24px,4vh,48px);display:flex;flex-wrap:{{ capWrap }};align-items:flex-end;justify-content:space-between;gap:8px clamp(24px,3vw,48px);pointer-events:none">
+      <span style="display:block;overflow:hidden;min-width:0;flex:0 1 auto;font-size:clamp(40px,min(9vw,14vh),200px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,min(9vw,14vh),200px);line-height:.98;letter-spacing:-.05em;color:#FFFFFF;transform:translateY({{ f1.ny }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Krista’s Kitchen</span></span>
+      <div style="display:flex;gap:clamp(16px,2vw,32px);align-items:baseline;flex-shrink:0;white-space:nowrap;padding-bottom:clamp(6px,1.2vh,14px);font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#FFFFFF"><span style="text-align:right">Brand identity · Packaging</span></div>
+    </div>
+  </div>
+  <div ref="{{ fr2 }}" style="position:relative;display:block;height:clamp(460px,92vh,1100px);overflow:hidden;color:#FFFFFF;background:#22313D">
+    <img src="assets/work/willowbrook.png" alt="Willowbrook Florals" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale({{ f2.sc }}) translateY({{ f2.ty }}px)">
+    <div style="position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(180deg,rgba(20,30,38,0) 0%,rgba(20,30,38,.55) 100%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(24px,4vh,48px);display:flex;flex-wrap:{{ capWrap }};align-items:flex-end;justify-content:space-between;gap:8px clamp(24px,3vw,48px);pointer-events:none">
+      <span style="display:block;overflow:hidden;min-width:0;flex:0 1 auto;font-size:clamp(40px,min(9vw,14vh),200px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,min(9vw,14vh),200px);line-height:.98;letter-spacing:-.05em;color:#FFFFFF;transform:translateY({{ f2.ny }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Willowbrook Florals</span></span>
+      <div style="display:flex;gap:clamp(16px,2vw,32px);align-items:baseline;flex-shrink:0;white-space:nowrap;padding-bottom:clamp(6px,1.2vh,14px);font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#FFFFFF"><span style="text-align:right">Brand identity · Environmental</span></div>
+    </div>
+  </div>
+  <a href="#/work/htaz" onClick="{{ goHtaz }}" ref="{{ fr3 }}" style="position:relative;display:block;height:clamp(460px,92vh,1100px);overflow:hidden;color:#FFFFFF;background:#22313D">
+    <div style="position:absolute;inset:0;background:#06203D"></div>
+    <img src="assets/work/htaz-interior.jpg" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:28% 40%;display:block;transform:scale({{ f3.sc }}) translateY({{ f3.ty }}px);pointer-events:none">
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,32,61,.18) 0%,rgba(6,32,61,.28) 45%,rgba(6,32,61,.48) 100%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);top:clamp(70px,10vh,110px);bottom:clamp(150px,30vh,320px);display:flex;align-items:center;justify-content:flex-end;padding-right:clamp(0px,4vw,80px);transform:translateY({{ f3.ty }}px)">
+      <div style="height:min(100%,44vw);aspect-ratio:1.55;flex-shrink:1;min-width:0;display:flex;flex-direction:column;align-items:center">
+        <div style="width:84%;flex:1;min-height:0;box-sizing:border-box;padding:1.6% 1.6% 2.4%;border-radius:16px 16px 0 0;background:#0B0F16;box-shadow:0 0 0 1px #2A3140, 0 40px 100px rgba(0,0,0,.5);position:relative">
+          <span style="position:absolute;top:.7%;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#2A3140"></span>
+          <div style="width:100%;height:100%;border-radius:3px;overflow:hidden;background:#FAF6EE"><img src="assets/work/htaz-site-2.png" alt="Holy Trinity Anglican Zelienople website" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"></div>
+        </div>
+        <div style="width:100%;height:4.5%;min-height:8px;border-radius:2px 2px 14px 14px;background:linear-gradient(180deg,#DDE1E6 0%,#B8BEC6 60%,#8E959E 100%);position:relative;box-shadow:0 18px 40px rgba(0,0,0,.4)"><span style="position:absolute;top:0;left:50%;width:14%;height:40%;margin-left:-7%;border-radius:0 0 8px 8px;background:#A7AEB7"></span></div>
+      </div>
+      <div style="position:relative;z-index:3;height:min(74%,30vw);aspect-ratio:9/19.1;flex-shrink:0;margin-left:calc(min(74%,30vw) * -0.2);align-self:flex-end;margin-bottom:-2%;box-sizing:border-box;padding:min(1.4vh,0.6vw);border-radius:min(5vh,2.4vw);background:#0B0F16;box-shadow:0 0 0 1px #2A3140, 0 30px 80px rgba(0,0,0,.55)">
+        <div style="position:relative;width:100%;height:100%;border-radius:min(3.8vh,1.9vw);overflow:hidden;background:#FAF6EE">
+          <img src="assets/work/htaz-site-mobile-2.png" alt="Holy Trinity Anglican Zelienople mobile site" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">
+          <span style="position:absolute;top:2.2%;left:50%;width:30%;height:3.2%;transform:translateX(-50%);border-radius:999px;background:#0B0F16"></span>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;inset:auto 0 0 0;height:32%;background:linear-gradient(180deg,rgba(6,32,61,0) 0%,#06203D 70%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(24px,4vh,48px);display:flex;flex-wrap:{{ capWrap }};align-items:flex-end;justify-content:space-between;gap:8px clamp(24px,3vw,48px);pointer-events:none">
+      <span style="display:block;overflow:hidden;min-width:0;flex:0 1 auto;font-size:clamp(40px,min(9vw,14vh),200px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,min(9vw,14vh),200px);line-height:.98;letter-spacing:-.05em;color:#FFFFFF;transform:translateY({{ f3.ny }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Holy Trinity Anglican Zelienople</span></span>
+      <div style="display:flex;gap:clamp(16px,2vw,32px);align-items:baseline;flex-shrink:0;white-space:nowrap;padding-bottom:clamp(6px,1.2vh,14px);font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#FFFFFF"><span style="text-align:right">Brand identity · Digital</span></div>
+    </div>
+  </a>
+  <div ref="{{ fr4 }}" style="position:relative;display:block;height:clamp(460px,92vh,1100px);overflow:hidden;color:#FFFFFF;background:#22313D">
+    <img src="assets/work/mom.png" alt="Masters of Maternity" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale({{ f4.sc }}) translateY({{ f4.ty }}px)">
+    <div style="position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(180deg,rgba(20,30,38,0) 0%,rgba(20,30,38,.55) 100%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(24px,4vh,48px);display:flex;flex-wrap:{{ capWrap }};align-items:flex-end;justify-content:space-between;gap:8px clamp(24px,3vw,48px);pointer-events:none">
+      <span style="display:block;overflow:hidden;min-width:0;flex:0 1 auto;font-size:clamp(40px,min(9vw,14vh),200px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,min(9vw,14vh),200px);line-height:.98;letter-spacing:-.05em;color:#FFFFFF;transform:translateY({{ f4.ny }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Masters of Maternity</span></span>
+      <div style="display:flex;gap:clamp(16px,2vw,32px);align-items:baseline;flex-shrink:0;white-space:nowrap;padding-bottom:clamp(6px,1.2vh,14px);font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#FFFFFF"><span style="text-align:right">Brand identity · Product Strategy</span></div>
+    </div>
+  </div>
+  <div ref="{{ fr5 }}" style="position:relative;display:block;height:clamp(460px,92vh,1100px);overflow:hidden;color:#FFFFFF;background:#22313D">
+    <img src="assets/work/carbon-cargo.png" alt="Carbon Cargo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale({{ f5.sc }}) translateY({{ f5.ty }}px)">
+    <div style="position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(180deg,rgba(20,30,38,0) 0%,rgba(20,30,38,.55) 100%);pointer-events:none"></div>
+    <div style="position:absolute;left:clamp(20px,3.4vw,48px);right:clamp(20px,3.4vw,48px);bottom:clamp(24px,4vh,48px);display:flex;flex-wrap:{{ capWrap }};align-items:flex-end;justify-content:space-between;gap:8px clamp(24px,3vw,48px);pointer-events:none">
+      <span style="display:block;overflow:hidden;min-width:0;flex:0 1 auto;font-size:clamp(40px,min(9vw,14vh),200px);padding:.16em .24em .32em;margin:-.16em -.24em -.32em"><span style="display:block;text-wrap:balance;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,min(9vw,14vh),200px);line-height:.98;letter-spacing:-.05em;color:#FFFFFF;transform:translateY({{ f5.ny }}%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)">Carbon Cargo</span></span>
+      <div style="display:flex;gap:clamp(16px,2vw,32px);align-items:baseline;flex-shrink:0;white-space:nowrap;padding-bottom:clamp(6px,1.2vh,14px);font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#FFFFFF"><span style="text-align:right">Brand identity</span></div>
+    </div>
+  </div>
+  <a href="#/work" onClick="{{ goWorkA }}" style="display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:clamp(36px,5vw,64px) clamp(20px,3.4vw,48px);border-bottom:1px solid #E3E7EB;color:#22313D" style-hover="color:#44799A"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#44799A">Index</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(44px,7vw,140px);line-height:.95;letter-spacing:-.045em">All work →</span></a>
+</section>
+
+<section data-screen-label="Disciplines" style="padding:clamp(28px,4vw,48px) 0;overflow:hidden">{{ marquee }}</section>
+
+<section ref="{{ rAppr }}" data-screen-label="Approach" style="padding:clamp(96px,11vw,168px) clamp(20px,3.4vw,48px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px clamp(14px,1.6vw,24px);border-top:1px solid #E3E7EB">
+  <div style="grid-column:span {{ sideSpan }};display:flex;flex-direction:column;gap:10px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#44799A">Approach</span><span style="font-size:14px;color:#6B7883;line-height:1.6">Three principles behind everything we make.</span></div>
+  <div style="grid-column:span {{ mainSpan }};display:flex;flex-direction:column;gap:clamp(48px,6vw,88px)">
+    <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(36px,4.4vw,76px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance;color:#22313D;max-width:20ch">Craft at every level.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px clamp(14px,1.6vw,24px)">
+      <div style="border-top:1px solid #22313D;padding-top:16px;display:flex;flex-direction:column;gap:12px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:#44799A">01</span><span style="font-size:19px;font-weight:400">Meaningful problems first</span><p style="margin:0;font-size:15px;line-height:1.7;color:#4A5763">We start with the problem and the people who have it. Problem/solution fit and product/market fit come before features.</p></div>
+      <div style="border-top:1px solid #22313D;padding-top:16px;display:flex;flex-direction:column;gap:12px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:#44799A">02</span><span style="font-size:19px;font-weight:400">Elegant by design</span><p style="margin:0;font-size:15px;line-height:1.7;color:#4A5763">Clear, considered products that feel right from the first use. Brand, interface, and usability testing work together.</p></div>
+      <div style="border-top:1px solid #22313D;padding-top:16px;display:flex;flex-direction:column;gap:12px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:#44799A">03</span><span style="font-size:19px;font-weight:400">Built to last</span><p style="margin:0;font-size:15px;line-height:1.7;color:#4A5763">AI-accelerated tools let us build quickly. Experienced people own the architecture, security, and code quality.</p></div>
+    </div>
+    
+  </div>
+</section>
+
+</sc-if>
+
+<sc-if value="{{ isWork }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Work index title" style="padding:clamp(120px,16vh,170px) clamp(20px,3.4vw,48px) clamp(28px,4vw,56px)">
+  <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(80px,17vw,330px);line-height:.92;letter-spacing:-.055em;color:#22313D">Work</h1>
+</section>
+<section ref="{{ rWork }}" data-screen-label="Work" style="padding:0 clamp(20px,3.4vw,48px) clamp(80px,10vw,150px);display:flex;flex-direction:column;gap:clamp(20px,2.4vw,32px)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid #22313D;padding-top:14px">
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+        <button onClick="{{ f.pick }}" style="border:none;cursor:pointer;padding:8px 14px;border-radius:999px;background:{{ f.bg }};color:{{ f.fg }};font-family:var(--na-body);font-size:13.5px;font-weight:400;transition:background .25s, color .25s;display:flex;gap:6px;align-items:baseline" style-hover="background:#EEF2F5;color:#22313D">{{ f.label }}<span style="font-size:11px;opacity:.65">{{ f.n }}</span></button>
+      </sc-for>
+    </div>
+    <span style="font-size:13px;color:#6B7883">{{ shownCount }} projects</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(28px,3.4vw,56px) clamp(14px,1.6vw,24px);align-items:start">
+    <a href="#/work/groundwork" onClick="{{ goGroundwork }}" ref="{{ tr0 }}" style="grid-column:span {{ t0.span }};display:{{ t0.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t0.o }};transform:translateY({{ t0.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t0.ar }};overflow:hidden;background:#EEF1F3"><image-slot id="tile-groundwork" shape="rect" placeholder="Groundwork product hero" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Groundwork</span> <span style="color:#6B7883">A Nine Acre product: client portals where brand and product work is built, reviewed, and handed off.</span></span><span style="font-size:12.5px;color:#44799A">Nine Acre product · Build</span></div>
+    </a>
+    <div ref="{{ tr1 }}" style="grid-column:span {{ t1.span }};display:{{ t1.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t1.o }};transform:translateY({{ t1.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t1.ar }};overflow:hidden;background:#EEF1F3"><img src="assets/work/telli.png" alt="Telli" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)" style-hover="transform:scale(1.035)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Telli</span> <span style="color:#6B7883">A bold, approachable identity for a health technology company.</span></span><span style="font-size:12.5px;color:#44799A">Brand identity · Signage</span></div>
+    </div>
+    <a href="#/work/fieldnote" onClick="{{ goFieldnote }}" ref="{{ tr2 }}" style="grid-column:span {{ t2.span }};display:{{ t2.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t2.o }};transform:translateY({{ t2.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t2.ar }};overflow:hidden;background:#EEF1F3"><image-slot id="tile-fieldnote" shape="rect" placeholder="Fieldnote app screens" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Fieldnote</span> <span style="color:#6B7883">Scheduling and dispatch for small trades teams.</span></span><span style="font-size:12.5px;color:#44799A">Product strategy · UX/UI · Build</span></div>
+    </a>
+    <a href="#/work/tallyhouse" onClick="{{ goTallyhouse }}" ref="{{ tr3 }}" style="grid-column:span {{ t3.span }};display:{{ t3.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t3.o }};transform:translateY({{ t3.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t3.ar }};overflow:hidden;background:#EEF1F3"><image-slot id="tile-tallyhouse" shape="rect" placeholder="Tallyhouse app screens" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Tallyhouse</span> <span style="color:#6B7883">Membership and giving for small congregations.</span></span><span style="font-size:12.5px;color:#44799A">Product/market fit · UX/UI</span></div>
+    </a>
+    <div ref="{{ tr4 }}" style="grid-column:span {{ t4.span }};display:{{ t4.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t4.o }};transform:translateY({{ t4.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t4.ar }};overflow:hidden;background:#EEF1F3"><img src="assets/work/harper.png" alt="Harper Designs &amp; Development" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)" style-hover="transform:scale(1.035)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Harper Designs &amp; Development</span> <span style="color:#6B7883">Identity and stationery for a residential builder.</span></span><span style="font-size:12.5px;color:#44799A">Brand identity</span></div>
+    </div>
+    <div ref="{{ tr5 }}" style="grid-column:span {{ t5.span }};display:{{ t5.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t5.o }};transform:translateY({{ t5.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t5.ar }};overflow:hidden;background:#EEF1F3"><img src="assets/work/kristas-kitchen-boxes.png" alt="Krista’s Kitchen" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)" style-hover="transform:scale(1.035)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Krista’s Kitchen</span> <span style="color:#6B7883">A warm, playful identity for a personal chef.</span></span><span style="font-size:12.5px;color:#44799A">Brand identity</span></div>
+    </div>
+    <a href="#/work/htaz" onClick="{{ goHtaz }}" ref="{{ tr6 }}" style="grid-column:span {{ t6.span }};display:{{ t6.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t6.o }};transform:translateY({{ t6.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t6.ar }};overflow:hidden;background:#EEF1F3"><img src="assets/work/htaz-05.jpg" alt="Holy Trinity Anglican Zelienople" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)" style-hover="transform:scale(1.035)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Holy Trinity Anglican Zelienople</span> <span style="color:#6B7883">A stained-glass-inspired identity for a parish.</span></span><span style="font-size:12.5px;color:#44799A">Brand identity · Strategy</span></div>
+    </a>
+    <a href="#/work/ledgerline" onClick="{{ goLedgerline }}" ref="{{ tr7 }}" style="grid-column:span {{ t7.span }};display:{{ t7.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t7.o }};transform:translateY({{ t7.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t7.ar }};overflow:hidden;background:#EEF1F3"><image-slot id="tile-ledgerline" shape="rect" placeholder="Ledgerline product hero" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Ledgerline</span> <span style="color:#6B7883">Invoicing and payments for independent clinics.</span></span><span style="font-size:12.5px;color:#44799A">Business strategy · Build &amp; deployment</span></div>
+    </a>
+    <div ref="{{ tr8 }}" style="grid-column:span {{ t8.span }};display:{{ t8.disp }};flex-direction:column;gap:14px;color:#22313D;opacity:{{ t8.o }};transform:translateY({{ t8.y }}px);transition:opacity 1s, transform 1.1s cubic-bezier(.2,.8,.2,1)">
+      <div style="position:relative;border-radius:16px;aspect-ratio:{{ t8.ar }};overflow:hidden;background:#EEF1F3"><img src="assets/work/optima.png" alt="Optima Analytics" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)" style-hover="transform:scale(1.035)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5"><span><span style="font-weight:500">Optima Analytics</span> <span style="color:#6B7883">A fluid, data-inspired identity for an analytics firm.</span></span><span style="font-size:12.5px;color:#44799A">Brand identity</span></div>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isGroundwork }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Case: Groundwork" style="padding:clamp(120px,15vh,170px) clamp(20px,3.4vw,48px) clamp(80px,10vw,140px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <a href="#/work" onClick="{{ goWorkA }}" style="font-size:14px;color:#6B7883">← Work</a>
+  <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:32px clamp(14px,1.6vw,24px)">
+    <h1 style="grid-column:span {{ mainSpan }};margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(48px,7vw,128px);line-height:.96;letter-spacing:-.045em;color:#22313D">Groundwork</h1>
+    <span style="grid-column:span {{ sideSpan }};align-self:end;font-size:13px;color:#44799A;font-weight:500">Nine Acre product · Placeholder case study</span>
+  </div>
+  <p style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:clamp(24px,2.6vw,42px);line-height:1.2;letter-spacing:-.02em;max-width:30ch">Client portals where brand and product work is built in the open, reviewed by the client team, and deployed to their environment at launch.</p>
+  <div style="position:relative;aspect-ratio:21/9;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-groundwork-hero" shape="rect" placeholder="Groundwork hero image" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px clamp(14px,1.6vw,24px);border-top:1px solid #22313D;padding-top:18px;font-size:14.5px;line-height:1.7">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Client</span><span style="color:#4A5763">Nine Acre (own product)</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Services</span><span style="color:#4A5763">Product strategy, UX/UI, Build &amp; deployment</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The problem</span><span style="color:#4A5763">Brand and product work usually lives in email threads and attachments. Feedback scatters, versions multiply, and the final system ends up as a PDF nobody can find.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The solution</span><span style="color:#4A5763">One portal per engagement. Work in progress, comments, and approvals live in one place; at launch the finished portal becomes the client’s living brand or product hub.</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(14px,1.6vw,24px)">
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-groundwork-a" shape="rect" placeholder="Groundwork detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-groundwork-b" shape="rect" placeholder="Groundwork detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  </div>
+  <a href="#/work/fieldnote" onClick="{{ goFieldnote }}" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #22313D;padding-top:18px;color:#22313D"><span style="font-size:14px;color:#6B7883">Next project</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(32px,4vw,64px);letter-spacing:-.03em">Fieldnote →</span></a>
+</section>
+</sc-if>
+
+<sc-if value="{{ isFieldnote }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Case: Fieldnote" style="padding:clamp(120px,15vh,170px) clamp(20px,3.4vw,48px) clamp(80px,10vw,140px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <a href="#/work" onClick="{{ goWorkA }}" style="font-size:14px;color:#6B7883">← Work</a>
+  <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:32px clamp(14px,1.6vw,24px)">
+    <h1 style="grid-column:span {{ mainSpan }};margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(48px,7vw,128px);line-height:.96;letter-spacing:-.045em;color:#22313D">Fieldnote</h1>
+    <span style="grid-column:span {{ sideSpan }};align-self:end;font-size:13px;color:#44799A;font-weight:500">Partner product · Placeholder case study</span>
+  </div>
+  <p style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:clamp(24px,2.6vw,42px);line-height:1.2;letter-spacing:-.02em;max-width:30ch">Scheduling and dispatch for small trades teams, built with a founder who spent fifteen years running crews.</p>
+  <div style="position:relative;aspect-ratio:21/9;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-fieldnote-hero" shape="rect" placeholder="Fieldnote hero image" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px clamp(14px,1.6vw,24px);border-top:1px solid #22313D;padding-top:18px;font-size:14.5px;line-height:1.7">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Client</span><span style="color:#4A5763">Fieldnote (placeholder)</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Services</span><span style="color:#4A5763">Product strategy, Problem/solution fit, UX/UI, Build</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The problem</span><span style="color:#4A5763">Small trades teams juggle jobs across whiteboards, texts, and spreadsheets. Existing tools are built for enterprises and priced to match.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The solution</span><span style="color:#4A5763">A focused mobile-first app for the owner and the crew: today’s jobs, who’s where, and what’s needed, with invoicing one tap away.</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(14px,1.6vw,24px)">
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-fieldnote-a" shape="rect" placeholder="Fieldnote detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-fieldnote-b" shape="rect" placeholder="Fieldnote detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  </div>
+  <a href="#/work/tallyhouse" onClick="{{ goTallyhouse }}" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #22313D;padding-top:18px;color:#22313D"><span style="font-size:14px;color:#6B7883">Next project</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(32px,4vw,64px);letter-spacing:-.03em">Tallyhouse →</span></a>
+</section>
+</sc-if>
+
+<sc-if value="{{ isTallyhouse }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Case: Tallyhouse" style="padding:clamp(120px,15vh,170px) clamp(20px,3.4vw,48px) clamp(80px,10vw,140px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <a href="#/work" onClick="{{ goWorkA }}" style="font-size:14px;color:#6B7883">← Work</a>
+  <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:32px clamp(14px,1.6vw,24px)">
+    <h1 style="grid-column:span {{ mainSpan }};margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(48px,7vw,128px);line-height:.96;letter-spacing:-.045em;color:#22313D">Tallyhouse</h1>
+    <span style="grid-column:span {{ sideSpan }};align-self:end;font-size:13px;color:#44799A;font-weight:500">Partner product · Placeholder case study</span>
+  </div>
+  <p style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:clamp(24px,2.6vw,42px);line-height:1.2;letter-spacing:-.02em;max-width:30ch">Membership and giving for small congregations that have outgrown spreadsheets but not their budgets.</p>
+  <div style="position:relative;aspect-ratio:21/9;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-tallyhouse-hero" shape="rect" placeholder="Tallyhouse hero image" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px clamp(14px,1.6vw,24px);border-top:1px solid #22313D;padding-top:18px;font-size:14.5px;line-height:1.7">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Client</span><span style="color:#4A5763">Tallyhouse (placeholder)</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Services</span><span style="color:#4A5763">Product/market fit, Brand identity, UX/UI, Usability testing</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The problem</span><span style="color:#4A5763">Volunteer administrators manage members, giving, and communication across disconnected tools, with little time and less training.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The solution</span><span style="color:#4A5763">A calm, simple system validated with twelve congregations before a line of production code, then refined through rounds of usability testing.</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(14px,1.6vw,24px)">
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-tallyhouse-a" shape="rect" placeholder="Tallyhouse detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-tallyhouse-b" shape="rect" placeholder="Tallyhouse detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  </div>
+  <a href="#/work/ledgerline" onClick="{{ goLedgerline }}" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #22313D;padding-top:18px;color:#22313D"><span style="font-size:14px;color:#6B7883">Next project</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(32px,4vw,64px);letter-spacing:-.03em">Ledgerline →</span></a>
+</section>
+</sc-if>
+
+<sc-if value="{{ isLedgerline }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Case: Ledgerline" style="padding:clamp(120px,15vh,170px) clamp(20px,3.4vw,48px) clamp(80px,10vw,140px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <a href="#/work" onClick="{{ goWorkA }}" style="font-size:14px;color:#6B7883">← Work</a>
+  <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:32px clamp(14px,1.6vw,24px)">
+    <h1 style="grid-column:span {{ mainSpan }};margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(48px,7vw,128px);line-height:.96;letter-spacing:-.045em;color:#22313D">Ledgerline</h1>
+    <span style="grid-column:span {{ sideSpan }};align-self:end;font-size:13px;color:#44799A;font-weight:500">Partner product · Placeholder case study</span>
+  </div>
+  <p style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:clamp(24px,2.6vw,42px);line-height:1.2;letter-spacing:-.02em;max-width:30ch">Invoicing and payments for independent clinics, designed to get practitioners paid without a billing department.</p>
+  <div style="position:relative;aspect-ratio:21/9;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-ledgerline-hero" shape="rect" placeholder="Ledgerline hero image" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px clamp(14px,1.6vw,24px);border-top:1px solid #22313D;padding-top:18px;font-size:14.5px;line-height:1.7">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Client</span><span style="color:#4A5763">Ledgerline (placeholder)</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">Services</span><span style="color:#4A5763">Business strategy, Brand identity, Build &amp; deployment, Payments</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The problem</span><span style="color:#4A5763">Independent clinics lose hours each week chasing payments and reconciling invoices by hand.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:500">The solution</span><span style="color:#4A5763">Automated invoicing, payment links, and a clear dashboard of what’s owed, running on a secure, production-grade stack from day one.</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(14px,1.6vw,24px)">
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-ledgerline-a" shape="rect" placeholder="Ledgerline detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    <div style="position:relative;aspect-ratio:4/5;background:#EEF1F3;border-radius:16px;overflow:hidden"><image-slot id="case-ledgerline-b" shape="rect" placeholder="Ledgerline detail" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+  </div>
+  <a href="#/work/groundwork" onClick="{{ goGroundwork }}" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #22313D;padding-top:18px;color:#22313D"><span style="font-size:14px;color:#6B7883">Next project</span><span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(32px,4vw,64px);letter-spacing:-.03em">Groundwork →</span></a>
+</section>
+</sc-if>
+<sc-if value="{{ isBrand }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Brand hero" style="min-height:92vh;display:flex;flex-direction:column;justify-content:center;gap:40px;padding:150px clamp(24px,8vw,160px) 60px;box-sizing:border-box">
+  <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#44799A">Brand identity &amp; strategy</span>
+  <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(56px,9vw,164px);line-height:1;letter-spacing:-.025em;color:#22313D">Every design<br>has a <span style="color:#44799A">story</span><br>to tell.</h1>
+  <p style="margin:0;font-size:clamp(17px,1.5vw,21px);line-height:1.6;max-width:44ch">At Nine Acre Design our passion is creating memorable brand identities that tell the unique stories of our clients, and the products we build with them.</p>
+</section>
+<section data-screen-label="Five qualities" style="background:#F3F2EC;padding:clamp(80px,10vw,150px) clamp(24px,6vw,120px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,5vw,84px);line-height:1.04;letter-spacing:-.02em;color:#22313D;max-width:18ch">A successful identity tells your story while being…</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px">
+    <div style="display:flex;flex-direction:column;gap:14px"><div style="aspect-ratio:1;border-radius:4px;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><div style="width:34%;aspect-ratio:1;border-radius:50%;background:#394856"></div></div><span style="font-family:'Fraunces',serif;font-weight:300;font-size:28px;color:#22313D">Simple</span><span style="font-size:14px;line-height:1.55">Read at a glance.</span></div>
+    <div style="display:flex;flex-direction:column;gap:14px"><div style="aspect-ratio:1;border-radius:4px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;position:relative"><div style="position:absolute;width:72%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(68,121,154,.25)"></div><div style="position:absolute;width:52%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(68,121,154,.5)"></div><div style="width:30%;aspect-ratio:1;border-radius:50%;background:#44799A"></div></div><span style="font-family:'Fraunces',serif;font-weight:300;font-size:28px;color:#22313D">Memorable</span><span style="font-size:14px;line-height:1.55">Recalled after one look.</span></div>
+    <div style="display:flex;flex-direction:column;gap:14px"><div style="aspect-ratio:1;border-radius:4px;background:#FFFFFF;padding:22%;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:12%"><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#44799A;border-radius:50%"></div><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#DDE1E4;border-radius:2px"></div><div style="background:#DDE1E4;border-radius:2px"></div></div><span style="font-family:'Fraunces',serif;font-weight:300;font-size:28px;color:#22313D">Original</span><span style="font-size:14px;line-height:1.55">Unmistakably yours.</span></div>
+    <div style="display:flex;flex-direction:column;gap:14px"><div style="aspect-ratio:1;border-radius:4px;overflow:hidden;display:grid;grid-template-rows:repeat(3,1fr)"><div style="background:#FFFFFF;display:flex;align-items:center;justify-content:center"><div style="height:44%;aspect-ratio:1;border-radius:50%;background:#394856"></div></div><div style="background:#44799A;display:flex;align-items:center;justify-content:center"><div style="height:44%;aspect-ratio:1;border-radius:50%;background:#FFFFFF"></div></div><div style="background:#394856;display:flex;align-items:center;justify-content:center"><div style="height:44%;aspect-ratio:1;border-radius:50%;background:#A9C4D6"></div></div></div><span style="font-family:'Fraunces',serif;font-weight:300;font-size:28px;color:#22313D">Versatile</span><span style="font-size:14px;line-height:1.55">At home on every surface.</span></div>
+    <div style="display:flex;flex-direction:column;gap:14px"><div style="aspect-ratio:1;border-radius:4px;background:#FFFFFF;display:flex;align-items:flex-end;justify-content:center;gap:9%;padding-bottom:22%;box-sizing:border-box"><div style="width:9%;aspect-ratio:1;border-radius:50%;background:#394856"></div><div style="width:20%;aspect-ratio:1;border-radius:50%;background:#394856"></div><div style="width:38%;aspect-ratio:1;border-radius:50%;background:#394856"></div></div><span style="font-family:'Fraunces',serif;font-weight:300;font-size:28px;color:#22313D">Scalable</span><span style="font-size:14px;line-height:1.55">Clear from favicon to billboard.</span></div>
+  </div>
+</section>
+<section ref="{{ rPortal }}" data-screen-label="Living brand portal" style="height:340vh;position:relative">
+  <div style="position:sticky;top:0;height:100vh;box-sizing:border-box;padding:96px clamp(24px,6vw,120px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(32px,5vw,96px);align-items:center;overflow:hidden">
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#44799A">Living brand portals</span>
+      <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(40px,4.8vw,84px);line-height:1.04;letter-spacing:-.02em;color:#22313D">A brand that lives, <span style="color:#44799A">not a PDF that sits.</span></h2>
+      <div style="display:grid">
+        <div style="grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:{{ pt0 }};transform:translateY({{ py0 }}px);transition:opacity .5s, transform .5s"><span style="font-family:'Fraunces',serif;font-weight:300;font-size:26px;color:#22313D">01 · Built in the open</span><p style="margin:0;font-size:16px;line-height:1.65;max-width:40ch">Your portal is where the work lives while it’s happening. Every concept, revision, and decision sits in one place.</p></div>
+        <div style="grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:{{ pt1 }};transform:translateY({{ py1 }}px);transition:opacity .5s, transform .5s"><span style="font-family:'Fraunces',serif;font-weight:300;font-size:26px;color:#22313D">02 · Shared with your team</span><p style="margin:0;font-size:16px;line-height:1.65;max-width:40ch">Your team signs in to review, comment, and approve. No attachments, no version confusion.</p></div>
+        <div style="grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:{{ pt2 }};transform:translateY({{ py2 }}px);transition:opacity .5s, transform .5s"><span style="font-family:'Fraunces',serif;font-weight:300;font-size:26px;color:#22313D">03 · Deployed to yours</span><p style="margin:0;font-size:16px;line-height:1.65;max-width:40ch">At launch, the finished portal moves into your own environment, ready for staff, vendors, and volunteers.</p></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="height:3px;width:56px;border-radius:2px;background:{{ pd0 }};transition:background .4s"></div>
+        <div style="height:3px;width:56px;border-radius:2px;background:{{ pd1 }};transition:background .4s"></div>
+        <div style="height:3px;width:56px;border-radius:2px;background:{{ pd2 }};transition:background .4s"></div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div style="border-radius:8px;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 1px #DDE1E4, 0 30px 80px rgba(57,72,86,.14);display:flex;flex-direction:column">
+        <div style="background:#F3F2EC;padding:10px 14px;display:flex;align-items:center;gap:7px">
+          <span style="width:9px;height:9px;border-radius:50%;background:#C9CED2"></span><span style="width:9px;height:9px;border-radius:50%;background:#C9CED2"></span><span style="width:9px;height:9px;border-radius:50%;background:#C9CED2"></span>
+          <span style="margin-left:12px;flex:1;min-width:0;background:#FFFFFF;border-radius:4px;padding:5px 12px;font-size:11px;color:#5A6873;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pUrl }}</span>
+          <span style="padding:5px 10px 3px;border-radius:999px;background:{{ pBadgeBg }};color:#FFFFFF;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;transition:background .4s">{{ pBadge }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(96px,26%) minmax(0,1fr);min-height:clamp(280px,40vh,420px)">
+          <div style="background:{{ pSide }};padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72);transition:background .6s">
+            <span style="color:#FFFFFF">Our story</span><span>Logo</span><span>Color</span><span>Typography</span><span>Voice</span><span>Templates</span><span>Downloads</span>
+          </div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:14px;position:relative">
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#44799A">Logo suite</span><span style="font-family:'Fraunces',serif;font-weight:300;font-size:22px;color:#22313D">Primary mark</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+              <div style="aspect-ratio:1;border-radius:4px;background:#F3F2EC;display:flex;align-items:center;justify-content:center"><img src="assets/work/fbcs-mark-blue.png" alt="" style="width:46%;display:block"></div>
+              <div style="aspect-ratio:1;border-radius:4px;background:#2289F9;display:flex;align-items:center;justify-content:center"><img src="assets/work/fbcs-mark-white.png" alt="" style="width:46%;display:block"></div>
+              <div style="aspect-ratio:1;border-radius:4px;background:#10367F;display:flex;align-items:center;justify-content:center"><img src="assets/work/fbcs-mark-white.png" alt="" style="width:46%;display:block"></div>
+            </div>
+            <div style="display:flex;gap:6px"><div style="flex:1;height:26px;border-radius:3px;background:#2289F9"></div><div style="flex:1;height:26px;border-radius:3px;background:#10367F"></div><div style="flex:1;height:26px;border-radius:3px;background:#F3F2EC"></div><div style="flex:1;height:26px;border-radius:3px;background:#2B3640"></div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:10px;font-weight:500;color:#44799A"><span style="padding:4px 10px;border:1px solid #44799A;border-radius:999px">Download SVG</span><span style="padding:4px 10px;border:1px solid #44799A;border-radius:999px">PNG</span><span style="padding:4px 10px;border:1px solid #44799A;border-radius:999px">EPS</span></div>
+            <div style="position:absolute;right:16px;top:58px;width:min(62%,220px);background:#FFFFFF;border-radius:6px;box-shadow:0 12px 32px rgba(57,72,86,.18);padding:12px 14px;display:flex;flex-direction:column;gap:6px;opacity:{{ pc }};transform:translateY({{ pcY }}px);transition:opacity .5s, transform .5s">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;border-radius:50%;background:#44799A;color:#FFFFFF;font-size:9px;font-weight:500;display:flex;align-items:center;justify-content:center">AR</span><span style="font-size:11px;font-weight:500">Anna R.</span></div>
+              <span style="font-size:11px;line-height:1.5">Love the reversed version. Approved for athletics.</span>
+              <span style="align-self:flex-start;padding:3px 8px 2px;border-radius:999px;background:#DCE6EE;color:#22313D;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:8px;letter-spacing:.16em;text-transform:uppercase">Approved</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen-label="Make your business beautiful" style="padding:clamp(90px,12vw,180px) clamp(24px,8vw,160px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(40px,6vw,120px);align-items:end">
+  <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(52px,7.4vw,132px);line-height:1;letter-spacing:-.025em;color:#22313D">Make your business <span style="color:#44799A">beautiful.</span></h2>
+  <div style="display:flex;flex-direction:column;gap:28px">
+    <p style="margin:0;font-size:clamp(17px,1.4vw,20px);line-height:1.65;max-width:40ch">We believe great design should be accessible to everyone. From startups and side hustles to national retailers and global enterprises, every business deserves great design.</p>
+    <a href="#/work" onClick="{{ goWorkA }}" style="align-self:flex-start;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:16px 26px 14px;border-radius:999px;background:#44799A;color:#FFFFFF" style-hover="background:#44799A;color:#FFFFFF">See brand work</a>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{ isFbcs }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Case study" style="padding:160px clamp(24px,6vw,120px) clamp(80px,10vw,140px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <a href="#/work" onClick="{{ goWorkA }}" style="align-self:flex-start;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#44799A">← All work</a>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px;align-items:end">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#44799A">Brand identity · Guidelines</span>
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(44px,6vw,104px);line-height:1.02;letter-spacing:-.02em;color:#22313D">First Baptist Christian School</h1>
+    </div>
+    <p style="margin:0;font-size:clamp(16px,1.3vw,19px);line-height:1.65;max-width:44ch">A rooted, growing mark and a bright, confident system for a school that is “rooted in faith, growing in grace.”</p>
+  </div>
+  <img src="assets/work/fbcs-01.jpg" alt="First Baptist Christian School" style="width:100%;display:block;border-radius:6px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,2vw,28px)">
+    <img src="assets/work/fbcs-05.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/fbcs-09.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/fbcs-21.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/fbcs-22.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/fbcs-24.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/fbcs-27.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/fbcs-33.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+  </div>
+  <a href="#/work/htaz" onClick="{{ goHtaz }}" style="display:flex;flex-direction:column;gap:10px;border-top:2px solid #394856;padding-top:28px;color:#22313D">
+    <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#44799A">Next project</span>
+    <span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(32px,4vw,64px);line-height:1.05">Holy Trinity Anglican Zelienople →</span>
+  </a>
+</section>
+</sc-if>
+<sc-if value="{{ isHtaz }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Case study" style="padding:160px clamp(24px,6vw,120px) clamp(80px,10vw,140px);display:flex;flex-direction:column;gap:clamp(40px,5vw,72px)">
+  <a href="#/work" onClick="{{ goWorkA }}" style="align-self:flex-start;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#44799A">← All work</a>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px;align-items:end">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#44799A">Brand identity · Guidelines</span>
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(44px,6vw,104px);line-height:1.02;letter-spacing:-.02em;color:#22313D">Holy Trinity Anglican Zelienople</h1>
+    </div>
+    <p style="margin:0;font-size:clamp(16px,1.3vw,19px);line-height:1.65;max-width:44ch">A stained-glass-inspired mark and a warm, traditional system for an Anglican parish in Zelienople, Pennsylvania.</p>
+  </div>
+  <img src="assets/work/htaz-05.jpg" alt="Holy Trinity Anglican Zelienople" style="width:100%;display:block;border-radius:6px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,2vw,28px)">
+    <img src="assets/work/htaz-01.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/htaz-10.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/htaz-14.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/htaz-17.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/htaz-21.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+    <img src="assets/work/htaz-22.jpg" alt="" style="width:100%;display:block;box-shadow:0 12px 40px rgba(57,72,86,.10)">
+  </div>
+  <a href="#/work/fbcs" onClick="{{ goFbcs }}" style="display:flex;flex-direction:column;gap:10px;border-top:2px solid #394856;padding-top:28px;color:#22313D">
+    <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#44799A">Next project</span>
+    <span style="font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(32px,4vw,64px);line-height:1.05">First Baptist Christian School →</span>
+  </a>
+</section>
+</sc-if>
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Client login" style="min-height:100vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <div style="background:#394856;color:#F3F2EC;padding:150px clamp(24px,6vw,100px) 60px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#A9C4D6">Client portal</span>
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(44px,5.4vw,92px);line-height:1.02;letter-spacing:-.02em;color:#FFFFFF">Your brand, <span style="color:#A9C4D6">in progress.</span></h1>
+      <p style="margin:0;font-size:16px;line-height:1.65;max-width:40ch;color:#DCE6EE">Sign in to follow your project, review work, and leave feedback. At launch, your portal moves to your own environment.</p>
+    </div>
+    <div style="display:flex;gap:28px;flex-wrap:wrap;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#A9C4D6"><span>Review</span><span>Approve</span><span>Download</span></div>
+  </div>
+  <div style="padding:150px clamp(24px,6vw,100px) 60px;display:flex;align-items:center">
+    <div style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:22px">
+      <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-size:36px;color:#22313D">Sign in</h2>
+      <label style="display:flex;flex-direction:column;gap:8px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#22313D">Email</span><input type="email" placeholder="you@school.org" style="border:none;border-bottom:1.5px solid #C9CED2;padding:12px 0;font-size:16px;outline:none;background:transparent" style-focus="border-bottom-color:#44799A"></label>
+      <label style="display:flex;flex-direction:column;gap:8px"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#22313D">Password</span><input type="password" placeholder="••••••••" style="border:none;border-bottom:1.5px solid #C9CED2;padding:12px 0;font-size:16px;outline:none;background:transparent" style-focus="border-bottom-color:#44799A"></label>
+      <button onClick="{{ goPortal }}" style="margin-top:10px;border:none;cursor:pointer;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:18px 26px 16px;border-radius:999px;background:#44799A;color:#FFFFFF" style-hover="background:#2F5F7E">Sign in</button>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="#/login">Forgot password?</a><span style="color:#5A6873">Prototype: any details work.</span></div>
+    </div>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{ isPortal }}" hint-placeholder-val="{{ false }}">
+<dc-import name="Client Portal" on-home="{{ goHome }}" on-sign-out="{{ goLogin }}" hint-size="100%,100vh"></dc-import>
+</sc-if>
+
+<sc-if value="{{ showFooter }}" hint-placeholder-val="{{ true }}">
+<section ref="{{ rContact }}" data-screen-label="Contact" style="padding:clamp(90px,11vw,170px) clamp(20px,3.4vw,48px);border-top:1px solid #22313D;display:flex;flex-direction:column;gap:36px">
+  <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:300;font-variation-settings:'opsz' var(--na-opsz);font-size:clamp(60px,11.4vw,230px);line-height:.9;letter-spacing:-.05em;color:#22313D;max-width:11ch">Have a meaningful problem?</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:20px 48px;align-items:baseline;justify-content:space-between">
+    <p style="margin:0;font-size:clamp(15px,1.2vw,17px);line-height:1.7;max-width:46ch;color:#4A5763">Tell us about the market, the problem, and where you are today. We’ll tell you honestly how we can help.</p>
+    <a href="mailto:hello@nineacredesign.com" style="display:flex;align-items:center;gap:14px;font-size:clamp(16px,1.4vw,20px);font-weight:400;color:#FFFFFF;background:#44799A;padding:20px 30px;border-radius:999px;transition:background .25s, transform .25s" style-hover="background:#2F5F7E;color:#FFFFFF;transform:translateY(-2px)">hello@nineacredesign.com <span>→</span></a>
+  </div>
+</section>
+<footer data-screen-label="Footer" ref="{{ rFoot }}" style="background:#44799A;color:#FFFFFF;padding:clamp(56px,7vw,96px) clamp(20px,3.4vw,48px) 28px;display:flex;flex-direction:column;gap:clamp(40px,6vw,80px);overflow:hidden">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:32px;font-size:14px;line-height:1.8;color:#EEF3F7">
+    <div style="display:flex;flex-direction:column"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#DCE6EE;margin-bottom:10px">Studio</span><a href="#/approach" onClick="{{ goApproach }}" style="color:#FFFFFF">Approach</a><a href="#/partner" onClick="{{ goPartner }}" style="color:#FFFFFF">Partnership</a><a href="#/services" onClick="{{ goServices }}" style="color:#FFFFFF">Services</a><a href="#/capabilities" onClick="{{ goCaps }}" style="color:#FFFFFF">Capabilities</a></div>
+    <div style="display:flex;flex-direction:column"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#DCE6EE;margin-bottom:10px">Explore</span><a href="#/work" onClick="{{ goWork }}" style="color:#FFFFFF">Work</a><a href="#/brand" onClick="{{ goBrand }}" style="color:#FFFFFF">Brand</a><a href="#/login" onClick="{{ goLogin }}" style="color:#FFFFFF">Client login</a><a href="https://www.instagram.com/nineacredesignco" target="_blank" style="color:#FFFFFF">Instagram</a></div>
+    <div style="display:flex;flex-direction:column"><span style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#DCE6EE;margin-bottom:10px">Contact</span><a href="mailto:hello@nineacredesign.com" style="color:#FFFFFF">hello@nineacredesign.com</a><span>325 Mount Union Rd.<br>Portersville, PA 16051</span></div>
+  </div>
+  <div style="font-family: 'Fraunces',serif; font-weight: 300; font-variation-settings:'opsz' var(--na-opsz); font-size: clamp(116px,17.5vw,116px); line-height: .92; letter-spacing: -.055em; color: #FFFFFF; white-space: nowrap; transform: translateY({{ footY }}%); transition: transform .1s linear">Nine Acre Design Co.</div>
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.3);padding-top:20px;font-size:12px;color:#EEF3F7"><span>© 2026 Nine Acre Design Co.</span><span>Elegant solutions for meaningful problems.</span></div>
+</footer>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Home&quot;,&quot;Brand&quot;,&quot;Login&quot;,&quot;Portal&quot;],&quot;default&quot;:&quot;Home&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Preview&quot;},&quot;bodyFont&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Instrument Sans&quot;,&quot;Geist&quot;,&quot;DM Sans&quot;,&quot;Poppins&quot;],&quot;default&quot;:&quot;Instrument Sans&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Typography&quot;},&quot;headOpsz&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;72&quot;,&quot;120&quot;,&quot;144&quot;],&quot;default&quot;:&quot;72&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Typography&quot;},&quot;svShape&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Cubes&quot;,&quot;Orbs&quot;],&quot;default&quot;:&quot;Cubes&quot;,&quot;tsType&quot;:&quot;'Cubes'|'Orbs'&quot;,&quot;section&quot;:&quot;Services&quot;}}">
+class Component extends DCLogic {
+  state = { tick: 0, loaded: false, route: 'home', caseId: null, share: 0, a1: false, a2: false, menu: false, filter: 'all', cap: 0 };
+  refs_ = ['rH1', 'rZap', 'rHeroP', 'rWork', 'rAppr', 'rServices', 'rPartner', 'rCaps', 'rStudio', 'rContact', 'rPortal', 'rCon', 'rStack', 'rFoot'];
+  constructor(p) { super(p); this.refs_.forEach(k => this[k] = React.createRef()); this.tileRefs = Array.from({ length: 9 }, () => React.createRef()); this.featRefs = Array.from({ length: 6 }, () => React.createRef()); this._ly = 0; this._dir = 0; }
+  svData = {
+    stages: [
+      { id: 'shape', label: 'Shape', title: 'Shape the idea.', line: 'Strategy and brand give the product a clear purpose, a clear market, and a story worth telling.' },
+      { id: 'prove', label: 'Prove', title: 'Prove it matters.', line: 'Before we build, we make sure the problem is real and that people want it solved.' },
+      { id: 'design', label: 'Design', title: 'Design it to be loved.', line: 'Interfaces built around real workflows, then refined by watching real people use them.' },
+      { id: 'build', label: 'Build', title: 'Build it to last.', line: 'Production-ready software on a modern stack, with experienced people owning every layer.' },
+    ],
+    services: [
+      { id: 'business-strategy', stage: 'shape', label: 'Business strategy', summary: 'Business model, positioning, and a path to success.' },
+      { id: 'product-strategy', stage: 'shape', label: 'Product strategy', summary: 'What to build, for whom, and in what order.' },
+      { id: 'brand-identity', stage: 'shape', label: 'Brand identity', summary: 'A name, look, and voice people recognize and trust.' },
+      { id: 'company-setup', stage: 'shape', label: 'Company setup', summary: 'Incorporation and domains, ready to operate.' },
+      { id: 'web-social', stage: 'shape', label: 'Web & social presence', summary: 'The site and channels where people first meet you.' },
+      { id: 'problem-solution-fit', stage: 'prove', label: 'Problem/solution fit', summary: 'Confirm the problem is real and the idea actually solves it.' },
+      { id: 'product-market-fit', stage: 'prove', label: 'Product/market fit', summary: 'Prove enough people want it.' },
+      { id: 'design-system', stage: 'design', label: 'Design system', summary: 'Reusable components that keep the brand consistent everywhere.' },
+      { id: 'product-design', stage: 'design', label: 'Product design', summary: 'Clear, usable UX and UI, grounded in the brand.' },
+      { id: 'usability-testing', stage: 'design', label: 'Usability testing', summary: 'Real users and real tasks, then fixes for what trips them up.' },
+      { id: 'engineering', stage: 'build', label: 'Engineering', summary: 'AI-accelerated development, reviewed and owned by people.' },
+      { id: 'launch', stage: 'build', label: 'Launch', summary: 'Automated deployment, hosting, and domains, live in minutes.' },
+      { id: 'growth', stage: 'build', label: 'Growth', summary: 'Analytics and payments, ready from day one.' },
+    ],
+    stack: ['Version control', 'AI-accelerated development', 'Data & backend', 'Secure sign-in', 'Deployment & hosting', 'Domains & DNS', 'Product analytics', 'Payments', 'Security'],
+    engagements: [
+      { id: 'brand', label: 'Brand', forWhom: 'For businesses that need a name, look, and voice people recognize and trust.',
+        services: { shape: ['brand-identity', 'web-social'], prove: [], design: ['design-system'], build: [] } },
+      { id: 'internal-tools', label: 'Internal Tools', forWhom: 'For teams building tools for their own people, and wanting them done right.',
+        services: { shape: ['business-strategy', 'product-strategy'], prove: ['problem-solution-fit'], design: ['design-system', 'product-design', 'usability-testing'], build: ['engineering', 'launch'] },
+        modes: [
+          { id: 'build', label: 'We build it', summary: 'We design and build the tool for your team.' },
+          { id: 'co-build', label: 'We build with you', summary: 'We work alongside your team, start to finish.' },
+          { id: 'guide', label: 'We guide you', summary: 'Your team builds; we bring the strategy, design, and review.' },
+        ] },
+      { id: 'new-product', label: 'New Product', forWhom: 'For founders and businesses bringing a new product to market.', note: 'The same process we use to build our own products.',
+        services: { shape: ['business-strategy', 'product-strategy', 'brand-identity', 'company-setup', 'web-social'], prove: ['problem-solution-fit', 'product-market-fit'], design: ['design-system', 'product-design', 'usability-testing'], build: ['engineering', 'launch', 'growth'] } },
+    ],
+  };
+  svGo(k) {
+    const el = this.rServices.current; if (!el) return;
+    const se = document.scrollingElement || document.documentElement, vh = window.innerHeight || 800;
+    const target = (k + 0.15 + 0.45) / 4.6;
+    window.scrollTo({ top: el.getBoundingClientRect().top + se.scrollTop + target * (el.offsetHeight - vh), behavior: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
+  }
+  applyFont() {
+    const F = { 'Instrument Sans': "'Instrument Sans',sans-serif", 'Geist': "'Geist',sans-serif", 'DM Sans': "'DM Sans',sans-serif", 'Poppins': "'Poppins',sans-serif" };
+    document.documentElement.style.setProperty('--na-body', F[this.props.bodyFont] || F['Instrument Sans']);
+    document.documentElement.style.setProperty('--na-opsz', String(parseInt(this.props.headOpsz, 10) || 72));
+    this._on && this._on();
+  }
+  componentDidUpdate(pp) { if (pp.bodyFont !== this.props.bodyFont || pp.headOpsz !== this.props.headOpsz) this.applyFont(); }
+  componentDidMount() {
+    this.applyFont();
+    this._zap = setInterval(() => this.setState(x => ({ zi: ((x.zi || 0) + 1) % 4, zFill: false }), () => requestAnimationFrame(() => this.setState({ zFill: true }))), 5000);
+    requestAnimationFrame(() => this.setState({ zFill: true }));
+    this._cue = setInterval(() => this.setState(x => ({ cueT: ((x.cueT || 0) + 1) % 100 })), 30);
+    this._on = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; this.setState(s => ({ tick: s.tick + 1 })); }); };
+    window.addEventListener('scroll', this._on, { passive: true, capture: true });
+    window.addEventListener('resize', this._on);
+    this._hash = () => this.applyRoute();
+    window.addEventListener('hashchange', this._hash);
+    this.applyRoute();
+    this._t = setTimeout(() => this.setState({ loaded: true }), 120);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this._on, { capture: true });
+    window.removeEventListener('resize', this._on);
+    window.removeEventListener('hashchange', this._hash);
+    clearTimeout(this._t); clearInterval(this._cue); clearInterval(this._zap);
+  }
+  parse() {
+    const h = (location.hash || '').replace(/^#\/?/, '');
+    if (!h) return { route: (this.props.startPage || 'Home').toLowerCase() };
+    const [a, b] = h.split('/');
+    if (['approach', 'partner', 'services', 'capabilities', 'studio', 'contact'].includes(a) && !b) return { route: 'home', anchor: a };
+    if (a === 'work' && b) return { route: 'case', caseId: b };
+    if (['work', 'brand', 'login', 'portal'].includes(a)) return { route: a };
+    return { route: 'home' };
+  }
+  applyRoute() {
+    const r = this.parse();
+    this.setState({ route: r.route, caseId: r.caseId || null, menu: false }, () => requestAnimationFrame(() => {
+      const map = { work: this.rWork, approach: this.rAppr, partner: this.rPartner, capabilities: this.rServices, services: this.rServices, studio: this.rStudio, contact: this.rContact };
+      const el = r.anchor && map[r.anchor] && map[r.anchor].current;
+      const se = document.scrollingElement || document.documentElement;
+      const top = el ? el.getBoundingClientRect().top + se.scrollTop - 70 : 0;
+      window.scrollTo({ top, behavior: el ? 'smooth' : 'auto' });
+      this._on && this._on();
+    }));
+  }
+  go(p) { return e => { e && e.preventDefault && e.preventDefault(); const h = '#/' + p; if (location.hash !== h) location.hash = h; else this.applyRoute(); }; }
+  renderVals() {
+    const vh = window.innerHeight || 800, vw = window.innerWidth || 1200;
+    const C = v => Math.max(0, Math.min(1, v));
+    const se = document.scrollingElement || document.documentElement;
+    const sy = se.scrollTop || window.scrollY || 0;
+    const { route, loaded, menu, filter } = this.state;
+    const v = {};
+    const d = sy - this._ly; if (Math.abs(d) > 6) { this._dir = d > 0 ? 1 : -1; this._ly = sy; }
+    v.navY = (this._dir > 0 && sy > 240 && !menu) ? -100 : 0;
+    v.navRule = sy > 10 ? '#E3E7EB' : 'rgba(227,231,235,0)';
+    const wide = vw >= 820; v.wide = wide; v.narrow = !wide;
+    v.sideSpan = vw >= 900 ? 3 : 12; v.mainSpan = vw >= 900 ? 9 : 12;
+    const iw = 'Nine Acre is a product studio. We craft elegant solutions for meaningful problems, from first idea to shipped product.'.split(' ');
+    v.intro = iw.map((t, i) => ({ t, c: i < 6 ? '#22313D' : '#8C969F', o: loaded ? 1 : 0, y: loaded ? 0 : 18, d: (0.05 + i * 0.035) + 's' }));
+    const T = [
+      { cats: ['product'], span: 12, ar: '21/9' }, { cats: ['brand'], span: 7, ar: '4/3' }, { cats: ['product', 'strategy'], span: 5, ar: '20/21' },
+      { cats: ['product'], span: 5, ar: '20/21' }, { cats: ['brand'], span: 7, ar: '4/3' }, { cats: ['brand'], span: 6, ar: '1/1' },
+      { cats: ['brand', 'strategy'], span: 6, ar: '1/1' }, { cats: ['product', 'strategy'], span: 7, ar: '4/3' }, { cats: ['brand'], span: 5, ar: '20/21' },
+    ];
+    let shown = 0;
+    T.forEach((t, i) => {
+      const on = filter === 'all' || t.cats.includes(filter); if (on) shown++;
+      const r = this.tileRefs[i].current, b = r ? r.getBoundingClientRect() : null;
+      const e = b ? C((vh - b.top) / (vh * 0.35)) : 0;
+      const span = vw < 700 ? 12 : filter === 'all' ? t.span : 6;
+      v['t' + i] = { span, ar: filter === 'all' || vw < 700 ? t.ar : '4/3', disp: on ? 'flex' : 'none', o: e > 0.05 ? 1 : 0, y: e > 0.05 ? 0 : 40 };
+      v['tr' + i] = this.tileRefs[i];
+    });
+    v.shownCount = shown;
+    const F = [['all', 'All'], ['product', 'Products'], ['brand', 'Brand identity'], ['strategy', 'Strategy']];
+    v.filters = F.map(([k, label]) => ({ label, n: k === 'all' ? T.length : T.filter(t => t.cats.includes(k)).length, pick: () => this.setState({ filter: k }), bg: filter === k ? '#44799A' : 'transparent', fg: filter === k ? '#FFFFFF' : '#22313D' }));
+    const ab = this.rAppr.current ? this.rAppr.current.getBoundingClientRect() : null;
+    const ae = ab ? C((vh - ab.top - ab.height * 0.45) / (vh * 0.5)) : 0;
+    v.cRows = [['Starts with a prompt', 'Starts with a validated problem'], ['Works on the happy path', 'Designed and tested with real users'], ['Looks finished, isn’t secure', 'Secure and production-ready'], ['Hard to change or hand off', 'Clean, documented, and yours']]
+      .map(([q, g], i) => ({ q, g, o: ae > 0.1 ? 1 : 0.15, d: (i * 0.12) + 's' }));
+    const S = [
+      ['Foundation', 'Business Strategy', 'Business model, positioning, and a clear path to revenue.'],
+      ['Foundation', 'Brand Identity & Strategy', 'A name, look, and voice that make the product recognizable and trusted.', 'brand'],
+      ['Foundation', 'Legal Incorporation', 'Getting the business properly formed and ready to operate.'],
+      ['Foundation', 'Product Strategy', 'What to build, for whom, and in what order.'],
+      ['Foundation', 'DNS Strategy', 'Domains secured, configured, and set up to grow with the product.'],
+      ['Foundation', 'Web & Social Presence', 'The site and channels where customers first meet the product.'],
+      ['Discovery', 'Problem/Solution Fit', 'Confirming the problem is real and the solution actually solves it.'],
+      ['Discovery', 'Product/Market Fit', 'Proving enough people want it, and will pay for it.'],
+      ['Design & Build', 'Product Design (UX/UI)', 'Interfaces that are clear, usable, and built around real workflows.'],
+      ['Design & Build', 'Usability Testing', 'Watching real people use the product, then fixing what trips them up.'],
+      ['Design & Build', 'Build & Deployment', 'Production-ready software, shipped and running.'],
+    ];
+    v.services = S.map(([tract, name, desc, link], i) => ({ tract, name, desc, n: String(i + 1).padStart(2, '0'), head: i === 0 || S[i - 1][0] !== tract, headPad: i === 0 ? '0' : '48px',
+      href: link ? '#/brand' : '#/contact', go: this.go(link || 'contact'), arrow: link ? '→' : '' }));
+    const s = this.state.share;
+    v.shYou = [1, 1.7, 1][s]; v.shUs = [1, 1, 0.0001][s]; v.shPad = s === 2 ? 0 : 12;
+    v.shText = ['We join as your product team, with the same services behind our own products.', 'Revenue is shared, so our incentives match yours.', 'When the time is right, buy out our share and own the product outright.'][s];
+    [0, 1, 2].forEach(i => { v['sh' + i] = () => this.setState({ share: i }); v['shB' + i] = i === s ? '#FFFFFF' : 'rgba(255,255,255,.14)'; v['shF' + i] = i === s ? '#22313D' : '#FFFFFF'; });
+    v.caps = [
+      ['Foundation', 'Version Control', 'Your codebase is always yours, organized and ready to hand off.'],
+      ['Foundation', 'AI-Accelerated Development', 'Shorter timelines and lower cost, with experienced people owning every change.'],
+      ['Foundation', 'Data & Backend', 'Managed infrastructure that scales as your users do.'],
+      ['Foundation', 'Secure Sign-In', 'Less friction for users, less security risk for you.'],
+      ['Delivery', 'Deployment & Hosting', 'Updates go live in minutes, not big risky releases.'],
+      ['Delivery', 'Domains & DNS', 'A fast, secure, professional address for your product.'],
+      ['Outcome', 'Product Analytics', 'Decisions grounded in evidence, not guesswork.'],
+      ['Outcome', 'Payments & Invoicing', 'Ready to earn revenue from day one.'],
+    ].map(([role, name, benefit]) => ({ role, name, benefit }));
+    // brand page portal sequence
+    const pb = this.rPortal.current ? this.rPortal.current.getBoundingClientRect() : null;
+    const pr = pb ? C(-pb.top / Math.max(1, pb.height - vh)) : 0, st = pr < 0.36 ? 0 : pr < 0.7 ? 1 : 2;
+    [0, 1, 2].forEach(i => { v['pt' + i] = st === i ? 1 : 0; v['py' + i] = st === i ? 0 : (i < st ? -16 : 16); v['pd' + i] = i <= st ? '#44799A' : '#DDE1E4'; });
+    v.pUrl = st === 2 ? 'brand.yourcompany.com' : 'portal.nineacredesign.com/first-baptist';
+    v.pBadge = ['Work in progress', 'In review', 'Live'][st];
+    v.pBadgeBg = ['#44799A', '#6A91AF', '#22313D'][st];
+    v.pSide = st === 2 ? '#10367F' : '#394856';
+    v.pc = st >= 1 ? 1 : 0; v.pcY = st >= 1 ? 0 : 12;
+    const { a1, a2 } = this.state;
+    const btn = on => ({ bg: on ? '#DCE6EE' : '#44799A', fg: on ? '#22313D' : '#FFFFFF', label: on ? '✓ Approved' : 'Approve' });
+    const b1 = btn(a1), b2 = btn(a2);
+    Object.assign(v, { a1Bg: b1.bg, a1Fg: b1.fg, a1Label: b1.label, a2Bg: b2.bg, a2Fg: b2.fg, a2Label: b2.label, pendingCount: (a1 ? 0 : 1) + (a2 ? 0 : 1),
+      toggleA1: () => this.setState(x => ({ a1: !x.a1 })), toggleA2: () => this.setState(x => ({ a2: !x.a2 })) });
+    const E = t => { t = C(t); return t * t * (3 - 2 * t); };
+    const L = (a, b, t) => a + (b - a) * t;
+    const R = r => r.current ? r.current.getBoundingClientRect() : null;
+    const stk = r => { const b = R(r); return b ? C(-b.top / Math.max(1, b.height - vh)) : 0; };
+    const ent = r => { const b = R(r); return b ? C((vh - b.top) / (vh * 0.8)) : 0; };
+    const cpw = E(C((stk(this.rCon) - 0.12) / 0.76)) * 100;
+    v.wipeR = 100 - cpw; v.wipeL = cpw; v.handleO = cpw > 0.5 && cpw < 99.5 ? 1 : 0;
+    const CAPS = [
+      ['Version Control', 'Foundation', 'Every line of code is tracked, reviewed, and recoverable: a complete history of how your product was built.', 'Your codebase is always yours, organized and ready to hand off.'],
+      ['AI-Accelerated Development', 'Foundation', 'AI helps us write, test, and refine code far faster than traditional teams. Experienced people review and own every change, so speed never costs quality or security.', 'Shorter timelines and lower cost, with the care a product deserves.'],
+      ['Data & Backend', 'Foundation', 'A managed, scalable database and backend that stores your product’s data securely and grows as your users do.', 'No servers to babysit: infrastructure that scales on demand.'],
+      ['Secure Sign-In', 'Foundation', 'Trusted, industry-standard authentication so users can sign in quickly and safely.', 'Less friction for users, less security risk for you.'],
+      ['Deployment & Hosting', 'Delivery', 'Automated builds and global hosting, so updates go live in minutes and pages load fast everywhere.', 'Ship improvements continuously instead of in big, risky releases.'],
+      ['Domains & DNS', 'Delivery', 'Domain management with built-in performance and protection at the network edge.', 'A fast, secure, professional address for your product.'],
+      ['Product Analytics', 'Outcome', 'Real usage data showing how people move through your product: what they use, where they stall, and what keeps them coming back.', 'Decisions grounded in evidence, not guesswork.'],
+      ['Payments & Invoicing', 'Outcome', 'Subscriptions, one-time payments, and invoicing through a secure, globally trusted payments platform.', 'Ready to earn revenue from day one.'],
+    ];
+    const ci = this.state.cap, se2 = E(ent(this.rStack)), gap = L(6, Math.min(30, vw / 48), se2);
+    v.stY = L(40, 0, se2) + 3.5 * gap * 0.5;
+    v.plates = CAPS.map((c, i) => ({ pick: () => this.setState({ cap: i }), z: i * gap + (i === ci ? 18 : 0) + (i > ci ? 10 : 0),
+      bg: i === ci ? '#44799A' : 'rgba(255,255,255,' + (0.05 + i * 0.012) + ')', bd: i === ci ? '#A9C4D6' : 'rgba(255,255,255,.22)', sh: i === ci ? '0 0 60px rgba(68,121,154,.7)' : 'none' }));
+    v.caps = CAPS.map(([name], i) => ({ name, pick: () => this.setState({ cap: i }), bg: i === ci ? '#44799A' : 'rgba(255,255,255,.07)', fg: '#FFFFFF' }));
+    v.cap = { name: CAPS[ci][0], role: CAPS[ci][1], desc: CAPS[ci][2], benefit: CAPS[ci][3], n: ci + 1 };
+    const fb = R(this.rFoot); v.footY = fb ? L(40, 0, E(C((vh - fb.top) / fb.height))) : 0;
+    const mw = ['Strategy', 'Brand', 'Product design', 'Usability', 'Engineering', 'Launch'], mrow = [];
+    for (let k = 0; k < 2; k++) mw.forEach((w, i) => { mrow.push(React.createElement('span', { key: k + '-' + i, style: { display: 'inline-flex', alignItems: 'center', gap: 'clamp(28px,4vw,64px)', paddingRight: 'clamp(28px,4vw,64px)' } }, w, React.createElement('span', { style: { width: 10, height: 10, borderRadius: '50%', background: '#44799A', display: 'inline-block' } }))); });
+    v.marquee = React.createElement('div', { style: { display: 'flex', width: 'max-content', whiteSpace: 'nowrap', fontFamily: "'Fraunces',serif", fontWeight: 300, fontSize: 'clamp(34px,5vw,84px)', letterSpacing: '-.03em', color: '#22313D', animation: 'naMarq 38s linear infinite' } }, mrow);
+    v.ld = loaded ? 1 : 0; v.l1 = loaded ? 0 : 110;
+    this.featRefs.forEach((r, i) => { const b = R(r); const p = b ? C((vh - b.top) / (vh + b.height)) : 0; const e = b ? C((vh - b.top) / (vh * 0.6)) : 0;
+      v['fr' + i] = r; v['f' + i] = { sc: L(1.18, 1.02, p), ty: L(-30, 30, p), ny: e > 0.5 ? 0 : 105 }; });
+    const SV = [
+      ['Foundation', 'Business Strategy', 'Business model, positioning, and a clear path to revenue.', [6, 7]],
+      ['Foundation', 'Brand Identity & Strategy', 'A name, look, and voice that make the product recognizable and trusted. Every product’s story starts here.', []],
+      ['Foundation', 'Legal Incorporation', 'Getting the business properly formed and ready to operate.', [7]],
+      ['Foundation', 'Product Strategy', 'What to build, for whom, and in what order.', [6]],
+      ['Foundation', 'DNS Strategy', 'Domains secured, configured, and set up to grow with the product.', [5]],
+      ['Foundation', 'Web & Social Presence', 'The site and channels where customers first meet the product.', [4, 5, 6]],
+      ['Discovery', 'Problem/Solution Fit', 'Confirming the problem is real and the solution actually solves it.', [6]],
+      ['Discovery', 'Product/Market Fit', 'Proving enough people want it, and will pay for it.', [6, 7]],
+      ['Design & Build', 'Product Design (UX/UI)', 'Interfaces that are clear, usable, and built around real workflows.', [1, 3]],
+      ['Design & Build', 'Usability Testing', 'Watching real people use the product, then fixing what trips them up.', [6]],
+      ['Design & Build', 'Build & Deployment', 'Production-ready software, shipped and running.', [0, 1, 2, 3, 4, 5]],
+    ];
+    const POS = [[0,0,1],[1,0,1],[2,0,1],[3,0,1],[0,1,1],[1,1,1],[2,1,1],[3,1,1],[0,2,1],[1,2,1],[2,2,2]];
+    const zs = this.state.zsel || { k: 's', i: 10 };
+    const zE = E(ent(this.rStack));
+    const litC = new Set(), litS = new Set();
+    if (zs.k === 's') SV[zs.i][3].forEach(c => litC.add(c)); else SV.forEach((x, j) => { if (x[3].includes(zs.i)) litS.add(j); });
+    const zg = L(3, Math.min(20, vw / 64), zE), topZ = 7 * zg + L(16, 64, zE);
+    const pickS = i => () => this.setState({ zsel: { k: 's', i }, zLastS: i });
+    const pickC = i => () => this.setState({ zsel: { k: 'c', i }, zLastC: i });
+    v.zPlates = CAPS.map((c, i) => { const cur = zs.k === 'c' && zs.i === i, on = cur || litC.has(i);
+      return { pick: pickC(i), z: i * zg + (cur ? 12 : 0), bg: cur ? '#44799A' : on ? 'rgba(68,121,154,.5)' : 'rgba(255,255,255,' + (0.04 + i * 0.012) + ')', bd: on ? '#A9C4D6' : 'rgba(255,255,255,.2)', sh: cur ? '0 0 60px rgba(68,121,154,.75)' : on ? '0 0 26px rgba(68,121,154,.4)' : 'none' }; });
+    const tractBg = { 'Foundation': 'rgba(255,255,255,.10)', 'Discovery': 'rgba(169,196,214,.20)', 'Design & Build': 'rgba(169,196,214,.32)' };
+    v.zTiles = SV.map((x, i) => { const [c, r, sp] = POS[i], cur = zs.k === 's' && zs.i === i, on = litS.has(i);
+      const drop = E(C(zE * 2 - i * 0.07));
+      return { pick: pickS(i), n: String(i + 1).padStart(2, '0'), l: c * 25, t: r * 33.333, w: sp * 25, h: 33.333,
+        z: topZ + (cur ? 26 : on ? 14 : 0) + L(70, 0, drop), o: drop,
+        bg: cur ? '#FFFFFF' : on ? '#6A97B5' : tractBg[x[0]], fg: cur ? '#44799A' : '#FFFFFF', bd: cur ? '#FFFFFF' : 'rgba(255,255,255,.3)', sh: cur ? '0 0 50px rgba(255,255,255,.35)' : 'none' }; });
+    v.zY = topZ * 0.42 + L(30, 0, zE);
+    const isS = zs.k === 's';
+    v.zTabS = () => this.setState(st => ({ zsel: { k: 's', i: st.zLastS ?? 10 } }));
+    v.zTabC = () => this.setState(st => ({ zsel: { k: 'c', i: st.zLastC ?? 0 } }));
+    v.zTabSBg = isS ? '#44799A' : 'transparent'; v.zTabCBg = isS ? 'transparent' : '#44799A';
+    const zbg = on => on ? '#44799A' : 'rgba(255,255,255,.07)';
+    v.zGroups = isS
+      ? ['Foundation', 'Discovery', 'Design & Build'].map(g => ({ label: g, items: SV.map((x, i) => [x, i]).filter(([x]) => x[0] === g).map(([x, i]) => ({ name: x[1], pick: pickS(i), bg: zbg(zs.i === i) })) }))
+      : ['Foundation', 'Delivery', 'Outcome'].map(g => ({ label: g, items: CAPS.map((x, i) => [x, i]).filter(([x]) => x[1] === g).map(([x, i]) => ({ name: x[0], pick: pickC(i), bg: zbg(zs.i === i) })) }));
+    if (isS) { const x = SV[zs.i];
+      v.zd = { kicker: x[0] + ' · Service ' + String(zs.i + 1).padStart(2, '0') + ' / 11', name: x[1], desc: x[2], relLabel: x[3].length ? 'Runs on' : 'Shapes every layer', rel: x[3].map(c => ({ name: CAPS[c][0], pick: pickC(c) })), hasBen: zs.i === 1, ben: 'See our brand identity work →', benGo: this.go('brand'), benCur: 'pointer' };
+    } else { const x = CAPS[zs.i];
+      v.zd = { kicker: x[1] + ' · Layer ' + (zs.i + 1) + ' / 8', name: x[0], desc: x[2], relLabel: 'Powers', rel: SV.map((sv, j) => [sv, j]).filter(([sv]) => sv[3].includes(zs.i)).map(([sv, j]) => ({ name: sv[1], pick: pickS(j) })), hasBen: true, ben: x[3], benGo: null, benCur: 'default' };
+    }
+    {
+      const D = this.svData;
+      const eng = D.engagements.find(e => e.id === (this.state.svEng || 'new-product')) || D.engagements[2];
+      const SV = D.stages.map(st => { const all = D.services.filter(x => x.stage === st.id); const inc = eng.services[st.id] || []; return { ...st, k: st.label, all, inc, n: inc.length ? Math.ceil(9 * inc.length / all.length) : 0 }; });
+      const totalSvc = D.services.length, incSvc = SV.reduce((t, x) => t + x.inc.length, 0);
+      const sb = R(this.rServices);
+      const sp = sb ? C(-sb.top / Math.max(1, sb.height - vh)) : 0;
+      const f = sp * 4.6 - 0.15;
+      const done = sp > 0.88;
+      const idx = Math.max(0, Math.min(3, Math.floor(f)));
+      const panel = done ? 4 : idx;
+      const open = !!this.state.svOpen;
+      const order = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+      {
+        const stEl = this.rStack.current, availH = stEl ? stEl.clientHeight - 56 : vh * 0.4, availW = stEl ? stEl.clientWidth : vw * 0.4;
+        const S = Math.round(Math.max(120, Math.min(availH / 1.45, availW / 1.5, 320))), pitch = S / 3, c = pitch * 0.92, h = -c / 2, tz = c / 2;
+        v.cbS = S; v.cbShadow = Math.round(S * 2.1);
+        v.cbRx = -26 + (done ? -6 : 0); v.cbRy = -38 - C(sp / 0.9) * 120;
+        const orbs = (this.props.svShape || 'Cubes') === 'Orbs';
+        v.cbInv = 'rotateY(' + (-v.cbRy) + 'deg) rotateX(' + (-v.cbRx) + 'deg)';
+        const TW = [['Y', 'y', -1, 90], ['X', 'x', 1, -90], ['Z', 'z', 1, 90], ['Y', 'y', 1, -90]];
+        const inL = (k, q) => { const t = TW[k]; return q[t[1]] === t[2]; };
+        const gIdx = (k, q) => { const ax = TW[k][1], o = ['x', 'y', 'z'].filter(a => a !== ax); return (q[o[0]] + 1) * 3 + (q[o[1]] + 1); };
+        const litFor = (k, q) => inL(k, q) && SV[k].n > 0 && order.slice(0, SV[k].n).includes(gIdx(k, q));
+        const tone = [['#5B8EAE', '#44799A', '#386784'], ['#6A9BBA', '#4F84A5', '#3F6F8D'], ['#7FAAC4', '#5B8EAE', '#4A7B99'], ['#A9C4D6', '#7FAAC4', '#5B8EAE']];
+        const dim = ['#33495A', '#2A3D4B', '#22323E'];
+        const FT = [['translateZ(' + tz + 'px)', 1], ['rotateY(180deg) translateZ(' + tz + 'px)', 1], ['rotateY(90deg) translateZ(' + tz + 'px)', 2], ['rotateY(-90deg) translateZ(' + tz + 'px)', 2], ['rotateX(90deg) translateZ(' + tz + 'px)', 0], ['rotateX(-90deg) translateZ(' + tz + 'px)', 2]];
+        const list = [];
+        for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) list.push({ x, y, z });
+        v.cubies = list.map((q, i) => {
+          const tw = !done && inL(idx, q) && SV[idx].n > 0 ? TW[idx] : null;
+          const ang = tw ? tw[3] : 0;
+          const rx = tw && tw[0] === 'X' ? ang : 0, ry = tw && tw[0] === 'Y' ? ang : 0, rz = tw && tw[0] === 'Z' ? ang : 0;
+          const stage = done ? [0, 1, 2, 3].find(k => litFor(k, q)) : (litFor(idx, q) ? idx : -1);
+          const lit = stage !== undefined && stage >= 0;
+          const pal = lit ? tone[stage] : dim;
+          const hot = lit && !done;
+          return {
+            tf: 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) translate3d(' + (q.x * pitch) + 'px,' + (q.y * pitch) + 'px,' + (q.z * pitch) + 'px)',
+            d: ((q.x + q.y + q.z + 3) * 0.03).toFixed(2) + 's', h, c, r: Math.round(c * 0.12),
+            orb: orbs, cube: !orbs, os: Math.round(c * 0.74), oh: -Math.round(c * 0.37),
+            inv: 'rotateZ(' + (-rz) + 'deg) rotateY(' + (-ry) + 'deg) rotateX(' + (-rx) + 'deg)',
+            obg: 'radial-gradient(circle at 34% 30%,' + (lit ? '#EAF2F7' : '#5A7183') + ' 0%,' + pal[0] + ' 26%,' + pal[1] + ' 58%,' + pal[2] + ' 100%)',
+            osh: hot ? '0 0 34px rgba(127,170,196,.65), 0 0 0 1px rgba(220,230,238,.35)' : lit ? '0 0 18px rgba(91,142,174,.35)' : '0 6px 14px rgba(0,0,0,.25)',
+            go: () => { const k = [0, 1, 2, 3].find(j => inL(j, q)); if (k !== undefined) this.svGo(k); },
+            faces: FT.map(([tf, sh]) => ({ tf, bg: pal[sh], bd: hot ? 'rgba(220,230,238,.75)' : lit ? 'rgba(220,230,238,.35)' : 'rgba(169,196,214,.16)', sh: hot && sh !== 2 ? 'inset 0 0 0 1px rgba(255,255,255,.18), 0 0 40px rgba(91,142,174,.45)' : 'inset 0 1px 0 rgba(255,255,255,.06)' })),
+          };
+        });
+      }
+      v.svGlow = done ? 1 : 0.6;
+      v.svLegendO = done ? 0 : 1; v.svCapO = done ? 1 : 0;
+      v.svCap = eng.label + ' · ' + incSvc + ' of ' + totalSvc + ' services';
+      v.svNum = String(Math.min(4, idx + 1)).padStart(2, '0');
+      const panels = SV.map((x, k) => { const on = x.inc.length > 0; return { kicker: 'Stage ' + String(k + 1).padStart(2, '0') + ' · ' + x.k, title: x.title, tc: on ? '#FFFFFF' : '#5E7383', line: on ? x.line : 'Not part of this engagement.', hasItems: true, cta: false, stack: k === 3 && on,
+        items: x.all.map((sv, j) => { const yes = x.inc.includes(sv.id); return { n: sv.label, t: sv.summary, tag: yes ? '' : 'Not included', o: open ? (yes ? 1 : 0.35) : 0, d: (open ? 0.12 + j * 0.06 : 0) + 's' }; }) }; });
+      panels.push({ kicker: eng.label + ' · ' + incSvc + ' of ' + totalSvc + ' services', title: 'One team, from the ground up.', tc: '#FFFFFF', line: eng.forWhom, hasItems: false, cta: true, stack: false, items: [],
+        hasNote: !!eng.note, note: eng.note || '', hasModes: !!(eng.modes && eng.modes.length), modes: eng.modes || [] });
+      v.svPanels = panels.map((x, k) => ({ ...x, o: k === panel ? 1 : 0, y: k === panel ? 0 : k < panel ? -24 : 24, pe: k === panel ? 'auto' : 'none' }));
+      v.svRot = open ? 45 : 0; v.svRows = open ? '1fr' : '0fr'; v.svItemO = open ? 1 : 0; v.svItemY = open ? 0 : 8;
+      v.svStackChips = D.stack;
+      v.svRail = SV.map((x, k) => { const on = x.inc.length > 0; const cur = (k === idx && !done) || done; return { n: String(k + 1).padStart(2, '0'), label: x.k, fill: C(f - k) * 100, bar: on ? '#A9C4D6' : '#4A5D6C', c: !on ? '#4F6272' : cur ? '#FFFFFF' : '#7F93A3', go: () => this.svGo(k) }; });
+      v.svEng = D.engagements.map(e => { const on = e.id === eng.id; return { label: e.label, pressed: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,.06)', fg: on ? '#1C2933' : '#DCE6EE', bd: on ? 'none' : 'inset 0 0 0 1px rgba(169,196,214,.28)', go: () => this.setState({ svEng: e.id }) }; });
+      v.svToggle = () => this.setState(z => ({ svOpen: !z.svOpen }));
+      v.svRestart = () => this.svGo(0);
+    }
+    {
+      const zb = R(this.rZap), zp = zb ? C(-zb.top / Math.max(1, zb.height - vh)) : 0, zin = zb ? C((vh - zb.top) / vh) : 0;
+      const zi = this.state.zi || 0;
+      { const pad = Math.max(20, Math.min(48, vw * 0.034)), sb0 = R(this.rServices), t = sb0 ? E(C((vh * 0.85 - sb0.top) / (vh * 0.85))) : 0;
+        v.zbS = L(1 - (2 * pad) / vw, 1, t); v.zbR = 24 * (1 - t) / Math.max(0.5, v.zbS); }
+      const zph = [0, 1, 2, 2][zi]; v.zD0 = zi < 3 ? 1 : 0; v.zD1 = zi === 3 ? 1 : 0;
+      for (let i = 0; i < 3; i++) { v['zC' + i] = i === zph ? 1 : 0; v['zL' + i] = i === (zi + 2) % 3 ? 1 : 0; v['zR' + i] = i === (zi + 1) % 3 ? 1 : 0; }
+      const CH = [['01', 'Know the work', '', 0], ['02', 'Know yourself', '', 1], ['03', 'Know the stakes', '', 2], ['04', 'For schools', '', 3]];
+      v.zCh = CH.map(([n, t, d, a0]) => { const on = zi === a0; return { n, t, d, rows: on ? '1fr' : '0fr', tc: on ? '#FFFFFF' : '#8E84AB', nc: on ? '#F2A33A' : '#8E84AB', fill: on && this.state.zFill ? 100 : 0, tr: on && this.state.zFill ? 'width 4.9s linear' : 'none', go: () => { clearInterval(this._zap); this.setState({ zi: a0, zFill: false }, () => requestAnimationFrame(() => this.setState({ zFill: true }))); this._zap = setInterval(() => this.setState(x => ({ zi: ((x.zi || 0) + 1) % 4, zFill: false }), () => requestAnimationFrame(() => this.setState({ zFill: true }))), 5000); } }; });
+      v.zDots = Array.from({ length: 3 }, (_, i) => ({ w: i === zi ? 18 : 4, c: i === zi ? '#F2A33A' : 'rgba(207,198,230,.35)' }));
+      v.zNy = zin > 0.35 ? 0 : 110;
+      v.zPhY = (0.5 - zin) * 30;
+    }
+    [0, 1, 2, 3].forEach(i => { v['hl' + i] = { o: loaded ? 1 : 0, y: loaded ? 0 : 40 }; });
+    {
+      const el = this.rH1.current; let fs = null;
+      if (el && el.parentElement) {
+        const avail = el.parentElement.clientWidth;
+        if (!this._hCtx) this._hCtx = document.createElement('canvas').getContext('2d');
+        const ctx = this._hCtx; ctx.font = '300 100px Fraunces';
+        const lines = ['Elegant solutions', 'for meaningful', 'problems.'];
+        const wMax = Math.max(...lines.map(t => ctx.measureText(t).width - 3 * (t.length - 1)));
+        if (wMax > 0 && (!document.fonts || document.fonts.check('300 100px Fraunces'))) fs = Math.max(40, Math.min(Math.floor(avail / wMax * 100 * 0.985), Math.floor(vh * 0.24)));
+      }
+      v.hFs = fs ? fs + 'px' : 'clamp(52px,12.4vw,400px)';
+      if (!fs && !this._hRetry && document.fonts) { this._hRetry = 1; document.fonts.ready.then(() => this._on && this._on()); }
+    }
+    { const hb = R(this.rHeroP), t = hb ? C(-hb.top / Math.max(1, hb.height)) : 0, f = C(t / 0.5);
+      [1, 2].forEach(i => { v['hf' + i] = E(C(f * 2 - (i - 1))) * 100; });
+      const vt = hb ? C((vh - hb.top) / (vh + hb.height)) : 0;  }
+    v.capWrap = vw < 640 ? 'wrap' : 'nowrap';
+    const hsWide = vw >= 900; v.hsCols = hsWide ? 'minmax(0,1fr) minmax(0,440px)' : 'minmax(0,1fr)'; v.hsPRow = '1'; v.hsPCol = hsWide ? '2' : '1'; v.hsPJust = hsWide ? 'end' : 'start'; v.hsCRow = hsWide ? '1' : '2';
+    v.cueY = -20 + ((this.state.cueT || 0) / 100) * 76;
+    const cid = this.state.caseId;
+    const refs = {}; this.refs_.forEach(k => refs[k] = this[k]);
+    return {
+      ...v, ...refs,
+      menuLabel: menu ? 'Close' : 'Menu', menuO: menu && !wide ? 1 : 0, menuPE: menu && !wide ? 'auto' : 'none', toggleMenu: () => this.setState(x => ({ menu: !x.menu })),
+      nWork: route === 'case' || route === 'work' ? '#44799A' : '#22313D',
+      isHome: route === 'home', isWork: route === 'work', isCase: route === 'case', isBrand: route === 'brand', isLogin: route === 'login', isPortal: route === 'portal',
+      isFbcs: route === 'case' && cid === 'fbcs', isHtaz: route === 'case' && cid === 'htaz',
+      isGroundwork: route === 'case' && cid === 'groundwork', isFieldnote: route === 'case' && cid === 'fieldnote', isTallyhouse: route === 'case' && cid === 'tallyhouse', isLedgerline: route === 'case' && cid === 'ledgerline',
+      showNav: route !== 'portal', showFooter: route !== 'portal' && route !== 'login',
+      goHome: this.go(''), goPartner: this.go('partner'), goCaps: this.go('capabilities'), goWorkA: this.go('work'), goApproach: this.go('approach'), goServices: this.go('services'), goStudio: this.go('studio'), goContact: this.go('contact'),
+      goBrand: this.go('brand'), goLogin: this.go('login'), goPortal: this.go('portal'), goWork: this.go('work'),
+      goFbcs: this.go('work/fbcs'), goHtaz: this.go('work/htaz'), goGroundwork: this.go('work/groundwork'), goFieldnote: this.go('work/fieldnote'), goTallyhouse: this.go('work/tallyhouse'), goLedgerline: this.go('work/ledgerline'),
+    };
+  }
+}
+</script>
+</body>
+</html>
