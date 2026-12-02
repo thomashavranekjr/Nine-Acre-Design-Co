@@ -3,23 +3,20 @@
 // access functions in @nineacre/db, so it can only ever contain published Versions. Studio's
 // "Client preview" renders this same component with `embedded`, viewing as a client user.
 import Image from 'next/image';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useActiveInView, useWidth } from '@/lib/hooks';
 import { ArrowsLeftRight, CaretDown, Check, SidebarSimple, SignOut, ChatCircle } from '@phosphor-icons/react';
 import {
   addComment, canDecideReviews, clientActivity, clientComments, clientPages, clientReviews, decideReview, projectsFor, userById,
   type ClientPage, type ReviewStatus, type User,
 } from '@nineacre/db';
 import { pageIcon } from '@/components/icons';
-import { Avatar, Eyebrow, cx } from '@/components/ui';
+import { Avatar, Eyebrow, cx, field } from '@/components/ui';
 import { act, now, useDB } from '@/lib/store';
 import { firstName, shortDate, when } from '@/lib/format';
 import { BlockView, Card, HeroBlock, ActivityBlock, TeamBlock, ReviewCards, type BlockCtx } from '@/components/blocks/blocks';
 
-export function useWidth() {
-  const [w, setW] = useState(1280);
-  useEffect(() => { const on = () => setW(window.innerWidth); on(); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
-  return w;
-}
+export { useWidth } from '@/lib/hooks';
 
 export interface PortalProps {
   viewer: User;
@@ -35,9 +32,17 @@ export interface PortalProps {
 export function PortalView({ viewer, projectId, slug, navigate, switchProject, onSignOut, embedded }: PortalProps) {
   const db = useDB();
   const vw = useWidth();
-  const [navC, setNavC] = useState(false);
+  // Read the saved collapsed state on first render (client-only), so the sidebar never
+  // opens and animates shut on load.
+  const [navC, setNavC] = useState(() => !embedded && typeof window !== 'undefined' && localStorage.getItem('naPortalNavC') === '1');
   const [swOpen, setSwOpen] = useState(false);
-  useEffect(() => { if (!embedded) setNavC(localStorage.getItem('naPortalNavC') === '1'); }, [embedded]);
+  const pillRow = useActiveInView<HTMLDivElement>(slug);
+  // New page → back to the top (not on first render, so a reload keeps its position).
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!embedded) window.scrollTo({ top: 0 });
+  }, [slug, projectId, embedded]);
 
   const project = db.projects.find((p) => p.id === projectId)!;
   const pages = clientPages(db, viewer, projectId);
@@ -164,11 +169,11 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
         </button>
         {onSignOut && <button type="button" onClick={onSignOut} className="text-[12.5px] text-fg-muted">Sign out</button>}
       </div>
-      <div className="flex gap-1.5 overflow-x-auto pb-2.5 [scrollbar-width:none]">
+      <div ref={pillRow} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none]">
         {pages.map((p) => {
           const on = p.id === cur?.id, badge = p.slug === 'reviews' ? pending : 0;
           return (
-            <button key={p.id} type="button" onClick={() => navigate(p.slug)} className={cx('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-2 text-[13px] font-medium', on ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(34,49,61,.5)]' : 'bg-white text-ink shadow-[0_0_0_1px_rgba(34,49,61,.07)]')}>
+            <button key={p.id} type="button" aria-current={on ? 'page' : undefined} onClick={() => navigate(p.slug)} className={cx('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-2 text-[13px] font-medium', on ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(34,49,61,.5)]' : 'bg-white text-ink shadow-[0_0_0_1px_rgba(34,49,61,.07)]')}>
               {p.label}
               {badge > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-pill bg-primary px-[5px] text-[10.5px] text-white">{badge}</span>}
             </button>
@@ -231,7 +236,7 @@ function Comments({ db, viewer, projectId, page }: { db: ReturnType<typeof useDB
       })}
       <div className="flex gap-2">
         <input value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && post()} placeholder={`Comment on ${page.label}…`}
-          className="min-w-0 flex-1 rounded-[10px] bg-surface px-3 py-2.5 text-[13.5px] outline-none focus:shadow-[inset_0_0_0_1px_#44799A]" />
+          className={cx(field, 'min-w-0 flex-1')} />
         <button type="button" onClick={post} disabled={!body.trim()} className="rounded-[10px] bg-ink px-4 text-[13px] font-medium text-white disabled:bg-line-control">Post</button>
       </div>
     </section>

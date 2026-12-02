@@ -211,7 +211,7 @@ export function ColorReadout({ wide }: { wide: boolean }) {
         <div role="group" aria-label="Simulation" className="flex flex-wrap gap-1 self-start rounded-xl bg-surface p-1">
           {MODES.map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={cx('rounded-[9px] px-3.5 py-2 text-[12.5px] font-medium transition', mode === k ? 'bg-white text-ink shadow-[0_1px_2px_rgba(34,49,61,.1),0_0_0_1px_rgba(34,49,61,.06)]' : 'text-fg-muted')}>{l}</button>)}
         </div>
-        <div className="grid grid-cols-12 gap-1">
+        <div className="grid grid-cols-6 gap-x-1 gap-y-3 sm:grid-cols-12 sm:gap-y-1">
           {all.map((h) => { const x = sim(h); return <div key={h} className="flex min-w-0 flex-col gap-1.5"><div role="img" aria-label={`${h} shown as ${x} (${MODE_LABEL[mode]})`} className="h-14 rounded-lg shadow-[inset_0_0_0_1px_rgba(34,49,61,.08)] transition-[background] duration-300" style={{ background: x }} /><span className="truncate text-[9.5px] tabular-nums text-fg-muted">{x}</span></div>; })}
         </div>
         <div role="img" aria-label={`Sample composition: navy field, yellow accent and button, light blue and gray elements, ${MODE_LABEL[mode]}`} className="relative flex flex-col gap-4 overflow-hidden rounded-[16px] p-[clamp(22px,4vw,44px)] transition-[background] duration-300" style={{ background: sim('#05294B') }}>

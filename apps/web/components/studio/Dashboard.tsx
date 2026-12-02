@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Plus } from '@phosphor-icons/react';
+import { Plus, SignOut } from '@phosphor-icons/react';
 import { dirtyPages, openReviews, pageStatus, pagesOf, userById, type DB, type Project, type User } from '@nineacre/db';
 import { Avatar, Eyebrow, StatusDot, cx } from '@/components/ui';
 import { firstName, shortDate, when } from '@/lib/format';
@@ -23,7 +23,7 @@ const FILTERS: [string, string, (p: Project) => boolean][] = [
   ['delivered', 'Delivered', (p) => p.phase >= p.phases.length],
 ];
 
-export function Dashboard({ db, user, wide }: { db: DB; user: User; wide: boolean }) {
+export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; wide: boolean; onSignOut: () => void }) {
   const [filt, setFilt] = useState('all');
   const hour = new Date().getHours();
   const weekAgo = Date.now() - 7 * 86400e3;
@@ -42,7 +42,13 @@ export function Dashboard({ db, user, wide }: { db: DB; user: User; wide: boolea
     <section className="flex flex-col gap-[26px]">
       {!wide && (
         <>
-          <div className="flex items-center justify-between gap-3"><Image src="/logo-nineacre-blue.svg" alt="Nine Acre Design Co." width={96} height={24} className="h-6 w-auto" /><span className="label rounded-pill bg-ink px-[9px] pb-[3px] pt-1 text-[9px] tracking-[.2em] text-mist">Studio</span></div>
+          <div className="flex items-center justify-between gap-3">
+            <Image src="/logo-nineacre-blue.svg" alt="Nine Acre Design Co." width={96} height={24} className="h-6 w-auto" />
+            <span className="flex items-center gap-2">
+              <span className="label rounded-pill bg-ink px-[9px] pb-[3px] pt-1 text-[9px] tracking-[.2em] text-mist">Studio</span>
+              <button type="button" onClick={onSignOut} aria-label="Sign out" title="Sign out" className="flex items-center gap-1.5 rounded-pill py-1 pl-1 pr-2.5 text-xs text-fg-muted shadow-ring"><Avatar user={user} size={24} /><SignOut size={13} /></button>
+            </span>
+          </div>
           <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none]">
             {db.projects.map((p) => (
               <Link key={p.id} href={`/studio/${p.id}`} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-white py-1.5 pl-1.5 pr-3 text-[12.5px] font-medium text-ink shadow-ring">
@@ -60,7 +66,7 @@ export function Dashboard({ db, user, wide }: { db: DB; user: User; wide: boolea
         </div>
         <button type="button" onClick={() => say('New project: pick a client, an engagement type, and a page template')} className="flex items-center gap-1.5 rounded-pill bg-primary px-5 py-3 text-sm font-medium text-white shadow-cta hover:bg-primary-hover"><Plus size={15} weight="bold" />New project</button>
       </div>
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
+      <div className="grid grid-cols-2 gap-3 sm:[grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
         {kpis.map(([n, l]) => <div key={l} className="flex flex-col gap-1.5 rounded-[16px] bg-white px-5 py-[18px] shadow-soft"><span className="font-display-72 text-4xl leading-none tracking-[-.03em] tabular-nums">{n}</span><span className="text-[13px] text-fg-muted">{l}</span></div>)}
       </div>
       <div className="flex flex-wrap gap-1.5">

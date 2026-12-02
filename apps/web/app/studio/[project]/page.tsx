@@ -4,7 +4,7 @@ import { Suspense, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { addPage, pagesOf } from '@nineacre/db';
 import { RequireUser } from '@/components/auth';
-import { useWidth } from '@/components/portal/PortalView';
+import { useWidth } from '@/lib/hooks';
 import { ProjectEditor, type Mode } from '@/components/studio/ProjectEditor';
 import { StudioShell } from '@/components/studio/Shell';
 import { Toast } from '@/components/ui';

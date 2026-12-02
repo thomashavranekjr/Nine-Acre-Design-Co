@@ -12,6 +12,7 @@ import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
 import { Avatar, Eyebrow, Modal, STATUS, StatusDot, Switch, cx, field, ghostBtn, primaryBtn } from '@/components/ui';
 import { act, now } from '@/lib/store';
+import { useActiveInView } from '@/lib/hooks';
 import { firstName, plural, when } from '@/lib/format';
 
 export type Mode = 'edit' | 'preview' | 'time';
@@ -23,6 +24,7 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
   const [accOpen, setAccOpen] = useState(false);
   const dirty = dirtyPages(db, project.id);
   const pages = pagesOf(db, project.id);
+  const pillRow = useActiveInView<HTMLDivElement>(page.id);
 
   return (
     <>
@@ -47,9 +49,9 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
       </div>
 
       {!wide && (
-        <div aria-label="Project pages" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 pt-0.5 [scrollbar-width:none]">
+        <div ref={pillRow} aria-label="Project pages" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 pt-0.5 [scrollbar-width:none]">
           {pages.map((p) => (
-            <button key={p.id} type="button" onClick={() => goPage(p.slug)} className={cx('flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill px-[13px] py-2 text-[12.5px] font-medium', p.id === page.id ? 'bg-ink text-white' : 'bg-white text-ink shadow-ring')}>
+            <button key={p.id} type="button" aria-current={p.id === page.id ? 'page' : undefined} onClick={() => goPage(p.slug)} className={cx('flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill px-[13px] py-2 text-[12.5px] font-medium', p.id === page.id ? 'bg-ink text-white' : 'bg-white text-ink shadow-ring')}>
               <StatusDot status={pageStatus(p)} />{p.label}
             </button>
           ))}
@@ -121,7 +123,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
                 <span className="flex items-center gap-2">
                   {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
                   {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
-                  <span className="flex gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                  <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                     <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t))}><ArrowUp size={14} /></IconBtn>
                     <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t))}><ArrowDown size={14} /></IconBtn>
                     <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft')}><Trash size={14} /></IconBtn>
@@ -238,7 +240,7 @@ function PreviewView({ db, project, page, goPage }: { db: DB; project: Project; 
   return (
     <section aria-label="Client preview" className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-ink px-4 py-3 text-[13px] text-frost">
-        <span className="flex items-center gap-2.5"><span className="size-2 rounded-full bg-[#7FC8A0]" />Previewing as <strong className="font-semibold text-white">{viewer.name}</strong> · only published pages are visible{hidden ? ` · ${plural(hidden, 'page')} hidden` : ''}</span>
+        <span className="flex items-start gap-2.5"><span className="mt-[5px] size-2 shrink-0 rounded-full bg-[#7FC8A0]" /><span>Previewing as <strong className="font-semibold text-white">{viewer.name}</strong> · only published pages are visible{hidden ? ` · ${plural(hidden, 'page')} hidden` : ''}</span></span>
         <span className="flex items-center gap-1.5"><span className="text-mist">View as</span>
           {people.map((p) => <button key={p.id} type="button" onClick={() => setAsId(p.id)} className={cx('rounded-pill px-2.5 py-[5px] text-xs', p.id === viewer.id ? 'bg-white text-ink' : 'bg-white/10 text-frost')}>{firstName(p.name)}</button>)}
         </span>
@@ -293,7 +295,7 @@ function TimeView({ db, user, project, xl }: { db: DB; user: User; project: Proj
         <div className="flex flex-col gap-2.5"><Eyebrow>Studio · Internal only</Eyebrow><h1 className="font-display-72 text-[clamp(32px,3.4vw,46px)] leading-[1.05] tracking-[-.025em]">Time</h1><span className="text-[13px] text-fg-subtle">Logged in 30-minute increments. Never visible to clients.</span></div>
         <button type="button" onClick={exportCsv} className={cx(ghostBtn, 'flex items-center gap-1.5')}><DownloadSimple size={14} />Export CSV</button>
       </div>
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+      <div className="grid grid-cols-2 gap-3 sm:[grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
         {[[fmtH(wk), 'This week'], [fmtH(total), 'Total logged'], [String(list.length), 'Entries'], [list.length ? fmtH(Math.round((total / days.length) * 2) / 2) : '0 h', 'Avg. per working day']].map(([n, l]) => (
           <div key={l} className="flex flex-col gap-1.5 rounded-lg bg-white px-[18px] py-4 shadow-card"><span className="font-display-72 text-[34px] leading-none tracking-[-.03em] tabular-nums">{n}</span><span className="text-[12.5px] text-fg-muted">{l}</span></div>
         ))}
@@ -386,7 +388,7 @@ function PublishModal({ db, user, project, onClose }: { db: DB; user: User; proj
         {!list.length && <span className="px-0.5 py-[18px] text-[13.5px] text-fg-muted">Everything client-visible is already published.</span>}
       </div>
       <label className="flex flex-col gap-2"><span className="text-[13px] font-semibold">Note to the client <span className="font-normal text-fg-subtle">(optional)</span></span>
-        <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What changed and what you’d like them to look at…" className={cx(field, 'resize-y px-3.5 py-3 text-[13.5px] leading-normal')} />
+        <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What changed and what you’d like them to look at…" className={cx(field, 'resize-y px-3.5 py-3 leading-normal')} />
       </label>
       {contacts.length > 0 && <Switch on={notify} onChange={setNotify} label={<span className="text-[13.5px] font-normal">Email {who}</span>} />}
       <div className="flex justify-end gap-2 pt-1">
@@ -412,7 +414,7 @@ function AccessModal({ db, user, project, onClose }: { db: DB; user: User; proje
     <Modal label="Project access" onClose={onClose}>
       <div className="flex flex-col gap-1.5"><Eyebrow>Access · {project.short}</Eyebrow><span className="font-display-72 text-[30px] leading-[1.1] tracking-[-.02em]">Who can see what.</span></div>
       <div className="flex gap-2">
-        <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Invite by email" type="email" className={cx(field, 'min-w-0 flex-1 rounded-xl px-3.5 py-[11px] text-[13.5px]')} />
+        <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Invite by email" type="email" className={cx(field, 'min-w-0 flex-1 rounded-xl px-3.5 py-[11px]')} />
         <select value={role} onChange={(e) => setRole(e.target.value as ClientRole)} aria-label="Role" className={cx(field, 'rounded-xl')}><option>Viewer</option><option>Approver</option><option>Client admin</option></select>
         <button type="button" onClick={send} className="rounded-xl bg-ink px-[18px] py-[11px] text-[13.5px] font-medium text-white">Invite</button>
       </div>

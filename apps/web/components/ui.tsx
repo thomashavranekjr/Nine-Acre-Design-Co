@@ -83,4 +83,5 @@ export function Toast() {
 export const pillBtn = 'rounded-pill px-4 py-[9px] text-[12.5px] font-medium whitespace-nowrap transition';
 export const primaryBtn = cx(pillBtn, 'bg-primary text-white font-semibold shadow-cta hover:bg-primary-hover disabled:bg-line-control disabled:shadow-none');
 export const ghostBtn = cx(pillBtn, 'bg-white text-ink shadow-chip hover:shadow-pop');
-export const field = 'rounded-[10px] bg-surface px-3 py-2.5 text-[13px] text-ink outline-none focus:ring-1 focus:ring-inset focus:ring-primary';
+// 16px on phones: iOS Safari zooms the page into any field smaller than that.
+export const field = 'rounded-[10px] bg-surface px-3 py-2.5 text-base sm:text-[13px] text-ink outline-none focus:ring-1 focus:ring-inset focus:ring-primary';

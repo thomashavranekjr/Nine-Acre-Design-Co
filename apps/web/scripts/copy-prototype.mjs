@@ -7,6 +7,12 @@
 // as WebP, and the copied HTML points at the WebP. Every <img> except the logo also gets
 // loading="lazy", so off-screen images don't hold up the first screen.
 // The site's "Client login" links are pointed at the real /login page.
+//
+// Mobile: on phones the browser toolbar collapses/expands while scrolling, which changes
+// window.innerHeight on every scroll. The prototype sizes the hero and times its pinned
+// sections from innerHeight, so they jumped mid-scroll. We inject a steady viewport height
+// (window.__naVH = 100svh, re-measured only when the width changes, i.e. on rotation),
+// point the pages' innerHeight reads at it, and pin full-height sections with svh.
 import { cpSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,8 +56,14 @@ await Promise.all(
   }),
 );
 
+// Steady viewport height, available before the prototype's scripts run.
+const STABLE_VH = `<script>(function(){var w=-1;function m(){if(innerWidth===w&&window.__naVH)return;w=innerWidth;var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';document.documentElement.appendChild(d);window.__naVH=d.offsetHeight||innerHeight;d.remove();}m();addEventListener('resize',m);})();</script>`;
+
 PAGES.forEach(([, out], i) => {
   let s = html[i];
+  s = s.split('window.innerHeight').join('(window.__naVH || window.innerHeight)');
+  s = s.replace(/((?:min-|max-)?height:\s*)(\d+(?:\.\d+)?)vh\b/g, '$1$2svh');
+  if (out === 'index.html') s = s.replace('<head>', '<head>\n' + STABLE_VH);
   for (const [from, to] of swaps) s = s.split(from).join(to);
   s = s.replace(/<img (?![^>]*\bloading=)(?![^>]*logo-nineacre)/g, '<img loading="lazy" decoding="async" ');
   // "Client login" goes to the real sign-in (/login) instead of the prototype's mock screen.
