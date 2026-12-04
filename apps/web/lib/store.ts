@@ -9,7 +9,8 @@
 import { useSyncExternalStore } from 'react';
 import { seed, userById, type DB, type User } from '@nineacre/db';
 
-const DB_KEY = 'na-demo-db-v1';
+// Bump with DB.version when the seed's shape or content changes, so browsers re-seed.
+const DB_KEY = 'na-demo-db-v2';
 const SESSION_KEY = 'na-demo-session';
 
 interface State { db: DB; sessionId: string | null; toast: { text: string; at: number } | null }
@@ -25,7 +26,7 @@ function load(): State {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) db = JSON.parse(raw) as DB;
   } catch {}
-  state = { db: db && db.version === 1 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), toast: null };
+  state = { db: db && db.version === 2 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), toast: null };
   window.addEventListener('storage', (e) => {
     if (e.key === DB_KEY || e.key === SESSION_KEY) {
       state = null;

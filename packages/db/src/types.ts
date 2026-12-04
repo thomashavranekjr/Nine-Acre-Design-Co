@@ -153,7 +153,7 @@ export interface TimeEntry {
 }
 
 export interface DB {
-  version: 1;
+  version: 2;
   users: User[];
   projects: Project[];
   pages: Page[];

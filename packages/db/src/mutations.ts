@@ -7,6 +7,13 @@ import type { Block, BlockType, ClientRole, DB, ID, Page, ReviewStatus, TimeEntr
 /** "Thomas", "Dr. McDonald": how people are named in activity lines. */
 export const shortName = (u: User) => (u.name.startsWith('Dr.') ? 'Dr. ' + u.name.split(' ').at(-1) : u.name.split(' ')[0]!);
 
+/** Swatches for a review card: a simple palette's colors, or one blue + gold per explored direction. */
+function paletteSwatches(props: Record<string, unknown>): string[] {
+  const themes = props.themes as { colors: { key: string; hex: string }[]; core: { blue: string; gold: string } }[] | undefined;
+  if (themes) return themes.flatMap((t) => [t.core.blue, t.core.gold].map((k) => t.colors.find((c) => c.key === k)?.hex ?? '')).filter(Boolean).slice(0, 10);
+  return ((props.items as [string, string, string][]) ?? []).map((i) => i[1]);
+}
+
 export const uid = (prefix: string) => prefix + '-' + Math.random().toString(36).slice(2, 10);
 
 const clone = <T>(x: T): T => structuredClone(x);
@@ -67,7 +74,7 @@ export function publish(db: DB, input: PublishInput): DB {
         id: uid('rv'), projectId, pageId: page.id, version: n,
         title: page.label, meta: `${page.group} · v${n}`, round: project.phaseState,
         preview: gallery?.type === 'palette'
-          ? { swatches: ((gallery.props.items as [string, string, string][]) ?? []).map((i) => i[1]) }
+          ? { swatches: paletteSwatches(gallery.props) }
           : { bg: '#F2F4F6' },
         status: 'open', createdAt: now,
       });

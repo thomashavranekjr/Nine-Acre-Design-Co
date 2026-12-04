@@ -4,3 +4,4 @@ export * from './access';
 export * from './mutations';
 export { seed, SEED_NOW, languageReadout } from './seed';
 export type { ReadoutCard } from './seed';
+export * from './palette-themes';

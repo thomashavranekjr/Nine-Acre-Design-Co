@@ -10,6 +10,7 @@ import { say } from '@/lib/store';
 import { when } from '@/lib/format';
 import { ColorReadout } from './ColorReadout';
 import { LanguageReadout } from './LanguageReadout';
+import { PaletteExploration } from './PaletteExploration';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -323,7 +324,7 @@ export function BlockView({ b, ctx }: { b: Block; ctx: BlockCtx }) {
   switch (b.type) {
     case 'doc': return <Doc b={b} wide={ctx.wide} />;
     case 'gallery': return <Gallery b={b} />;
-    case 'palette': return <Palette b={b} />;
+    case 'palette': return Array.isArray(b.props.themes) ? <PaletteExploration b={b} wide={ctx.wide} /> : <Palette b={b} />;
     case 'type': return <TypeSpecimen b={b} />;
     case 'files': return <Files b={b} />;
     case 'timeline': return <Timeline b={b} />;

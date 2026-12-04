@@ -35,7 +35,9 @@ describe('client reads (RLS stand-in)', () => {
     const draft = page(db0, 'pcs-color').draft.blocks;
     expect(color.version).toBe(2);
     expect(JSON.stringify(color.blocks)).not.toBe(JSON.stringify(draft));
-    expect(color.blocks.find((b) => b.type === 'palette')!.sub).toBe('Round 1 · 4 swatches');
+    // The draft readout carries revision 2; the client still gets the published one.
+    expect(color.blocks.find((b) => b.type === 'readout')!.props.revision).toBeUndefined();
+    expect(draft.find((b) => b.type === 'readout')!.props.revision).toBe(2);
   });
 
   it('denies projects the client is not a member of', () => {
@@ -81,6 +83,9 @@ describe('publish flow (spec §5)', () => {
     expect(db.releases.at(-1)!.notifiedUsers.sort()).toEqual(['ar', 'mm']);
     // Color has "Request client approval" on, so it lands in the client's Reviews.
     expect(clientReviews(db, anna, 'pcs').filter((r) => r.pageId === 'pcs-color' && r.version === 3)).toHaveLength(1);
+    // The palette exploration gives the review card one blue + gold per direction.
+    const review = clientReviews(db, anna, 'pcs').find((r) => r.pageId === 'pcs-color' && r.version === 3)!;
+    expect(review.preview.swatches).toEqual(['#0F365C', '#D4B038', '#14284B', '#D6B565', '#1F57A5', '#F7C948', '#0C1D33', '#EFA521', '#2C4A66', '#D2B36A']);
   });
 
   it('never publishes internal pages', () => {

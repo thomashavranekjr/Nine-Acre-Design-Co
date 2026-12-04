@@ -3,6 +3,7 @@
 // from "Client Portal". Page copy and content come from design-content.json, which is
 // extracted from the portal design (scripts/extract-design.cjs).
 import content from './design-content.json';
+import { paletteIntro, paletteThemes } from './palette-themes';
 import type { Activity, Block, BlockType, DB, Page, Project, ReviewItem, TimeEntry, User } from './types';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -95,9 +96,9 @@ const sec = (p: Any, id: string) => p.sections[id] ?? {};
 const hdr = (p: Any, id: string) => ({ intro: sec(p, id).intro, meta: sec(p, id).meta });
 
 // ---- Portersville CS (studio page list; content from the portal design) ----
-const pcsColorReadout = B('readout', 'Color palette audit', '6 sections · 12 colors', { variant: 'color' });
-const pcsPalette = B('palette', 'Exploration: core palette', 'Round 2 · 5 swatches', {
-  items: [['Navy', '#1E3557', 'Primary'], ['Gold', '#C9A43B', 'Accent'], ['Sky', '#6E9CC8', 'Supporting'], ['Linen', '#EDEAE3', 'Background'], ['Ink', '#1C2430', 'Text']],
+const pcsColorReadout = B('readout', 'Color palette audit', 'Read-out · 5 chapters · 12 colors', { variant: 'color' });
+const pcsPalette = B('palette', 'Exploration: core palette', 'Round 2 · 5 directions', {
+  variant: 'exploration', intro: paletteIntro, themes: paletteThemes,
 });
 const pcsSwatches = B('files', 'Swatch exports', 'ASE, PDF', { items: [['PCS-Palette-R2.ase', 'ASE', '12 KB · Nov 16']] });
 const pcsPages: PageSpec[] = [
@@ -114,7 +115,8 @@ const pcsPages: PageSpec[] = [
     blocks: fromDesign(sec(pcs, 'story'), 'Brand story', '4 sections') },
   { id: 'color', label: 'Color', group: 'Brand system', icon: '◐', status: 'changes', ver: 2, edited: ago(2), approval: true, ...hdr(pcs, 'color'),
     blocks: [{ ...pcsColorReadout, props: { variant: 'color', revision: 2 } }, pcsPalette, pcsSwatches],
-    published: [pcsColorReadout, { ...pcsPalette, sub: 'Round 1 · 4 swatches', props: { items: (pcsPalette.props.items as unknown[]).slice(0, 4) } }, pcsSwatches] },
+    // The client sees the exploration (v2); the readout revision is the unpublished edit.
+    published: [pcsColorReadout, pcsPalette, pcsSwatches] },
   { id: 'type', label: 'Typography', group: 'Brand system', icon: 'Aa', status: 'draft', ver: 0, edited: ago(26), ...hdr(pcs, 'type'),
     blocks: [...fromDesign(sec(pcs, 'type'), 'Primary + secondary', '2 families'), B('text', 'Usage notes', 'Draft')] },
   { id: 'logo', label: 'Logo suite', group: 'Brand system', icon: '◆', status: 'draft', ver: 0, edited: d('2026-11-27'), ...hdr(pcs, 'logo'),
@@ -208,7 +210,7 @@ const time: TimeEntry[] = [
 
 export function seed(): DB {
   return structuredClone({
-    version: 1 as const,
+    version: 2 as const,
     users, projects, pages, reviews, time, activity, releases: [],
     comments: [
       { id: 'n1', projectId: 'pcs', pageId: 'pcs-athletics', authorId: 'th', body: 'Hold athletics until Mike signs off on the core palette.', visibility: 'team' as const, createdAt: d('2026-11-26') },
