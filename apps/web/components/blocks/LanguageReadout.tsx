@@ -3,10 +3,9 @@
 // vision), the two ideas the language carries, the values that run through both, and a coda.
 // Each theme leads with one voice from the source language; the rest open on request.
 // Content comes from the portal design via @nineacre/db.
-import { type ReactNode } from 'react';
 import { languageReadout as R, type ReadoutCard } from '@nineacre/db';
 import { cx } from '@/components/ui';
-import { Disclosure, Reveal, ScrubText, Stagger, useScrollProgress } from './motion';
+import { Chapter, Disclosure, Reveal, ScrubText, Stagger } from './motion';
 
 const items = (c: ReadoutCard) => c.groups.flatMap((g) => g.items);
 const size = (c: ReadoutCard) => items(c).length;
@@ -28,27 +27,6 @@ function Voice({ t, big }: { t: string; big?: boolean }) {
       <span aria-hidden className={cx('absolute left-0 top-0 font-display-72 leading-none text-mist', big ? 'text-[44px] -top-1.5' : 'text-[30px] -top-1')}>“</span>
       {unquote(t)}
     </blockquote>
-  );
-}
-
-/** A chapter: a pinned marker on the left (with a reading-progress rail), story on the right. */
-function Chapter({ id, n, title, children, wide }: { id: string; n: string; title: string; children: ReactNode; wide: boolean }) {
-  const [ref, p] = useScrollProgress<HTMLElement>(0.6, 0.6);
-  return (
-    <section ref={ref} id={id} className={cx('scroll-mt-6 border-t border-line pt-12 md:pt-16', wide && 'grid grid-cols-[200px_minmax(0,1fr)] gap-14')}>
-      <div className={cx(wide ? 'sticky top-8 flex h-fit gap-4' : 'mb-8')}>
-        {wide && (
-          <span className="relative w-px self-stretch bg-line" aria-hidden>
-            <span className="absolute inset-x-0 top-0 origin-top bg-primary transition-transform duration-150" style={{ height: '100%', transform: `scaleY(${p})` }} />
-          </span>
-        )}
-        <Reveal y={12}>
-          <span className="label text-[10px] tracking-[.24em] text-primary">{n}</span>
-          <h3 className="mt-2.5 font-display-72 text-[clamp(24px,2.2vw,30px)] leading-[1.12] tracking-[-.02em]">{title}</h3>
-        </Reveal>
-      </div>
-      <div className="flex min-w-0 flex-col gap-16 md:gap-20">{children}</div>
-    </section>
   );
 }
 
