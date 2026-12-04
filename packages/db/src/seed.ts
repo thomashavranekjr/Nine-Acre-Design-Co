@@ -109,7 +109,7 @@ const pcsPages: PageSpec[] = [
   { id: 'timeline', label: 'Timeline', group: 'Project', icon: '→', status: 'published', ver: 2, edited: d('2026-10-20'), ...hdr(pcs, 'timeline'),
     blocks: fromDesign(sec(pcs, 'timeline'), 'Project timeline', '6 milestones') },
   { id: 'audit', label: 'Brand audit', group: 'Brand system', icon: '¶', status: 'published', ver: 3, edited: d('2026-11-18'), ...hdr(pcs, 'audit'),
-    blocks: [B('readout', 'Brand language audit', '7 sections · 68 items', { variant: 'language' })] },
+    blocks: [B('readout', 'Brand language audit', '6 sections · 68 items', { variant: 'language' })] },
   { id: 'story', label: 'Story & messaging', group: 'Brand system', icon: '“', status: 'published', ver: 2, edited: d('2026-11-24'), ...hdr(pcs, 'story'),
     blocks: fromDesign(sec(pcs, 'story'), 'Brand story', '4 sections') },
   { id: 'color', label: 'Color', group: 'Brand system', icon: '◐', status: 'changes', ver: 2, edited: ago(2), approval: true, ...hdr(pcs, 'color'),
