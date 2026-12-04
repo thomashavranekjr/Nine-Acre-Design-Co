@@ -294,6 +294,119 @@ function Matrix({ sel, setSel }: { sel: [string, string]; setSel: (s: [string, s
   );
 }
 
+// ---- Chapter 5: illustrations for each health callout --------------------------------------
+
+const Frame = ({ children, label, className }: { children: ReactNode; label: string; className?: string }) => (
+  <div role="img" aria-label={label} className={cx('relative h-[136px] overflow-hidden rounded-xl shadow-[inset_0_0_0_1px_rgba(34,49,61,.08)]', className)}>{children}</div>
+);
+const Ratio = ({ r, on }: { r: number; on: 'light' | 'dark' | 'mid' }) => (
+  <span className={cx('text-[10.5px] font-semibold tabular-nums', on === 'dark' ? 'text-white/70' : on === 'mid' ? 'text-ink' : 'text-fg-muted')}>{f2(r)}:1</span>
+);
+
+/** Strong: navy carries both white and yellow text. */
+function ExBackbone() {
+  const navy = '#05294B';
+  return (
+    <Frame label="White and yellow text on navy, both high contrast" className="flex flex-col justify-center gap-2.5 px-5" >
+      <div className="absolute inset-0" style={{ background: navy }} />
+      {(['#FFFFFF', '#FED105'] as const).map((t) => (
+        <div key={t} className="relative flex items-baseline justify-between gap-3">
+          <span className="font-display-72 text-[26px] leading-none tracking-[-.02em]" style={{ color: t }}>Known, loved.</span>
+          <Ratio r={contrast(t, navy)} on="dark" />
+        </div>
+      ))}
+    </Frame>
+  );
+}
+
+/** Uneven: the variants of one family, side by side. */
+function ExConsistency() {
+  return (
+    <Frame label="Six yellows and four navies side by side, showing the drift between variants" className="flex flex-col gap-1 bg-white p-2">
+      {(['Yellow', 'Blue'] as const).map((n) => (
+        <div key={n} className="flex flex-1 gap-1">
+          {fam(n).map((h) => <span key={h} title={h} className="flex-1 rounded-md" style={{ background: h }} />)}
+        </div>
+      ))}
+    </Frame>
+  );
+}
+
+/** Limited: every color on a lightness line; two clusters, empty ends. */
+function ExTonalRange() {
+  const pts = all.map((h) => ({ h, l: oklch(h).l }));
+  return (
+    <Frame label="All twelve colors placed on a dark-to-light scale: navies cluster dark, everything else mid-to-light, with no very light or very dark tones" className="bg-white px-4">
+      <div className="absolute inset-x-4 top-[58px] h-3 rounded-pill" style={{ background: 'linear-gradient(90deg,#000 0%,#FFF 100%)' }} />
+      {pts.map((p, i) => (
+        <span key={p.h} title={`${p.h} · L ${f3(p.l)}`} className="absolute size-4 -translate-x-1/2 rounded-full shadow-[0_0_0_2px_#FFFFFF,0_0_0_3px_rgba(34,49,61,.2)]"
+          style={{ left: `calc(16px + (100% - 32px) * ${p.l})`, top: i % 2 ? 84 : 30, background: p.h }} />
+      ))}
+      <span className="absolute bottom-2.5 left-4 text-[10.5px] text-fg-subtle">Dark</span>
+      <span className="absolute bottom-2.5 right-4 text-[10.5px] text-fg-subtle">Light</span>
+    </Frame>
+  );
+}
+
+/** Limited: only navy text survives on white. */
+function ExOnWhite() {
+  const rows = [['Navy', '#05294B'], ['Yellow', '#DEB834'], ['Light blue', '#80C8F0'], ['Gray', '#9D9D9D']] as const;
+  return (
+    <Frame label="The word Admissions in navy, yellow, light blue and gray on white; only navy passes" className="flex flex-col justify-center gap-1.5 bg-white px-5">
+      {rows.map(([n, h]) => {
+        const r = contrast(h, '#FFFFFF');
+        return (
+          <div key={n} className="flex items-center justify-between gap-3">
+            <span className="text-[15px] font-semibold" style={{ color: h }}>Admissions</span>
+            <span className="flex items-center gap-2"><Ratio r={r} on="light" /><Badge r={r} /></span>
+          </div>
+        );
+      })}
+    </Frame>
+  );
+}
+
+/** Moderate: the same yellow-and-navy button on dark, on light, and in grayscale. */
+function ExVersatility() {
+  const tiles: [string, string, string, string][] = [
+    ['On navy', '#05294B', '#FED105', '#05294B'],
+    ['On white', '#FFFFFF', '#FED105', '#05294B'],
+    ['Grayscale', simulate('#FFFFFF', 'grayscale'), simulate('#FED105', 'grayscale'), simulate('#05294B', 'grayscale')],
+  ];
+  return (
+    <Frame label="A yellow Apply button on navy, on white, and in grayscale; it stands out only on navy" className="grid grid-cols-3 gap-px bg-line">
+      {tiles.map(([l, bg, btn, txt]) => (
+        <div key={l} className="flex flex-col items-center justify-center gap-2.5" style={{ background: bg }}>
+          <span className="rounded-pill px-3 py-1.5 text-[11px] font-semibold" style={{ background: btn, color: txt }}>Apply</span>
+          <span className="text-[10px]" style={{ color: onColor(bg) === '#FFFFFF' ? 'rgba(255,255,255,.7)' : '#6B7883' }}>{l}</span>
+        </div>
+      ))}
+    </Frame>
+  );
+}
+
+/** Thin: the two supporting colors, on white and on each other. */
+function ExSupporting() {
+  const lb = '#80C8F0', gr = '#9D9D9D';
+  const cells: [string, string, string][] = [['Blue on white', lb, '#FFFFFF'], ['Gray on white', gr, '#FFFFFF'], ['Blue on gray', lb, gr]];
+  return (
+    <Frame label="Light blue and gray on white and on each other; all three pairings are low contrast" className="grid grid-cols-3 gap-px bg-line">
+      {cells.map(([l, fg, bg]) => (
+        <div key={l} className="flex flex-col items-center justify-center gap-1.5 px-1 text-center" style={{ background: bg }}>
+          <span className="font-display-72 text-[30px] leading-none" style={{ color: fg }}>Aa</span>
+          <Ratio r={contrast(fg, bg)} on={bg === '#FFFFFF' ? 'light' : 'mid'} />
+          <span className="text-[10px] leading-tight" style={{ color: bg === '#FFFFFF' ? '#6B7883' : '#22313D' }}>{l.replace(' on ', ' on\u00a0')}</span>
+        </div>
+      ))}
+    </Frame>
+  );
+}
+
+const HEALTH_EXAMPLES: Record<string, () => ReactNode> = {
+  'Contrast backbone': ExBackbone, Consistency: ExConsistency, 'Tonal range': ExTonalRange,
+  'Accessibility on light backgrounds': ExOnWhite, Versatility: ExVersatility, 'Supporting colors': ExSupporting,
+};
+
 // ---- The read-out ------------------------------------------------------------------------
 
 export function ColorReadout({ wide }: { wide: boolean }) {
@@ -435,9 +548,15 @@ export function ColorReadout({ wide }: { wide: boolean }) {
         <Chapter id="ca-5" n="Chapter 5" title="Palette health" wide={wide}>
           <Headline>A strong backbone, with thin support around it.</Headline>
           <Reveal>
-            <Stagger on className="grid gap-x-8 gap-y-7 [grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))]" items={health.map(([l, s, ev]) => (
-              <div key={l} className="flex flex-col gap-2 border-t-2 border-ink pt-3.5"><span className="text-[13px] font-semibold">{l}</span><span className="font-display-72 text-[26px] leading-[1.1] tracking-[-.02em] text-primary">{s}</span><span className="text-[13.5px] leading-[1.6] text-fg-3">{ev}</span></div>
-            ))} />
+            <Stagger on step={90} className="grid gap-x-8 gap-y-10 [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]" items={health.map(([l, st, ev]) => {
+              const Example = HEALTH_EXAMPLES[l];
+              return (
+                <div key={l} className="flex flex-col gap-3">
+                  {Example && <Example />}
+                  <div className="flex flex-col gap-2 border-t-2 border-ink pt-3.5"><span className="text-[13px] font-semibold">{l}</span><span className="font-display-72 text-[26px] leading-[1.1] tracking-[-.02em] text-primary">{st}</span><span className="text-[13.5px] leading-[1.6] text-fg-3">{ev}</span></div>
+                </div>
+              );
+            })} />
           </Reveal>
           <Considerations items={['How the palette is used across print, digital, signage, and athletics may explain some of the variation.', 'Print reproduction of the most saturated yellow (#FED105) and of the navies may differ by printer and paper. Spot or process color specs weren’t part of this audit.', 'Grayscale and one-color uses (newsletters, embroidery, single-color printing) depend almost entirely on the navies.', 'The audit covers only colors identified in existing materials. It does not account for planned or aspirational colors.']} />
         </Chapter>
