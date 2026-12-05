@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AccessDenied, addComment, addBlock, cleanDomains, clientComments, createProject, clientPages, clientReviews, decideReview,
-  pageStatus, publish, republish, seed, setVisibility,
+  pageStatus, publish, republish, seed, setBlockFile, setVisibility,
   addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
   deleteComment, setThreadResolved,
 } from './index';
@@ -175,6 +175,23 @@ describe('brand elements (demo store)', () => {
     d = decideReview(d, 'pcs-p2', 'changes', 'mm', NOW);
     expect(d.elements[0]).toMatchObject({ status: 'proposed', reviewId: undefined });
     expect(deleteElement(d, id, 'th').elements).toEqual([]);
+  });
+});
+
+describe('page files (demo store)', () => {
+  const file = { path: 'pcs/pcs-type/f1/PCS Proposal.pdf', name: 'PCS Proposal.pdf', type: 'application/pdf' as const, size: 449657 };
+  it('the team puts a file in a File viewer block; clients get it once that draft is published', () => {
+    let db = addBlock(db0, 'pcs-type', 'viewer', 'th', NOW);
+    const b = page(db, 'pcs-type').draft.blocks.at(-1)!;
+    expect(b.props).toEqual({ file: null });
+    expect(() => setBlockFile(db, 'pcs-type', b.id, file, 'ar', NOW)).toThrow(AccessDenied);
+    db = setBlockFile(db, 'pcs-type', b.id, file, 'th', NOW);
+    const set = page(db, 'pcs-type').draft.blocks.at(-1)!;
+    expect([set.title, set.sub, set.props.file]).toEqual(['PCS Proposal', 'PDF · 439 KB', file]);
+    expect(clientPages(db, anna, 'pcs').some((p) => p.blocks.some((x) => x.type === 'viewer'))).toBe(false);
+    db = publish(db, { projectId: 'pcs', pageIds: ['pcs-type'], note: '', notify: false, by: 'th', now: NOW });
+    const shown = clientPages(db, anna, 'pcs').find((p) => p.id === 'pcs-type')!.blocks.find((x) => x.type === 'viewer')!;
+    expect(shown.props.file).toEqual(file);
   });
 });
 

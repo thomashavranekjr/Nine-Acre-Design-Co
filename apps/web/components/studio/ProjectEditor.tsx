@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowLeft, ArrowUp, ArrowCounterClockwise, Check, LockSimple, DotsSixVertical, Eye, Minus, Palette, Plus, Trash, UsersThree, X, DownloadSimple, PaperPlaneTilt,
+  ArrowDown, ArrowLeft, ArrowUp, ArrowCounterClockwise, Check, LockSimple, DotsSixVertical, Eye, Minus, Palette, Plus, Trash, UsersThree, X, DownloadSimple, PaperPlaneTilt, UploadSimple,
 } from '@phosphor-icons/react';
 import {
   BLOCK_LABELS, addBlock, addComment, blockChange, changeSummary, clientMembers, clientPages, deleteTime, dirtyPages, hiddenPageCount,
-  invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setRequestApproval,
+  invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setBlockFile, setRequestApproval,
   setVisibility, userById, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
 } from '@nineacre/db';
 import { addableBlocks } from '@nineacre/blocks';
@@ -14,7 +14,8 @@ import { PortalView } from '@/components/portal/PortalView';
 import { BrandElementsModal } from './BrandElements';
 import { Avatar, Eyebrow, Modal, ModalHead, STATUS, SectionLabel, Segmented, StatusDot, Switch, cx, field, ghostBtn, primaryBtn, quietBtn, secondaryBtn } from '@/components/ui';
 import { Mono } from './Shell';
-import { act, now } from '@/lib/store';
+import { act, now, say } from '@/lib/store';
+import { FILE_ACCEPT, discardPageFile, uploadPageFile } from '@/lib/files';
 import * as ops from '@/lib/ops';
 import { useActiveInView } from '@/lib/hooks';
 import { firstName, plural, when } from '@/lib/format';
@@ -156,6 +157,7 @@ function EditView({ db, user, project, page, xl, preview, openThread }: { db: DB
                   <span className={cx('flex size-[38px] items-center justify-center rounded-[10px]', BLOCK_TONE[b.type])}><Ic size={18} /></span>
                   <span className="flex min-w-0 flex-col gap-0.5"><span className="truncate text-[14px] font-semibold">{b.title}</span><span className="truncate text-[12.5px] text-fg-muted">{BLOCK_LABELS[b.type]} · {b.sub}</span></span>
                   <span className="flex items-center gap-2">
+                    {b.type === 'viewer' && <FileSlot user={user} project={project} page={page} blockId={b.id} has={!!b.props.file} />}
                     {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
                     {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
                     <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
@@ -244,6 +246,37 @@ const IconBtn = ({ label, onClick, disabled, danger, children }: { label: string
   <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}
     className={cx('flex size-7 items-center justify-center rounded-lg text-fg-faint transition-colors disabled:opacity-30', danger ? 'hover:bg-tint-red hover:text-tint-red-fg' : 'hover:bg-wash-3 hover:text-ink')}>{children}</button>
 );
+
+/** Upload (or replace) the file a File viewer block shows. The draft keeps the new file; the
+ *  client gets it when the page is published. */
+function FileSlot({ user, project, page, blockId, has }: { user: User; project: Project; page: Page; blockId: string; has: boolean }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true);
+    try {
+      const file = await uploadPageFile(project.id, page.id, f);
+      const saved = act((d) => setBlockFile(d, page.id, blockId, file, user.id, now()), `${f.name} added to the draft`, async (sb, next, prev) => {
+        try { await ops.saveDraft(page.id)(sb, next, prev); } catch (e) { void discardPageFile(file.path); throw e; }
+      });
+      if (!saved) void discardPageFile(file.path);
+    } catch (e) {
+      say(e instanceof Error ? e.message : 'Couldn’t upload that file');
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = '';
+    }
+  };
+  return (
+    <>
+      <input ref={input} type="file" accept={FILE_ACCEPT} hidden onChange={(e) => void pick(e.target.files?.[0])} aria-label="Choose a PDF or HTML file" />
+      <button type="button" disabled={busy} onClick={() => input.current?.click()} className={cx(quietBtn, 'whitespace-nowrap px-2.5 text-primary hover:text-primary-hover disabled:opacity-60')}>
+        <UploadSimple size={14} />{busy ? 'Uploading…' : has ? 'Replace' : 'Upload file'}
+      </button>
+    </>
+  );
+}
 
 function Section({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
   return <div className="flex flex-col gap-3"><SectionLabel aside={aside}>{title}</SectionLabel>{children}</div>;

@@ -6,7 +6,7 @@ import type { BlockDef } from './define';
 /** Every block type, keyed by type. Order here is the order of Studio's Add block menu. */
 export const BLOCKS = {
   text: core.text, gallery: core.gallery, palette: core.palette, type: core.type, readout: core.readout,
-  review: core.review, files: core.files, timeline: core.timeline, embed: core.embed, video: core.video,
+  review: core.review, files: core.files, viewer: core.viewer, timeline: core.timeline, embed: core.embed, video: core.video,
   doc: core.doc, hero: core.hero, activity: core.activity, team: core.team,
   ...CUSTOM,
 };
