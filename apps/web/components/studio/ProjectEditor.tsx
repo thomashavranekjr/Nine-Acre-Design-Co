@@ -12,6 +12,7 @@ import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
 import { Avatar, Eyebrow, Modal, STATUS, StatusDot, Switch, cx, field, ghostBtn, primaryBtn } from '@/components/ui';
 import { act, now } from '@/lib/store';
+import * as ops from '@/lib/ops';
 import { useActiveInView } from '@/lib/hooks';
 import { firstName, plural, when } from '@/lib/format';
 
@@ -100,7 +101,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
           </div>
           <input
             key={page.id} defaultValue={page.label} aria-label="Page title"
-            onBlur={(e) => e.target.value !== page.label && act((d) => renamePage(d, page.id, e.target.value, user.id, now()), 'Page renamed')}
+            onBlur={(e) => e.target.value !== page.label && act((d) => renamePage(d, page.id, e.target.value, user.id, now()), 'Page renamed', ops.savePage(page.id))}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
             className="-mx-1 rounded-lg bg-transparent px-1 font-display-72 text-[clamp(32px,3.4vw,46px)] leading-[1.05] tracking-[-.025em] outline-none hover:bg-white/60 focus:bg-white"
           />
@@ -124,9 +125,9 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
                   {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
                   {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
                   <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                    <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t))}><ArrowUp size={14} /></IconBtn>
-                    <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t))}><ArrowDown size={14} /></IconBtn>
-                    <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft')}><Trash size={14} /></IconBtn>
+                    <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowUp size={14} /></IconBtn>
+                    <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowDown size={14} /></IconBtn>
+                    <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft', ops.saveDraft(page.id))}><Trash size={14} /></IconBtn>
                   </span>
                 </span>
               </div>
@@ -139,7 +140,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
                 {ADDABLE.map(([type, d]) => {
                   const Ic = BLOCK_ICON[type];
                   return (
-                    <button key={type} type="button" role="menuitem" onClick={() => { act((x) => addBlock(x, page.id, type, user.id, now()), `${BLOCK_LABELS[type]} block added as a draft`); setAddOpen(false); }}
+                    <button key={type} type="button" role="menuitem" onClick={() => { act((x) => addBlock(x, page.id, type, user.id, now()), `${BLOCK_LABELS[type]} block added as a draft`, ops.saveDraft(page.id)); setAddOpen(false); }}
                       className="flex items-center gap-2.5 rounded-[10px] p-2.5 text-left text-[13px] hover:bg-surface">
                       <span className={cx('flex size-[30px] shrink-0 items-center justify-center rounded-lg', BLOCK_TONE[type])}><Ic size={15} /></span>
                       <span className="flex flex-col gap-px"><span className="font-medium">{BLOCK_LABELS[type]}</span><span className="text-[11px] text-fg-subtle">{d}</span></span>
@@ -158,7 +159,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
             {([['client', 'Client-visible', 'Shown to client roles once published.'], ['internal', 'Internal only', 'Studio team and collaborators only.']] as const).map(([k, l, d]) => {
               const on = page.visibility === k;
               return (
-                <button key={k} type="button" role="radio" aria-checked={on} onClick={() => act((x) => setVisibility(x, page.id, k, user.id))}
+                <button key={k} type="button" role="radio" aria-checked={on} onClick={() => act((x) => setVisibility(x, page.id, k, user.id), undefined, ops.savePage(page.id))}
                   className={cx('flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left', on ? 'bg-[#F4F8FB] shadow-[inset_0_0_0_1px_rgba(68,121,154,.35)]' : 'shadow-[inset_0_0_0_1px_#E6EAEE]')}>
                   <span className={cx('mt-0.5 size-3.5 shrink-0 rounded-full', on ? 'border-[4.5px] border-primary' : 'border-[1.5px] border-line-control')} />
                   <span className="flex flex-col gap-0.5"><span className="text-[13px] font-semibold">{l}</span><span className="text-xs leading-[1.45] text-fg-muted">{d}</span></span>
@@ -166,7 +167,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
               );
             })}
           </div>
-          <Switch on={page.requestApproval} onChange={(v) => act((x) => setRequestApproval(x, page.id, v, user.id))} label="Request client approval" hint="Adds this page to the client’s Reviews when published." />
+          <Switch on={page.requestApproval} onChange={(v) => act((x) => setRequestApproval(x, page.id, v, user.id), undefined, ops.savePage(page.id))} label="Request client approval" hint="Adds this page to the client’s Reviews when published." />
         </Panel>
 
         <Panel title="Versions">
@@ -176,7 +177,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
               <VersionRow key={ver.n} dot={i === 0 ? 'bg-status-published' : 'bg-line-off'} strong={i === 0}
                 label={`v${ver.n}${i === 0 ? ' · Live for client' : ''}`}
                 meta={i === 0 ? `Published ${when(ver.publishedAt)} by ${firstName(userById(db, ver.publishedBy)?.name ?? '')}${ver.note ? ` · ${ver.note}` : ''}` : 'Superseded'}
-                action={i > 0 && page.visibility === 'client' ? <button type="button" onClick={() => act((x) => republish(x, page.id, ver.n, user.id, now()), `Restored v${ver.n} as v${latestVersion(page)!.n + 1}`)} className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"><ArrowCounterClockwise size={12} />Restore</button> : undefined} />
+                action={i > 0 && page.visibility === 'client' ? <button type="button" onClick={() => act((x) => republish(x, page.id, ver.n, user.id, now()), `Restored v${ver.n} as v${latestVersion(page)!.n + 1}`, ops.republish(page.id, ver.n))} className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"><ArrowCounterClockwise size={12} />Restore</button> : undefined} />
             ))}
             {!page.versions.length && <span className="py-1 text-xs text-fg-subtle">Not published yet.</span>}
           </div>
@@ -191,7 +192,7 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
         <Panel title="Team notes" aside="Never visible to clients">
           {notes.map((c) => <NoteRow key={c.id} user={userById(db, c.authorId)} body={c.body} at={c.createdAt} />)}
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note for the team…" className={field}
-            onKeyDown={(e) => { if (e.key === 'Enter' && note.trim() && act((x) => addComment(x, { projectId: project.id, pageId: page.id, authorId: user.id, body: note, visibility: 'team', now: now() }))) setNote(''); }} />
+            onKeyDown={(e) => { if (e.key === 'Enter' && note.trim() && act((x) => addComment(x, { projectId: project.id, pageId: page.id, authorId: user.id, body: note, visibility: 'team', now: now() }), undefined, ops.addComment)) setNote(''); }} />
         </Panel>
       </aside>
     </div>
@@ -279,7 +280,7 @@ function TimeView({ db, user, project, xl }: { db: DB; user: User; project: Proj
   const weekStart = new Date(Date.now() - 6 * 86400e3).toISOString().slice(0, 10);
   const wk = list.filter((e) => e.date >= weekStart).reduce((t, e) => t + e.hours, 0);
   const days = [...new Set(list.map((e) => e.date))].sort().reverse();
-  const log = () => { if (act((d) => logTime(d, { projectId: project.id, userId: user.id, date, hours: dur, category: cat, pageId: pg, desc: desc.trim() || cat }), `${fmtH(dur)} logged to ${project.short}`)) setDesc(''); };
+  const log = () => { if (act((d) => logTime(d, { projectId: project.id, userId: user.id, date, hours: dur, category: cat, pageId: pg, desc: desc.trim() || cat }), `${fmtH(dur)} logged to ${project.short}`, ops.logTime)) setDesc(''); };
   const dayLabel = (d: string) => d === today ? 'Today' : d === new Date(Date.now() - 86400e3).toISOString().slice(0, 10) ? 'Yesterday' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const exportCsv = () => {
     const rows = [['Date', 'Hours', 'Category', 'Page', 'Description'], ...list.map((e) => [e.date, e.hours, e.category, pages.find((p) => p.id === e.pageId)?.label ?? 'Whole project', e.desc])];
@@ -337,7 +338,7 @@ function TimeView({ db, user, project, xl }: { db: DB; user: User; project: Proj
                     <div key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 border-t border-line-soft py-[11px]">
                       <span className="flex min-w-0 flex-col gap-1"><span className="text-[13.5px] leading-[1.4]">{e.desc}</span><span className="flex flex-wrap items-center gap-2 text-[11.5px] text-fg-subtle"><span className="flex items-center gap-1.5 rounded-pill px-2 py-0.5 font-semibold" style={{ background: bg, color: fg }}><span className="size-1.5 rounded-full" style={{ background: dot }} />{e.category}</span>· {pages.find((p) => p.id === e.pageId)?.label ?? 'Whole project'}</span></span>
                       <span className="text-sm font-semibold tabular-nums">{fmtH(e.hours)}</span>
-                      <button type="button" aria-label={`Delete entry: ${e.desc}`} onClick={() => act((x) => deleteTime(x, e.id, user.id), 'Entry deleted')} className="flex size-7 items-center justify-center rounded-lg text-fg-faint hover:bg-tint-red hover:text-tint-red-fg"><X size={14} /></button>
+                      <button type="button" aria-label={`Delete entry: ${e.desc}`} onClick={() => act((x) => deleteTime(x, e.id, user.id), 'Entry deleted', ops.deleteTime(e.id))} className="flex size-7 items-center justify-center rounded-lg text-fg-faint hover:bg-tint-red hover:text-tint-red-fg"><X size={14} /></button>
                     </div>
                   ); })}
                 </div>
@@ -365,7 +366,8 @@ function PublishModal({ db, user, project, onClose }: { db: DB; user: User; proj
   const go = () => {
     if (!chosen.length) return;
     if (act((d) => publish(d, { projectId: project.id, pageIds: chosen.map((p) => p.id), note, notify, by: user.id, now: now() }),
-      `Published ${plural(chosen.length, 'page')}${notify && contacts.length ? ' · client notified' : ''}`)) onClose();
+      `Published ${plural(chosen.length, 'page')}${notify && contacts.length ? ' · client notified' : ''}`,
+      ops.publish(project.id, chosen.map((p) => p.id), note, notify))) onClose();
   };
   return (
     <Modal label="Publish to client" onClose={onClose}>
@@ -405,7 +407,7 @@ function AccessModal({ db, user, project, onClose }: { db: DB; user: User; proje
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<ClientRole>('Viewer');
   const people = project.members.map((m) => ({ m, u: userById(db, m.userId)! })).filter((x) => x.u);
-  const send = () => { if (act((d) => invite(d, project.id, email, role, user.id), `Invite sent to ${email.trim()}`)) setEmail(''); };
+  const send = () => { if (act((d) => invite(d, project.id, email, role, user.id), `Invite sent to ${email.trim()}`, ops.invite(project.id, email, role))) setEmail(''); };
   const groups = [
     { label: 'Studio', d: 'See everything: drafts, internal pages, notes', people: people.filter((x) => x.u.kind === 'studio') },
     { label: 'Client', d: 'Published pages for this project only', people: people.filter((x) => x.u.kind === 'client') },

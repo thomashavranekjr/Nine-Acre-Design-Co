@@ -1,0 +1,268 @@
+// Row-level security, tested against the real migrations (supabase/migrations) with real
+// session claims. Mirrors access.test.ts: everything a client must never see or do is tried here.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { clientComments, clientPages, clientReviews } from './access';
+import { loadDB, uuidFor } from './remote';
+import { pageStatus } from './status';
+import { createTestDb, refused, rows, type Q } from './testing/pg';
+
+const ANNA = uuidFor('ar'); // Client admin, Portersville (pcs)
+const MIKE = uuidFor('mm'); // Approver, pcs
+const DANA = uuidFor('dr'); // Client admin, Carbon Cargo only
+const ADVISORS = uuidFor('ag'); // Viewer, Zaptitude
+const SAM = uuidFor('so'); // Viewer, Optima
+const THOMAS = uuidFor('th'); // Studio owner
+const JORDAN = uuidFor('js'); // Studio editor
+
+let db: Awaited<ReturnType<typeof createTestDb>>;
+beforeAll(async () => { db = await createTestDb(); }, 60_000);
+
+const reader = (tx: Q) => (t: string) => rows(tx, `select * from public.${t}`);
+const user = (d: Awaited<ReturnType<typeof loadDB>>, id: string) => d.users.find((u) => u.id === id)!;
+
+describe('anonymous visitors', () => {
+  it('can read nothing and call nothing', () =>
+    db.scenario(async (as, tx) => {
+      await as(null);
+      for (const t of ['projects', 'pages', 'page_versions', 'profiles', 'comments']) {
+        expect(await refused(tx, `select * from public.${t}`)).toMatch(/permission denied/);
+      }
+      expect(await refused(tx, `select public.publish_pages('pcs', array['pcs-type'])`)).toMatch(/permission denied/);
+    }));
+});
+
+describe('a client (Anna, Portersville)', () => {
+  it('sees only her project, its published client pages, and no drafts', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      const d = await loadDB(reader(tx));
+      expect(d.projects.map((p) => p.id)).toEqual(['pcs']);
+      const slugs = d.pages.map((p) => p.slug);
+      expect(slugs).toContain('color');
+      for (const hidden of ['type', 'logo', 'athletics']) expect(slugs).not.toContain(hidden);
+      expect(await rows(tx, 'select * from public.page_drafts')).toEqual([]);
+      expect(await rows(tx, `select * from public.page_versions where page_id = 'pcs-athletics'`)).toEqual([]);
+      expect(d.pages.every((p) => pageStatus(p) === 'published')).toBe(true);
+    }));
+
+  it('gets the last published version, never the unpublished edit', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      const d = await loadDB(reader(tx));
+      const color = clientPages(d, user(d, ANNA), 'pcs').find((p) => p.slug === 'color')!;
+      expect(color.version).toBe(2);
+      expect(color.blocks.find((b) => b.type === 'readout')!.props.revision).toBeUndefined();
+    }));
+
+  it('never receives team notes, even asking by id', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await rows(tx, `select * from public.comments where id in ('n1', 'n2')`)).toEqual([]);
+      const d = await loadDB(reader(tx));
+      expect(clientComments(d, user(d, ANNA), 'pcs', 'pcs-color').every((c) => c.visibility === 'client')).toBe(true);
+    }));
+
+  it('cannot write a team note, comment as someone else, or comment on a hidden page', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      const add = (page: string, vis: string, author = ANNA, project = 'pcs') =>
+        refused(tx, `insert into public.comments (project_id, page_id, author_id, body, visibility) values ($1, $2, $3, 'x', $4)`, [project, page, author, vis]);
+      expect(await add('pcs-color', 'team')).toMatch(/row-level security/);
+      expect(await add('pcs-color', 'client', MIKE)).toMatch(/row-level security/);
+      expect(await add('pcs-type', 'client')).toMatch(/row-level security/); // draft page
+      expect(await add('pcs-athletics', 'client')).toMatch(/row-level security/); // internal page
+      expect(await add('cc-audit', 'client', ANNA, 'cc')).toMatch(/row-level security/); // other project
+      expect(await add('cc-audit', 'client', ANNA, 'pcs')).not.toBeNull(); // page from another project under her project id
+    }));
+
+  it('can comment on a published page, which shows in Recent activity', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await refused(tx, `insert into public.comments (project_id, page_id, author_id, body, visibility) values ('pcs', 'pcs-color', $1, 'Love the gold', 'client')`, [ANNA])).toBeNull();
+      const [a] = await rows<{ text: string }>(tx, `select text from public.activity where project_id = 'pcs' order by created_at desc limit 1`);
+      expect(a!.text).toBe('Anna commented on Color');
+    }));
+
+  it('cannot edit, publish or write versions directly', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await rows(tx, `update public.page_drafts set blocks = '[]' returning page_id`)).toEqual([]);
+      expect(await rows(tx, `update public.pages set visibility = 'client' returning id`)).toEqual([]);
+      expect(await refused(tx, `insert into public.page_versions (page_id, n, blocks) values ('pcs-type', 1, '[]')`)).toMatch(/permission denied/);
+      expect(await refused(tx, `update public.review_items set status = 'approved'`)).toMatch(/permission denied/);
+      expect(await refused(tx, `select public.publish_pages('pcs', array['pcs-type'])`)).toMatch(/Only owners and editors/);
+      expect(await refused(tx, `select public.republish_page('pcs-overview', 1)`)).toMatch(/Only owners and editors/);
+      expect(await rows(tx, 'select * from public.releases')).toEqual([]);
+      expect(await rows(tx, 'select * from public.time_entries')).toEqual([]);
+      expect(await rows(tx, 'select * from public.audit_log')).toEqual([]);
+    }));
+
+  it('sees the people she works with, not other clients', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      const ids = (await rows<{ id: string }>(tx, 'select id from public.profiles')).map((r) => r.id);
+      expect(ids).toEqual(expect.arrayContaining([ANNA, MIKE, THOMAS]));
+      expect(ids).not.toContain(DANA);
+    }));
+});
+
+describe('other projects', () => {
+  it('are invisible to clients who are not members', () =>
+    db.scenario(async (as, tx) => {
+      await as(DANA);
+      const d = await loadDB(reader(tx));
+      expect(d.projects.map((p) => p.id)).toEqual(['cc']);
+      expect(d.pages.some((p) => p.projectId === 'pcs')).toBe(false);
+      expect(d.reviews.some((r) => r.projectId === 'pcs')).toBe(false);
+      expect(() => clientReviews(d, user(d, DANA), 'pcs')).toThrow();
+    }));
+});
+
+describe('reviews', () => {
+  it('only approvers and client admins on the project decide', () =>
+    db.scenario(async (as, tx) => {
+      await as(ADVISORS);
+      expect(await refused(tx, `select public.decide_review('pcs-p1', 'approved')`)).toMatch(/Only approvers/);
+      await as(SAM);
+      expect(await refused(tx, `select public.decide_review('optima-o1', 'approved')`)).toMatch(/Only approvers/);
+      await as(THOMAS); // the studio doesn't approve on the client's behalf
+      expect(await refused(tx, `select public.decide_review('pcs-p1', 'approved')`)).toMatch(/Only approvers/);
+      await as(MIKE);
+      expect(await refused(tx, `select public.decide_review('pcs-p1', 'approved')`)).toBeNull();
+      const [r] = await rows<{ status: string; decided_by: string }>(tx, `select status, decided_by from public.review_items where id = 'pcs-p1'`);
+      expect(r).toEqual({ status: 'approved', decided_by: MIKE });
+      const [a] = await rows<{ text: string }>(tx, `select text from public.activity where project_id = 'pcs' order by created_at desc limit 1`);
+      expect(a!.text).toMatch(/^Dr\. McDonald approved /);
+    }));
+});
+
+describe('publishing (spec §5)', () => {
+  it('snapshots drafts into v n+1, writes a release, opens reviews, and the client sees it', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN); // editor: org-wide, may publish
+      const [{ rel }] = await rows<{ rel: string }>(tx,
+        `select public.publish_pages('pcs', array['pcs-color', 'pcs-type'], 'Round 2', true, $1) as rel`,
+        [JSON.stringify({ 'pcs-color': { swatches: ['#0F365C', '#D4B038'] } })]) as [{ rel: string }];
+      expect(rel).toBeTruthy();
+      const [release] = await rows<{ notified_users: string[] }>(tx, 'select notified_users from public.releases where id = $1', [rel]);
+      expect([...release!.notified_users].sort()).toEqual([ANNA, MIKE].sort());
+
+      await as(ANNA);
+      const d = await loadDB(reader(tx));
+      const pages = clientPages(d, user(d, ANNA), 'pcs');
+      expect(pages.find((p) => p.slug === 'color')!.version).toBe(3);
+      expect(pages.map((p) => p.slug)).toContain('type');
+      const review = d.reviews.find((r) => r.pageId === 'pcs-color' && r.version === 3)!;
+      expect(review.preview.swatches).toEqual(['#0F365C', '#D4B038']);
+    }));
+
+  it('never publishes internal pages and skips unchanged ones', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const [{ rel }] = await rows<{ rel: string | null }>(tx, `select public.publish_pages('pcs', array['pcs-athletics', 'pcs-overview']) as rel`) as [{ rel: null }];
+      expect(rel).toBeNull();
+      expect(await rows(tx, `select n from public.page_versions where page_id = 'pcs-athletics'`)).toEqual([]);
+    }));
+
+  it('rolls back by republishing; published versions are never changed', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const before = await rows(tx, `select * from public.page_versions where page_id = 'pcs-overview' and n = 2`);
+      await rows(tx, `select public.republish_page('pcs-overview', 2)`);
+      const ns = (await rows<{ n: number }>(tx, `select n from public.page_versions where page_id = 'pcs-overview' order by n`)).map((r) => r.n);
+      expect(ns).toEqual([1, 2, 3, 4, 5]);
+      expect(await rows(tx, `select * from public.page_versions where page_id = 'pcs-overview' and n = 2`)).toEqual(before);
+      await as('postgres');
+      expect(await refused(tx, `update public.page_versions set note = 'x'`)).toMatch(/immutable/);
+    }));
+
+  it('a page switched to internal disappears from the client at once', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      await rows(tx, `update public.pages set visibility = 'internal' where id = 'pcs-story'`);
+      await as(ANNA);
+      expect(await rows(tx, `select * from public.pages where id = 'pcs-story'`)).toEqual([]);
+      expect(await rows(tx, `select * from public.page_versions where page_id = 'pcs-story'`)).toEqual([]);
+    }));
+});
+
+describe('studio roles (Addendum A2)', () => {
+  it('owners and editors see every project and its drafts', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      const d = await loadDB(reader(tx));
+      expect(d.projects.map((p) => p.id).sort()).toEqual(['cc', 'htaz', 'optima', 'pcs', 'zap']);
+      expect(pageStatus(d.pages.find((p) => p.id === 'pcs-color')!)).toBe('changes');
+      expect(pageStatus(d.pages.find((p) => p.id === 'pcs-type')!)).toBe('draft');
+    }));
+
+  it('a new owner counts as studio from the role alone, whatever the profile says', () =>
+    db.scenario(async (as, tx) => {
+      const NEW_OWNER = '00000000-0000-4000-8000-0000000000a1';
+      await as('postgres');
+      await rows(tx, `insert into auth.users (id, email, email_confirmed_at) values ($1, 'owner@gmail.com', now())`, [NEW_OWNER]);
+      await rows(tx, `insert into public.studio_members (user_id, role) values ($1, 'owner')`, [NEW_OWNER]);
+      await as(NEW_OWNER);
+      const d = await loadDB(reader(tx));
+      expect(user(d, NEW_OWNER).kind).toBe('studio'); // profile.kind is still the default 'client'
+      expect(d.projects.length).toBe(5);
+      expect(user(d, ANNA).kind).toBe('client');
+    }));
+
+  it('collaborators work on their projects only, and cannot publish', () =>
+    db.scenario(async (as, tx) => {
+      const COLLAB = '00000000-0000-4000-8000-00000000c011';
+      await as('postgres');
+      await rows(tx, `insert into auth.users (id, email, email_confirmed_at) values ($1, 'fl@freelance.studio', now())`, [COLLAB]);
+      await rows(tx, `insert into public.memberships (project_id, user_id, role) values ('pcs', $1, 'collaborator')`, [COLLAB]);
+      await as(COLLAB);
+      expect((await rows<{ id: string }>(tx, 'select id from public.projects')).map((r) => r.id)).toEqual(['pcs']);
+      expect((await rows(tx, `select * from public.page_drafts where page_id = 'pcs-type'`)).length).toBe(1);
+      expect(await refused(tx, `insert into public.comments (project_id, page_id, author_id, body, visibility) values ('pcs', 'pcs-type', $1, 'note', 'team')`, [COLLAB])).toBeNull();
+      expect(await refused(tx, `select public.publish_pages('pcs', array['pcs-type'])`)).toMatch(/Only owners and editors/);
+      expect(await refused(tx, `insert into public.invitations (project_id, email, role, invited_by) values ('pcs', 'a@ourpcs.org', 'viewer', $1)`, [COLLAB])).toMatch(/row-level security/);
+    }));
+
+  it('only owners read time for everyone and the audit log', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      expect(await rows(tx, 'select * from public.time_entries')).toEqual([]); // none of it is Jordan's
+      expect(await rows(tx, 'select * from public.audit_log')).toEqual([]);
+      await as(THOMAS);
+      expect((await rows(tx, 'select * from public.time_entries')).length).toBeGreaterThan(0);
+      await rows(tx, `select public.publish_pages('pcs', array['pcs-type'])`);
+      expect((await rows<{ action: string }>(tx, `select action from public.audit_log where action = 'publish'`)).length).toBe(1);
+    }));
+});
+
+describe('invitations', () => {
+  it('client admins invite their own domain only, never collaborators; approvers cannot invite', () =>
+    db.scenario(async (as, tx) => {
+      const invite = (by: string, email: string, role = 'viewer') =>
+        refused(tx, `insert into public.invitations (project_id, email, role, invited_by) values ('pcs', $1, $2, $3)`, [email, role, by]);
+      await as(ANNA);
+      expect(await invite(ANNA, 'new.teacher@ourpcs.org')).toBeNull();
+      expect(await invite(ANNA, 'someone@gmail.com')).toMatch(/row-level security/);
+      expect(await invite(ANNA, 'helper@ourpcs.org', 'collaborator')).toMatch(/row-level security/);
+      expect(await invite(MIKE, 'x@ourpcs.org')).toMatch(/row-level security/); // as someone else
+      await as(MIKE);
+      expect(await invite(MIKE, 'x@ourpcs.org')).toMatch(/row-level security/);
+      await as(THOMAS);
+      expect(await invite(THOMAS, 'board.member@gmail.com', 'approver')).toBeNull();
+    }));
+
+  it('become a membership when the invited person first signs in', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      await rows(tx, `insert into public.invitations (project_id, email, role, invited_by) values ('pcs', 'new.teacher@ourpcs.org', 'viewer', $1)`, [ANNA]);
+      await as('postgres');
+      const NEW = '00000000-0000-4000-8000-00000000e001';
+      await rows(tx, `insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, 'new.teacher@ourpcs.org', now(), '{"full_name":"Jo Teacher"}')`, [NEW]);
+      await as(NEW);
+      const d = await loadDB(reader(tx));
+      expect(d.projects.map((p) => p.id)).toEqual(['pcs']);
+      expect(d.projects[0]!.members.find((m) => m.userId === NEW)?.role).toBe('Viewer');
+      expect(user(d, NEW).name).toBe('Jo Teacher');
+      expect(d.pages.some((p) => p.slug === 'type')).toBe(false);
+    }));
+});

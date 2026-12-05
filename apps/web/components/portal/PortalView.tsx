@@ -13,6 +13,7 @@ import {
 import { pageIcon } from '@/components/icons';
 import { Avatar, Eyebrow, cx, field } from '@/components/ui';
 import { act, now, useDB } from '@/lib/store';
+import * as ops from '@/lib/ops';
 import { firstName, shortDate, when } from '@/lib/format';
 import { BlockView, Card, HeroBlock, ActivityBlock, TeamBlock, ReviewCards, type BlockCtx } from '@/components/blocks/blocks';
 
@@ -55,7 +56,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   const ctx: BlockCtx = {
     project, viewer, reviews, activity: clientActivity(db, viewer, projectId), people: (id) => userById(db, id),
     canDecide: canDecideReviews(db, viewer, projectId), wide: vw >= 1180 && !embedded,
-    decide: (id: string, s: ReviewStatus) => act((d) => decideReview(d, id, s, viewer.id, now()), s === 'open' ? 'Moved back to open' : s === 'approved' ? 'Approved · the Nine Acre team has been notified' : 'Change request sent to the Nine Acre team'),
+    decide: (id: string, s: ReviewStatus) => act((d) => decideReview(d, id, s, viewer.id, now()), s === 'open' ? 'Moved back to open' : s === 'approved' ? 'Approved · the Nine Acre team has been notified' : 'Change request sent to the Nine Acre team', ops.decideReview(id, s)),
     goto: navigate,
   };
 
@@ -218,7 +219,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
 function Comments({ db, viewer, projectId, page }: { db: ReturnType<typeof useDB>; viewer: User; projectId: string; page: ClientPage }): ReactNode {
   const [body, setBody] = useState('');
   const list = clientComments(db, viewer, projectId, page.id);
-  const post = () => { if (act((d) => addComment(d, { projectId, pageId: page.id, authorId: viewer.id, body, visibility: 'client', now: now() }), 'Comment posted')) setBody(''); };
+  const post = () => { if (act((d) => addComment(d, { projectId, pageId: page.id, authorId: viewer.id, body, visibility: 'client', now: now() }), 'Comment posted', ops.addComment)) setBody(''); };
   return (
     <section className="flex max-w-[760px] flex-col gap-3 rounded-lg bg-white p-5 shadow-soft md:px-6">
       <div className="flex items-baseline justify-between gap-3">
