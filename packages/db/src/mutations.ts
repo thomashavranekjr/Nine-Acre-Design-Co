@@ -1,5 +1,6 @@
 // Every write, as a pure function (db in, new db out). The illustrative store applies these
 // in the browser; later they become server actions running in a transaction.
+import { BLOCKS, newBlock } from '@nineacre/blocks';
 import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, userById } from './access';
 import { latestVersion, pageStatus } from './status';
 import type { Block, BlockType, ClientRole, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
@@ -201,15 +202,11 @@ export function createProject(db: DB, input: NewProject, by: ID, now: string): {
   return { db: next, projectId: id };
 }
 
-export const BLOCK_LABELS: Record<BlockType, string> = {
-  hero: 'Hero', activity: 'Activity', team: 'Team', review: 'Review request', timeline: 'Timeline',
-  readout: 'Readout', doc: 'Document', palette: 'Palette', type: 'Type specimen', files: 'Files',
-  gallery: 'Gallery', text: 'Text', embed: 'Embed', video: 'Video',
-};
+export const BLOCK_LABELS = Object.fromEntries(Object.values(BLOCKS).map((d) => [d.type, d.label])) as Record<BlockType, string>;
 
 export function addBlock(db: DB, pageId: ID, type: BlockType, by: ID, now: string): DB {
   return editPage(db, pageId, by, (p) => {
-    const b: Block = { id: uid('b'), type, title: 'Untitled ' + BLOCK_LABELS[type].toLowerCase(), sub: 'Draft', props: {} };
+    const b: Block = { id: uid('b'), type, title: 'Untitled ' + BLOCK_LABELS[type].toLowerCase(), sub: 'Draft', ...newBlock(type) };
     p.draft.blocks.push(b);
     touch(p, by, now);
   });

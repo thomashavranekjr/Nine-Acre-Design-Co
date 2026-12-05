@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@nineacre/blocks": "workspace:*",
     "@nineacre/color": "workspace:*",
     "@nineacre/db": "workspace:*",
     "@nineacre/ui": "workspace:*",
