@@ -8,6 +8,7 @@ import {
   invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setRequestApproval,
   setVisibility, userById, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
 } from '@nineacre/db';
+import { addableBlocks } from '@nineacre/blocks';
 import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
 import { Avatar, Eyebrow, Modal, STATUS, StatusDot, Switch, cx, field, ghostBtn, primaryBtn } from '@/components/ui';
@@ -71,10 +72,6 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
 
 // ---- Edit ----------------------------------------------------------------------------------
 
-const ADDABLE: [BlockType, string][] = [
-  ['text', 'Rich text'], ['gallery', 'Images & mockups'], ['palette', 'Color swatches'], ['type', 'Fonts & scale'], ['readout', 'Long-form audit'],
-  ['review', 'Ask for approval'], ['files', 'Downloads'], ['timeline', 'Milestones'], ['embed', 'Figma, Loom, live data'], ['video', 'Walkthroughs'],
-];
 const BANNER: Partial<Record<ReturnType<typeof pageStatus>, [string, string]>> = {
   changes: ['', 'bg-tint-amber text-[#6E4708]'],
   draft: ['Never published. The client can’t see this page yet.', 'bg-tint-gray text-[#3E4C58]'],
@@ -137,8 +134,8 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
             <button type="button" onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-off p-[13px] text-[13px] font-medium text-fg-3 hover:border-primary hover:bg-[#F7FAFC] hover:text-primary"><Plus size={14} />Add block</button>
             {addOpen && (
               <div role="menu" className="mt-2 grid gap-1.5 rounded-[14px] bg-white p-2 shadow-pop [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
-                {ADDABLE.map(([type, d]) => {
-                  const Ic = BLOCK_ICON[type];
+                {addableBlocks(project.id).map(({ type: t, blurb: d }) => {
+                  const type = t as BlockType, Ic = BLOCK_ICON[type];
                   return (
                     <button key={type} type="button" role="menuitem" onClick={() => { act((x) => addBlock(x, page.id, type, user.id, now()), `${BLOCK_LABELS[type]} block added as a draft`, ops.saveDraft(page.id)); setAddOpen(false); }}
                       className="flex items-center gap-2.5 rounded-[10px] p-2.5 text-left text-[13px] hover:bg-surface">

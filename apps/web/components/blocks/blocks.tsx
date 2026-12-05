@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, Play } from '@phosphor-icons/react';
 import { colors } from '@nineacre/ui/tokens';
+import { readBlock, type BlockType, type PropsOf } from '@nineacre/blocks';
 import type { Activity, Block, Project, ReviewItem, ReviewStatus, User } from '@nineacre/db';
 import { Avatar, cx } from '@/components/ui';
 import { say } from '@/lib/store';
@@ -11,8 +12,6 @@ import { when } from '@/lib/format';
 import { ColorReadout } from './ColorReadout';
 import { LanguageReadout } from './LanguageReadout';
 import { PaletteExploration } from './PaletteExploration';
-
-type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export interface BlockCtx {
   project: Project;
@@ -174,8 +173,7 @@ export function ReviewCards({ items, ctx, flat, cols }: { items: ReviewItem[]; c
 
 // ---- Content blocks ----------------------------------------------------------------------
 
-function Doc({ b, wide }: { b: Block; wide: boolean }) {
-  const sections = (b.props.sections as { h: string; p: string[]; quote?: string }[]) ?? [];
+function Doc({ b, p: { sections }, wide }: { b: Block; p: PropsOf<'doc'>; wide: boolean }) {
   return (
     <Card className="bg-white p-5 shadow-card md:px-9 md:py-8">
       <div className={cx('grid items-start gap-x-12 gap-y-7', wide ? 'grid-cols-[180px_minmax(0,1fr)]' : 'grid-cols-1')}>
@@ -201,11 +199,10 @@ function Doc({ b, wide }: { b: Block; wide: boolean }) {
   );
 }
 
-function Gallery({ b }: { b: Block }) {
-  const items = (b.props.items as [string, string, string | null, number][]) ?? [];
+function Gallery({ p: { items, minW } }: { p: PropsOf<'gallery'> }) {
   return (
     <Card className="p-0">
-      <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill,minmax(${(b.props.minW as string) ?? '240px'},1fr))` }}>
+      <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill,minmax(${minW},1fr))` }}>
         {items.map(([cap, meta, bg, mode]) => {
           const opt = mode === 3, has = bg !== null;
           const img = opt ? '/assets/work/optima.webp' : '/assets/pcs-current-logo.png';
@@ -228,9 +225,8 @@ function Gallery({ b }: { b: Block }) {
   );
 }
 
-function Palette({ b }: { b: Block }) {
+function Palette({ b, p: { items } }: { b: Block; p: PropsOf<'palette'> }) {
   const [copied, setCopied] = useState<string | null>(null);
-  const items = (b.props.items as [string, string, string][]) ?? [];
   return (
     <Card className="p-0" title={b.title}>
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
@@ -255,8 +251,7 @@ function Palette({ b }: { b: Block }) {
   );
 }
 
-function TypeSpecimen({ b }: { b: Block }) {
-  const items = (b.props.items as [string, string, string, string, number, string, string, string][]) ?? [];
+function TypeSpecimen({ p: { items } }: { p: PropsOf<'type'> }) {
   return (
     <Card className="bg-white px-[18px] py-1.5 shadow-card md:px-7">
       <div className="flex flex-col">
@@ -272,8 +267,7 @@ function TypeSpecimen({ b }: { b: Block }) {
 }
 
 const EXT: Record<string, string> = { PDF: 'bg-[#FBE9E7] text-[#B3402E]', ZIP: 'bg-tint-blue text-tint-blue-fg' };
-function Files({ b }: { b: Block }) {
-  const items = (b.props.items as [string, string, string][]) ?? [];
+function Files({ b, p: { items } }: { b: Block; p: PropsOf<'files'> }) {
   return (
     <Card className="bg-white px-3 py-2 shadow-card md:px-4">
       <div className="flex flex-col">
@@ -290,8 +284,7 @@ function Files({ b }: { b: Block }) {
   );
 }
 
-function Timeline({ b }: { b: Block }) {
-  const items = (b.props.items as [string, string, string, number][]) ?? [];
+function Timeline({ b, p: { items } }: { b: Block; p: PropsOf<'timeline'> }) {
   return (
     <Card className="bg-white p-5 shadow-card md:px-7 md:py-[26px]">
       <div className="flex flex-col">
@@ -319,26 +312,37 @@ function Placeholder({ b, icon }: { b: Block; icon: ReactNode }) {
   );
 }
 
-/** Renders one block. Overview-only blocks (hero/activity/team/review) are laid out by PortalPage. */
+type Render<T extends BlockType> = (p: PropsOf<T>, b: Block, ctx: BlockCtx) => ReactNode;
+
+/** One renderer per registered block type; the compiler insists every type has an entry.
+ *  null: laid out by PortalPage around the content blocks (the Overview pieces). */
+const RENDER: { [T in BlockType]: Render<T> | null } = {
+  hero: null, activity: null, team: null, review: null,
+  doc: (p, b, ctx) => <Doc b={b} p={p} wide={ctx.wide} />,
+  gallery: (p) => <Gallery p={p} />,
+  palette: (p, b, ctx) => (p.themes ? <PaletteExploration b={b} themes={p.themes} intro={p.intro} wide={ctx.wide} /> : <Palette b={b} p={p} />),
+  type: (p) => <TypeSpecimen p={p} />,
+  files: (p, b) => <Files b={b} p={p} />,
+  timeline: (p, b) => <Timeline b={b} p={p} />,
+  readout: (p, b, ctx) =>
+    p.variant === 'color' ? <ColorReadout wide={ctx.wide} />
+      : p.variant === 'language' ? <LanguageReadout wide={ctx.wide} />
+        : <Card title={b.title}><span className="text-[13px] text-fg-muted">{b.sub}</span></Card>,
+  text: (p, b) => <Card title={b.title}>{p.body && <p className="text-[15px] leading-[1.75] text-fg-2">{p.body}</p>}</Card>,
+  embed: (_, b) => <Placeholder b={b} icon={<FrameCorners size={18} />} />,
+  video: (_, b) => <Placeholder b={b} icon={<Play size={18} />} />,
+};
+
+/** Renders one block: migrates its props to the current schema version, validates them, then
+ *  hands them to the type's renderer. A block that doesn't validate renders nothing. */
 export function BlockView({ b, ctx }: { b: Block; ctx: BlockCtx }) {
-  switch (b.type) {
-    case 'doc': return <Doc b={b} wide={ctx.wide} />;
-    case 'gallery': return <Gallery b={b} />;
-    case 'palette': return Array.isArray(b.props.themes) ? <PaletteExploration b={b} wide={ctx.wide} /> : <Palette b={b} />;
-    case 'type': return <TypeSpecimen b={b} />;
-    case 'files': return <Files b={b} />;
-    case 'timeline': return <Timeline b={b} />;
-    case 'readout': {
-      const v = (b.props as Any).variant;
-      if (v === 'color') return <ColorReadout wide={ctx.wide} />;
-      if (v === 'language') return <LanguageReadout wide={ctx.wide} />;
-      return <Card title={b.title}><span className="text-[13px] text-fg-muted">{b.sub}</span></Card>;
-    }
-    case 'text': return <Card title={b.title}>{typeof b.props.body === 'string' && <p className="text-[15px] leading-[1.75] text-fg-2">{b.props.body}</p>}</Card>;
-    case 'embed': return <Placeholder b={b} icon={<FrameCorners size={18} />} />;
-    case 'video': return <Placeholder b={b} icon={<Play size={18} />} />;
-    default: return null;
+  const r = readBlock(b);
+  if (!r.ok) {
+    console.warn(`Block ${b.id} not shown. ${r.error}`);
+    return null;
   }
+  const render = RENDER[r.type] as Render<BlockType> | null;
+  return render ? render(r.props, b, ctx) : null;
 }
 
 export const ExternalHint = () => <ArrowSquareOut size={13} className="inline" />;

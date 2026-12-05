@@ -209,9 +209,7 @@ function Theme({ t, i, wide }: { t: PaletteTheme; i: number; wide: boolean }) {
   );
 }
 
-export function PaletteExploration({ b, wide }: { b: Block; wide: boolean }) {
-  const themes = (b.props.themes as PaletteTheme[]) ?? [];
-  const intro = b.props.intro as string | undefined;
+export function PaletteExploration({ b, themes, intro, wide }: { b: Block; themes: PaletteTheme[]; intro?: string; wide: boolean }) {
   const jump = (id: string) => document.getElementById(`pt-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <section className="col-span-12 overflow-hidden rounded-lg bg-white px-5 py-10 shadow-card md:px-12 md:py-16">

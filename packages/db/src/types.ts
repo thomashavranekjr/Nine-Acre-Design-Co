@@ -57,9 +57,9 @@ export interface Project {
 
 export type Visibility = 'client' | 'internal';
 
-export type BlockType =
-  | 'hero' | 'activity' | 'team' | 'review' | 'timeline' | 'readout' | 'doc'
-  | 'palette' | 'type' | 'files' | 'gallery' | 'text' | 'embed' | 'video';
+/** Block types and their props schemas live in the block registry (@nineacre/blocks). */
+export type { BlockType } from '@nineacre/blocks';
+import type { BlockType } from '@nineacre/blocks';
 
 export interface Block {
   id: ID;
@@ -67,6 +67,8 @@ export interface Block {
   title: string;
   /** One-line summary shown in the Studio block list ("6 sections · 12 colors"). */
   sub: string;
+  /** Props schema version the block was saved at (missing = 1); see readBlock. */
+  v?: number;
   props: Record<string, unknown>;
 }
 

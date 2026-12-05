@@ -1,3 +1,5 @@
-// Block registry: zod schema + Studio editor + read-only renderer per block type.
-// Build step 4 — see design/exports/Claude Code Prompt.md.
-export {};
+export { defineBlock, type BlockDef } from './define';
+export {
+  BLOCKS, addableBlocks, blockDef, blockLabel, isBlockType, newBlock, readBlock, readBlockWith,
+  type BlockType, type PropsOf, type ReadResult, type StoredBlock,
+} from './registry';
