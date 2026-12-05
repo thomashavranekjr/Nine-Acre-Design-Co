@@ -119,7 +119,7 @@ Check capabilities in code and in row-level security, never role names directly.
 | `review.decide` | | | | ✓ | ✓ | |
 | `time.log` | ✓ | ✓ | ✓ | | | |
 
-Viewers may comment (goal 2: "viewing and commenting"). §2 said "read and download only". Confirm before building.
+Viewers may comment (goal 2: "viewing and commenting"). §2 said "read and download only". Decided 2026-12-05: all client roles comment.
 
 ## A3. Spaces (new)
 A **Space** is a set of pages with its own navigation, publish history and **export target**. Every project has at least one.
@@ -196,6 +196,7 @@ Exports work **per space** (normally the brand portal). Studio keeps the source,
 5. **When a project needs it:** custom live modules, space- or page-level audiences, expiring guest review links, SSO for client identity providers.
 
 ## A9. Open decisions
-- May Viewers comment? (A2 vs §2)
+- ~~May Viewers comment? (A2 vs §2)~~ Decided 2026-12-05: yes, all client roles.
+- Inline comments (decided 2026-12-05): clients comment on selected text, on an item (swatch, image, file, row) or a whole block, or drop a pin on an image. Threads are one level deep; anyone who may post in a thread may resolve or reopen it. The studio team is emailed when a client comments or replies; clients see replies in the portal. Anchors name a block (stable across Versions); ones a newer Version no longer contains are listed as "from earlier versions".
 - Default export host for the sign-in gate (Cloudflare Access vs per-client choice)?
 - ~~Does approving a review always confirm its elements, or does the Editor confirm afterwards?~~ Decided 2026-12-05: the Editor confirms afterwards (A5).

@@ -122,6 +122,19 @@ export interface ReviewItem {
   decidedAt?: ISODate;
 }
 
+/**
+ * Where on a page a thread was started (supabase/migrations/20261208…). Anchors name a block,
+ * which keeps its id across Versions, so they can be found again after republishing.
+ */
+export type CommentAnchor =
+  | { blockId: ID; kind: 'block' }
+  /** One swatch, image, file or row inside the block. */
+  | { blockId: ID; kind: 'item'; item: string }
+  /** A point on an image; x and y are fractions of its width and height. */
+  | { blockId: ID; kind: 'pin'; item: string; x: number; y: number }
+  /** Selected text, found again by its exact words and a little context either side. */
+  | { blockId: ID; kind: 'text'; quote: { exact: string; prefix: string; suffix: string }; start?: number };
+
 export interface Comment {
   id: ID;
   projectId: ID;
@@ -131,6 +144,14 @@ export interface Comment {
   /** team = Studio team notes (never sent to clients); client = client comment thread. */
   visibility: 'team' | 'client';
   createdAt: ISODate;
+  /** Set on replies: the comment that started the thread. */
+  threadId?: ID;
+  /** Set on thread starters left on something in the page (not the whole page). */
+  anchor?: CommentAnchor;
+  /** The page Version the thread was started on. */
+  version?: number;
+  resolvedAt?: ISODate;
+  resolvedBy?: ID;
 }
 
 export interface Release {
@@ -165,7 +186,7 @@ export interface TimeEntry {
 }
 
 export interface DB {
-  version: 4;
+  version: 5;
   users: User[];
   orgs: ClientOrg[];
   projects: Project[];

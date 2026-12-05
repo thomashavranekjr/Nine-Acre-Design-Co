@@ -4,6 +4,7 @@ import {
   AccessDenied, addComment, addBlock, cleanDomains, clientComments, createProject, clientPages, clientReviews, decideReview,
   pageStatus, publish, republish, seed, setBlockFile, setVisibility,
   addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
+  deleteComment, setThreadResolved,
 } from './index';
 
 const db0 = seed();
@@ -191,5 +192,36 @@ describe('page files (demo store)', () => {
     db = publish(db, { projectId: 'pcs', pageIds: ['pcs-type'], note: '', notify: false, by: 'th', now: NOW });
     const shown = clientPages(db, anna, 'pcs').find((p) => p.id === 'pcs-type')!.blocks.find((x) => x.type === 'viewer')!;
     expect(shown.props.file).toEqual(file);
+  });
+});
+
+describe('inline comment threads (demo store)', () => {
+  const mike = user('mm');
+  const anchor = { blockId: 'b1', kind: 'pin' as const, item: 'Primary lockup', x: 0.4, y: 0.6 };
+  const start = () => {
+    const d = addComment(db0, { projectId: 'pcs', pageId: 'pcs-color', authorId: 'ar', body: 'Can the gold go warmer?', visibility: 'client', now: NOW, anchor, version: 3 });
+    return { d, root: d.comments.at(-1)! };
+  };
+
+  it('starts anchored threads, takes replies, and shows both to the client', () => {
+    const { d, root } = start();
+    expect(root).toMatchObject({ anchor, version: 3 });
+    const d2 = addComment(d, { projectId: 'pcs', pageId: 'pcs-color', authorId: 'mm', body: 'Agreed', visibility: 'client', now: NOW, threadId: root.id, anchor });
+    const reply = d2.comments.at(-1)!;
+    expect(reply.threadId).toBe(root.id);
+    expect(reply.anchor).toBeUndefined();
+    expect(d2.activity.at(-1)!.text).toBe('Dr. McDonald replied on Color');
+    expect(clientComments(d2, anna, 'pcs', 'pcs-color').map((c) => c.id)).toEqual(expect.arrayContaining([root.id, reply.id]));
+    expect(() => addComment(d2, { projectId: 'pcs', pageId: 'pcs-color', authorId: 'ar', body: 'x', visibility: 'client', now: NOW, threadId: reply.id })).toThrow(/Reply to the thread/);
+  });
+
+  it('lets anyone in the thread resolve and reopen; only authors delete', () => {
+    const { d, root } = start();
+    const resolved = setThreadResolved(d, root.id, true, mike.id, NOW);
+    expect(resolved.comments.find((c) => c.id === root.id)).toMatchObject({ resolvedAt: NOW, resolvedBy: 'mm' });
+    expect(setThreadResolved(resolved, root.id, false, 'ar', NOW).comments.find((c) => c.id === root.id)!.resolvedAt).toBeUndefined();
+    expect(() => setThreadResolved(d, root.id, true, dana.id, NOW)).toThrow();
+    expect(() => deleteComment(d, root.id, 'mm')).toThrow(/your own/);
+    expect(deleteComment(d, root.id, 'ar').comments.some((c) => c.id === root.id)).toBe(false);
   });
 });

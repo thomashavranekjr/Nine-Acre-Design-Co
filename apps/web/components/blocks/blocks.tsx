@@ -189,7 +189,7 @@ function Doc({ b, p: { sections }, wide }: { b: Block; p: PropsOf<'doc'>; wide: 
         )}
         <div className="flex max-w-[68ch] flex-col gap-[30px]">
           {sections.map((s, i) => (
-            <div key={s.h} className="flex flex-col gap-2.5">
+            <div key={s.h} data-comment-item={s.h} className="flex flex-col gap-2.5">
               <span className="label text-[10px] tracking-[.2em] text-primary">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="font-display-72 text-[26px] leading-[1.15] tracking-[-.02em]">{s.h}</h3>
               {s.p.map((p) => <p key={p} className="text-[15px] leading-[1.75] text-fg-2 text-pretty">{p}</p>)}
@@ -211,8 +211,8 @@ function Gallery({ p: { items, minW } }: { p: PropsOf<'gallery'> }) {
           const opt = mode === 3, has = bg !== null;
           const img = opt ? '/assets/work/optima.webp' : '/assets/pcs-current-logo.png';
           return (
-            <figure key={cap} className="flex flex-col gap-2.5">
-              <div className="relative flex items-center justify-center overflow-hidden rounded-[14px] shadow-[0_0_0_1px_rgba(34,49,61,.06),0_10px_24px_-14px_rgba(34,49,61,.3)] transition hover:-translate-y-[3px]"
+            <figure key={cap} data-comment-item={cap} className="flex flex-col gap-2.5">
+              <div data-comment-pin={has ? cap : undefined} className="relative flex items-center justify-center overflow-hidden rounded-[14px] shadow-[0_0_0_1px_rgba(34,49,61,.06),0_10px_24px_-14px_rgba(34,49,61,.3)] transition hover:-translate-y-[3px]"
                 style={{ aspectRatio: opt ? '16/10' : '4/3', background: has ? bg! : 'repeating-linear-gradient(135deg,#F2F4F6 0 12px,#ECEFF2 12px 24px)' }}>
                 {has ? (
                   <div role="img" aria-label={cap} className="absolute bg-center bg-no-repeat"
@@ -249,7 +249,7 @@ function Palette({ b, p, ctx }: { b: Block; p: PropsOf<'palette'>; ctx: BlockCtx
         {items.map(([name, hex, role], i) => {
           const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255, lum = (r * 299 + g * 587 + bl * 114) / 1000;
           return (
-            <button key={hex} type="button" onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); setCopied(hex); say(hex + ' copied'); setTimeout(() => setCopied((c) => (c === hex ? null : c)), 1600); }}
+            <button key={hex} type="button" data-comment-item={name} onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); setCopied(hex); say(hex + ' copied'); setTimeout(() => setCopied((c) => (c === hex ? null : c)), 1600); }}
               className="flex flex-col overflow-hidden rounded-[16px] bg-white text-left shadow-soft transition hover:-translate-y-[3px]">
               <div className="flex items-end px-3 py-2.5" style={{ height: i === 0 ? 150 : 120, background: hex }}>
                 <span className="text-[11px] font-semibold transition-opacity" style={{ color: lum > 150 ? '#22313D' : '#FFFFFF', opacity: copied === hex ? 1 : 0 }}>Copied</span>
@@ -272,7 +272,7 @@ function TypeSpecimen({ p: { items } }: { p: PropsOf<'type'> }) {
     <Card className="bg-white px-[18px] py-1.5 shadow-card md:px-7">
       <div className="flex flex-col">
         {items.map(([name, role, sample, ff, fw, fs, ls, specs], i) => (
-          <div key={name} className={cx('grid items-center gap-x-8 gap-y-3 py-[22px] [grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))]', i && 'border-t border-line')}>
+          <div key={name} data-comment-item={name} className={cx('grid items-center gap-x-8 gap-y-3 py-[22px] [grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))]', i && 'border-t border-line')}>
             <span style={{ fontFamily: ff.includes('Fraunces') ? 'var(--font-fraunces)' : ff.includes('Josefin') ? 'var(--font-josefin)' : 'var(--font-instrument)', fontWeight: fw, fontSize: fs, letterSpacing: ls, lineHeight: 1.05 }}>{sample}</span>
             <div className="flex flex-col gap-1"><span className="text-[13.5px] font-semibold">{name}</span><span className="text-[12.5px] text-fg-muted">{role}</span><span className="text-xs text-fg-subtle">{specs}</span></div>
           </div>
@@ -288,7 +288,7 @@ function Files({ b, p: { items } }: { b: Block; p: PropsOf<'files'> }) {
     <Card className="bg-white px-3 py-2 shadow-card md:px-4">
       <div className="flex flex-col">
         {items.map(([name, ext, meta], i) => (
-          <div key={name} className={cx('grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] px-2 py-3 transition hover:bg-wash', i && 'border-t border-line')}>
+          <div key={name} data-comment-item={name} className={cx('grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] px-2 py-3 transition hover:bg-wash', i && 'border-t border-line')}>
             <span className={cx('flex h-10 w-9 items-end justify-center rounded-lg pb-[7px] text-[9.5px] font-bold tracking-[.04em]', EXT[ext] ?? 'bg-[#EEF0F3] text-fg-3')}>{ext}</span>
             <div className="flex min-w-0 flex-col gap-0.5"><span className="truncate text-[13.5px] font-medium">{name}</span><span className="text-xs text-fg-subtle">{meta}</span></div>
             <button type="button" onClick={() => say('Downloads connect to file storage later')} className="flex items-center gap-1.5 rounded-[9px] bg-white px-3 py-[7px] text-xs font-medium shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={14} />Download</button>
@@ -305,7 +305,7 @@ function Timeline({ b, p: { items } }: { b: Block; p: PropsOf<'timeline'> }) {
     <Card className="bg-white p-5 shadow-card md:px-7 md:py-[26px]">
       <div className="flex flex-col">
         {items.map(([title, desc, at, s], i) => (
-          <div key={title} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-3.5">
+          <div key={title} data-comment-item={title} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-3.5">
             <div className="flex flex-col items-center self-stretch">
               <span className="mt-1 size-3 shrink-0 rounded-full" style={{ background: s === 2 ? '#44799A' : s === 1 ? '#FFFFFF' : '#DDE3E8', boxShadow: s === 1 ? '0 0 0 3px #44799A, 0 0 0 7px rgba(68,121,154,.15)' : undefined }} />
               <span className="my-1 w-[1.5px] flex-1" style={{ background: i === items.length - 1 ? 'transparent' : s === 2 ? '#44799A' : '#E6EAEE' }} />
@@ -359,7 +359,8 @@ export function BlockView({ b, ctx }: { b: Block; ctx: BlockCtx }) {
     return null;
   }
   const render = RENDER[r.type] as Render<BlockType> | null;
-  return render ? render(r.props, b, ctx) : null;
+  // display: contents keeps the block a direct child of the page grid; comments find blocks by it.
+  return render ? <div data-block={b.id} data-block-title={b.title} className="contents">{render(r.props, b, ctx)}</div> : null;
 }
 
 export const ExternalHint = () => <ArrowSquareOut size={13} className="inline" />;

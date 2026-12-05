@@ -46,7 +46,8 @@ function Editor({ projectId }: { projectId: string }) {
               }}
               onSignOut={() => { signOut(); router.push('/login'); }}
             >
-              <ProjectEditor db={db} user={user} project={project} page={page} mode={mode} setMode={(m) => go(page.slug, m)} goPage={(s) => go(s)} wide={wide} xl={xl} />
+              <ProjectEditor db={db} user={user} project={project} page={page} mode={mode} setMode={(m) => go(page.slug, m)} goPage={(s) => go(s)} wide={wide} xl={xl} thread={q.get('thread') ?? undefined}
+                openThread={(id) => router.replace(`/studio/${projectId}?page=${page.slug}&mode=preview&thread=${encodeURIComponent(id)}`, { scroll: false })} />
             </StudioShell>
             <Toast />
           </>

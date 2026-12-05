@@ -4,7 +4,7 @@ import { BLOCKS, newBlock, templateById, templateFor } from '@nineacre/blocks';
 import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, userById } from './access';
 import { moveReviewElements } from './elements';
 import { latestVersion, pageStatus } from './status';
-import type { Block, BlockType, ClientRole, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
+import type { Block, BlockType, ClientRole, CommentAnchor, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
 
 /** "Thomas", "Dr. McDonald": how people are named in activity lines. */
 export const shortName = (u: User) => (u.name.startsWith('Dr.') ? 'Dr. ' + u.name.split(' ').at(-1) : u.name.split(' ')[0]!);
@@ -262,19 +262,55 @@ export const setRequestApproval = (db: DB, pageId: ID, on: boolean, by: ID) =>
 
 export function addComment(
   db: DB,
-  c: { projectId: ID; pageId: ID; authorId: ID; body: string; visibility: 'team' | 'client'; now: string },
+  c: {
+    projectId: ID; pageId: ID; authorId: ID; body: string; visibility: 'team' | 'client'; now: string;
+    /** Reply to this thread. */
+    threadId?: ID;
+    /** Start a thread on something in the page (supabase/migrations/20261208…). */
+    anchor?: CommentAnchor;
+    version?: number;
+  },
 ): DB {
   const author = userById(db, c.authorId);
   if (!author || !canOpenProject(db, author, c.projectId)) throw new AccessDenied('No access');
   // Clients can only ever write to the client thread; team notes are studio-only.
   if (c.visibility === 'team' && !isStudio(author)) throw new AccessDenied('Team notes are studio-only');
   if (!c.body.trim()) return db;
+  if (c.threadId) {
+    const root = db.comments.find((x) => x.id === c.threadId);
+    if (!root || root.threadId || root.pageId !== c.pageId || root.visibility !== c.visibility) throw new Error('Reply to the thread, not to a reply');
+  }
   const next = clone(db);
-  next.comments.push({ id: uid('c'), projectId: c.projectId, pageId: c.pageId, authorId: c.authorId, body: c.body.trim(), visibility: c.visibility, createdAt: c.now });
+  next.comments.push({
+    id: uid('c'), projectId: c.projectId, pageId: c.pageId, authorId: c.authorId, body: c.body.trim(), visibility: c.visibility, createdAt: c.now,
+    ...(c.threadId ? { threadId: c.threadId } : { anchor: c.anchor, version: c.version }),
+  });
   if (c.visibility === 'client' && !isStudio(author)) {
     const page = next.pages.find((p) => p.id === c.pageId);
-    next.activity.push({ id: uid('act'), projectId: c.projectId, actorId: author.id, createdAt: c.now, audience: 'client', text: `${shortName(author)} commented on ${page?.label ?? 'a page'}` });
+    next.activity.push({ id: uid('act'), projectId: c.projectId, actorId: author.id, createdAt: c.now, audience: 'client', text: `${shortName(author)} ${c.threadId ? 'replied on' : 'commented on'} ${page?.label ?? 'a page'}` });
   }
+  return next;
+}
+
+/** Delete your own comment. Deleting a thread's first comment deletes its replies (as in the database). */
+export function deleteComment(db: DB, commentId: ID, by: ID): DB {
+  const c = db.comments.find((x) => x.id === commentId);
+  if (!c) return db;
+  if (c.authorId !== by) throw new AccessDenied('You can only delete your own comments');
+  const next = clone(db);
+  next.comments = next.comments.filter((x) => x.id !== commentId && x.threadId !== commentId);
+  return next;
+}
+
+/** Resolve or reopen a thread. Anyone who may post in it may (matches set_thread_resolved). */
+export function setThreadResolved(db: DB, threadId: ID, resolved: boolean, by: ID, now: string): DB {
+  const root = db.comments.find((x) => x.id === threadId && !x.threadId);
+  const user = userById(db, by);
+  if (!root || !user) throw new Error('No such thread');
+  if (!canOpenProject(db, user, root.projectId) || (root.visibility === 'team' && !isStudio(user))) throw new AccessDenied('You can’t resolve this thread');
+  const next = clone(db);
+  const r = next.comments.find((x) => x.id === threadId)!;
+  if (resolved) { r.resolvedAt = now; r.resolvedBy = by; } else { delete r.resolvedAt; delete r.resolvedBy; }
   return next;
 }
 

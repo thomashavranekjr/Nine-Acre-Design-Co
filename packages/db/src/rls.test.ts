@@ -514,3 +514,77 @@ describe('page files (storage)', () => {
       expect(await put(tx, 'pcs/pcs-type/f5/x.pdf')).toMatch(/row-level security/);
     }));
 });
+
+describe('inline comments', () => {
+  const ANCHOR = JSON.stringify({ blockId: 'b-readout', kind: 'text', quote: { exact: 'Twelve colors', prefix: '', suffix: ', four' }, start: 0 });
+  const post = (tx: Q, id: string, author: string, opts: { thread?: string; anchor?: string; page?: string; vis?: string } = {}) =>
+    refused(tx, `insert into public.comments (id, project_id, page_id, author_id, body, visibility, thread_id, anchor, version)
+                 values ($1, 'pcs', $2, $3, 'Looks good', $4, $5, $6::jsonb, 3)`,
+      [id, opts.page ?? 'pcs-color', author, opts.vis ?? 'client', opts.thread ?? null, opts.anchor ?? null]);
+
+  it('clients start anchored threads with their own ids, and reply to them', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await post(tx, 'c-root', ANNA, { anchor: ANCHOR })).toBeNull();
+      await as(MIKE);
+      expect(await post(tx, 'c-reply', MIKE, { thread: 'c-root' })).toBeNull();
+      const acts = await rows<{ text: string }>(tx, `select text from public.activity where project_id = 'pcs'`);
+      expect(acts.map((a) => a.text)).toEqual(expect.arrayContaining(['Anna commented on Color', 'Dr. McDonald replied on Color']));
+      await as(THOMAS);
+      expect(await post(tx, 'c-team-reply', THOMAS, { thread: 'c-root' })).toBeNull();
+      const got = await rows<{ id: string; anchor: { kind: string } | null; thread_id: string | null }>(tx,
+        `select id, anchor, thread_id from public.comments where id like 'c-%' order by created_at, id`);
+      expect(got.find((c) => c.id === 'c-root')!.anchor!.kind).toBe('text');
+      expect(got.filter((c) => c.thread_id === 'c-root')).toHaveLength(2);
+    }));
+
+  it('keeps threads one level deep, on one page, with well-formed anchors', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await post(tx, 'c-root', ANNA)).toBeNull();
+      expect(await post(tx, 'c-r1', ANNA, { thread: 'c-root' })).toBeNull();
+      expect(await post(tx, 'c-r2', ANNA, { thread: 'c-r1' })).toMatch(/Reply to the thread/);
+      expect(await post(tx, 'c-r3', ANNA, { thread: 'c-root', page: 'pcs-audit' })).toMatch(/foreign key/);
+      expect(await post(tx, 'c-r4', ANNA, { thread: 'c-root', anchor: ANCHOR })).toMatch(/check constraint/);
+      expect(await post(tx, 'c-bad', ANNA, { anchor: JSON.stringify({ blockId: 'b1', kind: 'pin', item: 'x', x: 2, y: 0.5 }) })).toMatch(/check constraint/);
+      expect(await post(tx, 'c-bad2', ANNA, { anchor: JSON.stringify({ kind: 'block' }) })).toMatch(/check constraint/);
+      await as(THOMAS);
+      expect(await post(tx, 'n-root', THOMAS, { vis: 'team' })).toBeNull();
+      // A client reply can't land in a team thread, even by naming it.
+      await as(ANNA);
+      expect(await post(tx, 'c-r5', ANNA, { thread: 'n-root' })).not.toBeNull();
+    }));
+
+  it('anyone who may post in a thread can resolve and reopen it; nobody else can', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await post(tx, 'c-root', ANNA, { anchor: ANCHOR })).toBeNull();
+      expect(await refused(tx, `update public.comments set resolved_at = now() where id = 'c-root'`)).toMatch(/permission denied/);
+      await as(MIKE);
+      expect(await refused(tx, `select public.set_thread_resolved('c-root', true)`)).toBeNull();
+      const [r] = await rows<{ resolved_by: string }>(tx, `select resolved_by from public.comments where id = 'c-root'`);
+      expect(r!.resolved_by).toBe(MIKE);
+      await as(THOMAS);
+      expect(await refused(tx, `select public.set_thread_resolved('c-root', false)`)).toBeNull();
+      await as(DANA);
+      expect(await refused(tx, `select public.set_thread_resolved('c-root', true)`)).toMatch(/can’t resolve/);
+      await as(ANNA);
+      expect(await refused(tx, `select public.set_thread_resolved('n2', true)`)).toMatch(/can’t resolve/); // a team note
+    }));
+
+  it('deleting a thread’s first comment removes its replies; others’ comments stay put', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await post(tx, 'c-root', ANNA)).toBeNull();
+      await as(MIKE);
+      expect(await post(tx, 'c-reply', MIKE, { thread: 'c-root' })).toBeNull();
+      await as(ANNA);
+      await tx.query(`delete from public.comments where id = 'c-reply'`); // not hers: RLS hides it from the delete
+      await as('postgres');
+      expect(await rows(tx, `select id from public.comments where id = 'c-reply'`)).toHaveLength(1);
+      await as(ANNA);
+      await tx.query(`delete from public.comments where id = 'c-root'`);
+      await as('postgres');
+      expect(await rows(tx, `select id from public.comments where id in ('c-root', 'c-reply')`)).toHaveLength(0);
+    }));
+});

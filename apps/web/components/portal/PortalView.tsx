@@ -3,18 +3,19 @@
 // access functions in @nineacre/db, so it can only ever contain published Versions. Studio's
 // "Client preview" renders this same component with `embedded`, viewing as a client user.
 import Image from 'next/image';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useActiveInView, useWidth } from '@/lib/hooks';
-import { ArrowsLeftRight, CaretDown, Check, SidebarSimple, SignOut, ChatCircle } from '@phosphor-icons/react';
+import { ArrowsLeftRight, CaretDown, Check, SidebarSimple, SignOut } from '@phosphor-icons/react';
 import {
-  addComment, canDecideReviews, clientActivity, clientElements, clientComments, clientPages, clientReviews, decideReview, projectsFor, userById,
+  canDecideReviews, clientActivity, clientElements, clientPages, clientReviews, decideReview, projectsFor, userById,
   type ClientPage, type ReviewStatus, type User,
 } from '@nineacre/db';
 import { pageIcon } from '@/components/icons';
-import { Avatar, Eyebrow, cx, field } from '@/components/ui';
+import { Avatar, Eyebrow, cx } from '@/components/ui';
+import { CommentSurface, type CommentLayout } from './Comments';
 import { act, now, useDB } from '@/lib/store';
 import * as ops from '@/lib/ops';
-import { firstName, shortDate, when } from '@/lib/format';
+import { firstName, shortDate } from '@/lib/format';
 import { BlockView, Card, HeroBlock, ActivityBlock, TeamBlock, ReviewCards, type BlockCtx } from '@/components/blocks/blocks';
 
 export { useWidth } from '@/lib/hooks';
@@ -28,9 +29,13 @@ export interface PortalProps {
   onSignOut?: () => void;
   /** Rendered inside Studio's Client preview frame. */
   embedded?: boolean;
+  /** Who writes comments, when not the viewer (Studio's Client preview posts as the studio user). */
+  actor?: User;
+  /** Open this comment thread (the studio email's link). */
+  thread?: string;
 }
 
-export function PortalView({ viewer, projectId, slug, navigate, switchProject, onSignOut, embedded }: PortalProps) {
+export function PortalView({ viewer, projectId, slug, navigate, switchProject, onSignOut, embedded, actor, thread }: PortalProps) {
   const db = useDB();
   const vw = useWidth();
   // Read the saved collapsed state on first render (client-only), so the sidebar never
@@ -87,6 +92,11 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
     }
     return cur.blocks.map((b) => <BlockView key={b.id} b={b} ctx={ctx} />);
   })();
+
+  // Inline comments on content pages (not the Overview or Reviews dashboards). The rail sits
+  // beside the page when there's room; otherwise it's a drawer, or a sheet on phones.
+  const commentable = !!cur && cur.slug !== 'overview' && !cur.blocks.some((b) => b.type === 'hero' || b.type === 'review');
+  const commentLayout: CommentLayout = vw < 640 ? 'sheet' : !embedded && vw >= 1360 ? 'rail' : 'drawer';
 
   const title = !cur ? project.name : cur.slug === 'overview' ? `Welcome back, ${firstName(viewer.name).replace('Dr. ', '')}.` : cur.blocks[0]?.type === 'readout' ? cur.blocks[0].title : cur.label;
   const meta = cur ? [...(cur.meta ?? []), `Updated ${shortDate(cur.publishedAt)}`] : [];
@@ -208,38 +218,13 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
             {cur?.intro && cur.slug !== 'overview' && <p className="max-w-[62ch] text-[15.5px] leading-[1.65] text-[#5A6873] text-pretty">{cur.intro}</p>}
             {cur && cur.slug !== 'overview' && <div className="flex flex-wrap gap-x-[18px] gap-y-1.5 pt-1 text-[12.5px] text-fg-subtle">{meta.map((m) => <span key={m}>{m}</span>)}</div>}
           </header>
-          <div className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>
-          {cur && cur.slug !== 'overview' && <Comments db={db} viewer={viewer} projectId={projectId} page={cur} />}
+          {commentable ? (
+            <CommentSurface key={cur.id} db={db} viewer={viewer} actor={actor ?? viewer} page={cur} projectId={projectId} layout={commentLayout} initialThread={thread}>
+              <div className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>
+            </CommentSurface>
+          ) : <div className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>}
         </div>
       </main>
     </div>
-  );
-}
-
-function Comments({ db, viewer, projectId, page }: { db: ReturnType<typeof useDB>; viewer: User; projectId: string; page: ClientPage }): ReactNode {
-  const [body, setBody] = useState('');
-  const list = clientComments(db, viewer, projectId, page.id);
-  const post = () => { if (act((d) => addComment(d, { projectId, pageId: page.id, authorId: viewer.id, body, visibility: 'client', now: now() }), 'Comment posted', ops.addComment)) setBody(''); };
-  return (
-    <section className="flex max-w-[760px] flex-col gap-3 rounded-lg bg-white p-5 shadow-soft md:px-6">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="flex items-center gap-2 text-sm font-semibold"><ChatCircle size={16} />Comments</span>
-        <span className="text-xs text-fg-subtle">Shared with your team and Nine Acre</span>
-      </div>
-      {list.map((c) => {
-        const a = userById(db, c.authorId);
-        return (
-          <div key={c.id} className="flex gap-3 border-t border-line pt-3">
-            {a && <Avatar user={a} size={28} />}
-            <div className="flex min-w-0 flex-col gap-0.5"><span className="text-[12.5px]"><strong className="font-semibold">{a?.name}</strong> <span className="text-fg-subtle">· {when(c.createdAt)}</span></span><span className="text-[13.5px] leading-[1.55] text-fg-2">{c.body}</span></div>
-          </div>
-        );
-      })}
-      <div className="flex gap-2">
-        <input value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && post()} placeholder={`Comment on ${page.label}…`}
-          className={cx(field, 'min-w-0 flex-1')} />
-        <button type="button" onClick={post} disabled={!body.trim()} className="rounded-[10px] bg-ink px-4 text-[13px] font-medium text-white disabled:bg-line-control">Post</button>
-      </div>
-    </section>
   );
 }

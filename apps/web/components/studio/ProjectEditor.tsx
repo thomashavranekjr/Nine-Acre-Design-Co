@@ -22,8 +22,11 @@ import { firstName, plural, when } from '@/lib/format';
 
 export type Mode = 'edit' | 'preview' | 'time';
 
-export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, wide, xl }: {
+export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, wide, xl, thread, openThread }: {
   db: DB; user: User; project: Project; page: Page; mode: Mode; setMode: (m: Mode) => void; goPage: (slug: string) => void; wide: boolean; xl: boolean;
+  /** A client comment thread to open in Client preview (from the studio's comment email). */
+  thread?: string;
+  openThread: (id: string) => void;
 }) {
   const [pubOpen, setPubOpen] = useState(false);
   const [accOpen, setAccOpen] = useState(false);
@@ -75,8 +78,8 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
         </div>
       )}
 
-      {mode === 'edit' && <EditView db={db} user={user} project={project} page={page} xl={xl} preview={() => setMode('preview')} />}
-      {mode === 'preview' && <PreviewView db={db} project={project} page={page} goPage={goPage} />}
+      {mode === 'edit' && <EditView db={db} user={user} project={project} page={page} xl={xl} preview={() => setMode('preview')} openThread={openThread} />}
+      {mode === 'preview' && <PreviewView db={db} user={user} project={project} page={page} goPage={goPage} thread={thread} />}
       {mode === 'time' && <TimeView db={db} user={user} project={project} xl={xl} />}
 
       {pubOpen && <PublishModal db={db} user={user} project={project} onClose={() => setPubOpen(false)} />}
@@ -96,7 +99,7 @@ const BANNER: Partial<Record<ReturnType<typeof pageStatus>, [string, string]>> =
   internal: ['Internal only. This page is never shown to client accounts, even after publishing.', 'bg-ink text-frost'],
 };
 
-function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User; project: Project; page: Page; xl: boolean; preview: () => void }) {
+function EditView({ db, user, project, page, xl, preview, openThread }: { db: DB; user: User; project: Project; page: Page; xl: boolean; preview: () => void; openThread: (id: string) => void }) {
   const [addOpen, setAddOpen] = useState(false);
   const [note, setNote] = useState('');
   const addRef = useRef<HTMLDivElement>(null);
@@ -104,7 +107,12 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
   const editor = userById(db, page.draft.updatedBy);
   const banner = BANNER[s];
   const notes = db.comments.filter((c) => c.pageId === page.id && c.visibility === 'team');
-  const clientThread = db.comments.filter((c) => c.pageId === page.id && c.visibility === 'client');
+  // Client comment threads: the open ones, newest activity first. Replies count toward their thread.
+  const clientRoots = db.comments.filter((c) => c.pageId === page.id && c.visibility === 'client' && !c.threadId);
+  const repliesTo = (id: string) => db.comments.filter((c) => c.threadId === id);
+  const lastAt = (id: string) => [db.comments.find((c) => c.id === id)!, ...repliesTo(id)].map((c) => c.createdAt).sort().at(-1)!;
+  const openThreads = clientRoots.filter((c) => !c.resolvedAt).sort((a, b) => lastAt(b.id).localeCompare(lastAt(a.id)));
+  const resolvedThreads = clientRoots.length - openThreads.length;
   const t = now();
   useEffect(() => {
     if (!addOpen) return;
@@ -206,9 +214,21 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
           </div>
         </Section>
 
-        {clientThread.length > 0 && (
-          <Section title="Client comments" aside="From the portal">
-            {clientThread.map((c) => { const a = userById(db, c.authorId); return <NoteRow key={c.id} user={a} body={c.body} at={c.createdAt} />; })}
+        {clientRoots.length > 0 && (
+          <Section title="Client comments" aside={`${openThreads.length} open`}>
+            {openThreads.map((c) => {
+              const n = repliesTo(c.id).length, a = c.anchor;
+              const on = !a ? 'Whole page' : a.kind === 'text' ? `“${a.quote.exact}”` : a.kind === 'pin' ? `Pin on ${a.item}` : a.kind === 'item' ? a.item : 'A section';
+              return (
+                <button key={c.id} type="button" onClick={() => openThread(c.id)} className="-mx-2 flex flex-col gap-1 rounded-md px-2 py-2 text-left transition-colors hover:bg-wash">
+                  <span className="truncate text-[11.5px] text-fg-subtle">{on}</span>
+                  <NoteRow user={userById(db, c.authorId)} body={c.body} at={lastAt(c.id)} />
+                  {n > 0 && <span className="pl-[34px] text-[11.5px] font-medium text-primary">{plural(n, 'reply')}</span>}
+                </button>
+              );
+            })}
+            {!openThreads.length && <span className="py-1 text-xs text-fg-subtle">All caught up.</span>}
+            {resolvedThreads > 0 && <span className="pt-1 text-xs text-fg-subtle">{plural(resolvedThreads, 'resolved thread')} · see them in Client preview</span>}
           </Section>
         )}
 
@@ -279,7 +299,7 @@ const NoteRow = ({ user, body, at }: { user?: User; body: string; at: string }) 
 
 // ---- Client preview (spec §6) ------------------------------------------------------------
 
-function PreviewView({ db, project, page, goPage }: { db: DB; project: Project; page: Page; goPage: (slug: string) => void }) {
+function PreviewView({ db, user, project, page, goPage, thread }: { db: DB; user: User; project: Project; page: Page; goPage: (slug: string) => void; thread?: string }) {
   const people = clientMembers(db, project.id).filter((x) => !x.m.pending).map((x) => x.u);
   const [asId, setAsId] = useState(people[0]?.id);
   const viewer = people.find((p) => p.id === asId) ?? people[0];
@@ -302,7 +322,7 @@ function PreviewView({ db, project, page, goPage }: { db: DB; project: Project; 
         </div>
       )}
       <div className="overflow-hidden rounded-lg shadow-panel">
-        <PortalView embedded viewer={viewer} projectId={project.id} slug={visible ? page.slug : 'overview'} navigate={goPage} />
+        <PortalView embedded viewer={viewer} actor={user} thread={thread} projectId={project.id} slug={visible ? page.slug : 'overview'} navigate={goPage} />
       </div>
     </section>
   );

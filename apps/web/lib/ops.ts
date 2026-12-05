@@ -63,11 +63,30 @@ export const decideReview = (reviewId: ID, status: ReviewStatus): Remote => asyn
   ok(await sb.rpc('decide_review', { p_review: reviewId, p_status: status }));
 };
 
-/** Comments and team notes. Client comments add their own activity line on the server. */
+/**
+ * Comments and team notes. Client comments add their own activity line on the server, and the
+ * studio team gets an email (app/api/comments/[id]/email). The email is best-effort: the comment
+ * is saved either way, and the client isn't told about the studio's mail.
+ */
 export const addComment: Remote = async (sb, next, prev) => {
   for (const c of added(next.comments, prev.comments)) {
-    ok(await sb.from('comments').insert({ id: c.id, project_id: c.projectId, page_id: c.pageId, author_id: c.authorId, body: c.body, visibility: c.visibility }));
+    ok(await sb.from('comments').insert({
+      id: c.id, project_id: c.projectId, page_id: c.pageId, author_id: c.authorId, body: c.body, visibility: c.visibility,
+      thread_id: c.threadId ?? null, anchor: c.anchor ?? null, version: c.version ?? null,
+    }));
+    const author = next.users.find((u) => u.id === c.authorId);
+    if (c.visibility === 'client' && author?.kind !== 'studio') {
+      await fetch(`/api/comments/${c.id}/email`, { method: 'POST' }).catch(() => null);
+    }
   }
+};
+
+export const deleteComment = (id: ID): Remote => async (sb) => {
+  ok(await sb.from('comments').delete().eq('id', id));
+};
+
+export const setThreadResolved = (id: ID, resolved: boolean): Remote => async (sb) => {
+  ok(await sb.rpc('set_thread_resolved', { p_thread: id, p_resolved: resolved }));
 };
 
 export const logTime: Remote = async (sb, next, prev) => {

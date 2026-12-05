@@ -19,6 +19,8 @@ export const colors = {
     blue: '#EAF1F6', 'blue-fg': '#2F5F7E', amber: '#FBEFD9', 'amber-fg': '#8A5A0B',
     green: '#E3F1EA', 'green-fg': '#23704B', red: '#F7E3E1', 'red-fg': '#A23B2C', gray: '#EEF1F3', 'gray-fg': '#4A5763',
   },
+  // Inline comment highlights in the portal: resting, and the thread being read or written.
+  mark: { DEFAULT: '#F8EBC8', active: '#F1D387', pin: '#E0A93B' },
   status: {
     published: '#3F9B6E',
     changes: '#E0B25A',
@@ -41,6 +43,8 @@ export const shadows = {
   ring: '0 0 0 1px rgba(34,49,61,.08)',
   thumb: '0 1px 2px rgba(34,49,61,.14), 0 0 0 .5px rgba(34,49,61,.06)',
   knob: '0 1px 2px rgba(28,41,51,.25)',
+  // The comment thread being read or written (border in mark.pin).
+  thread: '0 0 0 1.5px #E0A93B, 0 10px 28px -14px rgba(34,49,61,.35)',
   chip: '0 0 0 1px rgba(34,49,61,.08), 0 2px 6px -2px rgba(34,49,61,.12)',
   pop: '0 0 0 1px rgba(34,49,61,.08), 0 24px 48px -20px rgba(34,49,61,.35)',
   panel: '0 0 0 1px rgba(34,49,61,.06), 0 2px 4px rgba(34,49,61,.04), 0 24px 48px -16px rgba(34,49,61,.16)',
