@@ -1,7 +1,8 @@
 // Row-level security, tested against the real migrations (supabase/migrations) with real
 // session claims. Mirrors access.test.ts: everything a client must never see or do is tried here.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { clientComments, clientPages, clientReviews } from './access';
+import { clientComments, clientElements, clientPages, clientReviews } from './access';
+import { designTokens, resolveBlocks } from './elements';
 import { loadDB, uuidFor } from './remote';
 import { createProject } from './mutations';
 import { seed, SEED_NOW } from './seed';
@@ -340,5 +341,121 @@ describe('creating projects', () => {
       expect(await create(tx, 'acme', {}, page({ blocks: {} }))).toMatch(/must be a list/);
       expect(await create(tx, 'acme', {}, OVERVIEW, [])).toMatch(/named phases/);
       expect(await rows(tx, `select id from public.projects where id = 'acme'`)).toEqual([]);
+    }));
+});
+
+describe('brand elements', () => {
+  const propose = async (tx: Q, name: string, hex: string, key = 'color.primary') =>
+    (await rows<{ id: string }>(tx, `insert into public.brand_elements (project_id, key, kind, name, value) values ('pcs', $1, 'color', $2, $3::jsonb) returning id`,
+      [key, name, JSON.stringify({ hex, role: 'Primary' })]))[0]!.id;
+  const status = async (tx: Q, id: string) => (await rows<{ status: string }>(tx, `select status from public.brand_elements where id = $1`, [id]))[0]?.status;
+
+  it('go proposed → in review → approved → confirmed, and only confirmed ones reach clients', () =>
+    db.scenario(async (as, tx) => {
+      await as(ANNA);
+      expect(await refused(tx, `insert into public.brand_elements (project_id, key, kind, name, value) values ('pcs', 'color.x', 'color', 'X', '{"hex":"#000000"}')`)).toMatch(/row-level security/);
+      await as(THOMAS);
+      const navy = await propose(tx, 'PCS Navy', '#0F365C');
+      expect(await refused(tx, `insert into public.brand_elements (project_id, key, kind, name, value) values ('pcs', 'color.bad', 'color', 'Bad', '{"hex":"navy"}')`)).toMatch(/check constraint/);
+      expect(await refused(tx, `update public.brand_elements set status = 'confirmed' where id = $1`, [navy])).toMatch(/permission denied/);
+      await as(ANNA);
+      expect(await rows(tx, `select id from public.brand_elements`)).toEqual([]);
+      expect(await refused(tx, `select public.attach_elements('pcs-p2', array[$1])`, [navy])).toMatch(/Only owners and editors/);
+
+      await as(JORDAN);
+      expect(await refused(tx, `select public.attach_elements('cc-n1', array[$1])`, [navy])).toMatch(/Only owners and editors|already been decided/);
+      expect(await refused(tx, `select public.attach_elements('pcs-p2', array[$1])`, [navy])).toBeNull();
+      expect(await status(tx, navy)).toBe('in_review');
+      // Values freeze once they're up for review.
+      await rows(tx, `update public.brand_elements set value = '{"hex":"#000000"}' where id = $1`, [navy]);
+      expect((await rows<{ value: { hex: string } }>(tx, `select value from public.brand_elements where id = $1`, [navy]))[0]!.value.hex).toBe('#0F365C');
+      expect(await refused(tx, `select public.confirm_elements(array[$1])`, [navy])).toMatch(/hasn’t been approved/);
+
+      await as(MIKE);
+      expect(await refused(tx, `select public.decide_review('pcs-p2', 'approved')`)).toBeNull();
+      expect(await status(tx, navy)).toBeUndefined(); // approved, not yet confirmed: still hidden from clients
+      expect(await refused(tx, `select public.confirm_elements(array[$1])`, [navy])).toMatch(/Only owners and editors/);
+      await as(JORDAN);
+      expect(await status(tx, navy)).toBe('approved');
+      expect(await refused(tx, `select public.confirm_elements(array[$1])`, [navy])).toBeNull();
+
+      await as(ANNA);
+      expect(await status(tx, navy)).toBe('confirmed');
+      const d = await loadDB(reader(tx));
+      expect(clientElements(d, user(d, ANNA), 'pcs').map((e) => [e.name, e.value.hex])).toEqual([['PCS Navy', '#0F365C']]);
+      expect(designTokens(d.elements, 'pcs').json).toContain('"$value": "#0F365C"');
+      await as(DANA);
+      expect(await rows(tx, `select id from public.brand_elements`)).toEqual([]);
+    }));
+
+  it('confirming a new value supersedes the old one, which is kept as history', () =>
+    db.scenario(async (as, tx) => {
+      const through = async (id: string) => {
+        await as(THOMAS); await rows(tx, `select public.attach_elements('pcs-p2', array[$1])`, [id]);
+        await as(MIKE); await rows(tx, `select public.decide_review('pcs-p2', 'approved')`);
+        await as(THOMAS); await rows(tx, `select public.confirm_elements(array[$1])`, [id]);
+        await as(MIKE); await rows(tx, `select public.decide_review('pcs-p2', 'open')`);
+      };
+      await as(THOMAS);
+      const v1 = await propose(tx, 'PCS Navy', '#0F365C');
+      await through(v1);
+      await as(THOMAS);
+      const v2 = await propose(tx, 'PCS Navy', '#123E6A');
+      await through(v2);
+      await as(ANNA);
+      const all = await rows<{ id: string; status: string; supersedes: string | null }>(tx, `select id, status, supersedes from public.brand_elements order by status desc`);
+      expect(all).toEqual([{ id: v1, status: 'superseded', supersedes: null }, { id: v2, status: 'confirmed', supersedes: v1 }]);
+      await as(THOMAS);
+      expect((await rows(tx, `select * from public.audit_log where action = 'element.confirm'`)).length).toBe(2);
+    }));
+
+  it('changes requested sends elements back to proposed', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const gold = await propose(tx, 'PCS Gold', '#D4B038', 'color.secondary');
+      await rows(tx, `select public.attach_elements('pcs-p2', array[$1])`, [gold]);
+      await as(MIKE);
+      await rows(tx, `select public.decide_review('pcs-p2', 'changes')`);
+      await as(THOMAS);
+      expect(await rows(tx, `select status, review_id from public.brand_elements where id = $1`, [gold])).toEqual([{ status: 'proposed', review_id: null }]);
+      expect(await refused(tx, `delete from public.brand_elements where id = $1`, [gold])).toBeNull();
+    }));
+
+  it('blocks referencing elements resolve on save, follow confirmations, and freeze on publish', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const v1 = await propose(tx, 'PCS Navy', '#0F365C');
+      const block = { id: 'bpal', type: 'palette', title: 'Palette', sub: '1 color', v: 1, props: { items: [], elementIds: [v1, 'missing'] } };
+      await rows(tx, `update public.page_drafts set blocks = $1::jsonb where page_id = 'pcs-type'`, [JSON.stringify([block])]);
+      const draft = async () => (await rows<{ blocks: { props: { elements: { id: string; value: { hex: string } }[] } }[] }>(tx, `select blocks from public.page_drafts where page_id = 'pcs-type'`))[0]!.blocks;
+      expect((await draft())[0]!.props.elements).toEqual([{ id: v1, key: 'color.primary', kind: 'color', name: 'PCS Navy', value: { hex: '#0F365C', role: 'Primary' } }]);
+      // The app's resolver gives the same answer as the database's.
+      const d0 = await loadDB(reader(tx));
+      expect(resolveBlocks([block as never], d0.elements, 'pcs')).toEqual(await draft());
+
+      // Editing the proposal re-resolves the draft.
+      await rows(tx, `update public.brand_elements set value = '{"hex":"#0E3459","role":"Primary"}' where id = $1`, [v1]);
+      expect((await draft())[0]!.props.elements[0]!.value.hex).toBe('#0E3459');
+
+      // Once v1 is confirmed and then superseded by v2, the same block shows v2.
+      for (const id of [v1]) {
+        await rows(tx, `select public.attach_elements('pcs-p2', array[$1])`, [id]);
+        await as(MIKE); await rows(tx, `select public.decide_review('pcs-p2', 'approved')`);
+        await as(THOMAS); await rows(tx, `select public.confirm_elements(array[$1])`, [id]);
+      }
+      await rows(tx, `select public.publish_pages('pcs', array['pcs-type'])`);
+      await as(MIKE); await rows(tx, `select public.decide_review('pcs-p2', 'open')`);
+      await as(THOMAS);
+      const v2 = await propose(tx, 'PCS Navy', '#123E6A');
+      await rows(tx, `select public.attach_elements('pcs-p2', array[$1])`, [v2]);
+      await as(MIKE); await rows(tx, `select public.decide_review('pcs-p2', 'approved')`);
+      await as(THOMAS); await rows(tx, `select public.confirm_elements(array[$1])`, [v2]);
+      expect((await draft())[0]!.props.elements.map((e) => [e.id, e.value.hex])).toEqual([[v2, '#123E6A']]);
+
+      // The published version kept v1's value; the page now shows unpublished changes.
+      const d = await loadDB(reader(tx));
+      const page = d.pages.find((p) => p.id === 'pcs-type')!;
+      expect((page.versions.at(-1)!.blocks[0]!.props.elements as { value: { hex: string } }[])[0]!.value.hex).toBe('#0E3459');
+      expect(pageStatus(page)).toBe('changes');
     }));
 });

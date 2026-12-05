@@ -160,7 +160,7 @@ BrandElement (projectId, key, kind: color | type | logo | voice | asset | patter
               value (JSON, schema per kind), status: proposed | in-review | confirmed | superseded,
               supersedes?, sourceReviewId?, confirmedBy?, confirmedAt?)
 ```
-- **Lifecycle:** explorations create `proposed` elements. Attaching them to a ReviewItem makes them `in-review`. When that review is **approved**, they become `confirmed` in the same transaction as `decideReview`. Confirming a new element with the same `key` marks the old one `superseded`.
+- **Lifecycle:** explorations create `proposed` elements. Attaching them to a ReviewItem makes them `in-review`. When that review is **approved**, they become `approved` in the same transaction as `decideReview`; an Owner or Editor then **confirms** them in Studio (decided 2026-12-05, see A9). "Changes requested" returns them to `proposed`. Confirming a new element with the same `key` marks the old one `superseded`.
 - **Brand portal blocks reference elements by ID**: e.g. a Palette block holds `elementIds[]`, not hex values. The renderer resolves confirmed values when the Version is snapshotted. Publish freezes the resolved values into the Version, so published history stays exact.
 - When elements change, the brand portal space shows "unpublished changes" (§4), so the Editor republishes. Nothing goes live without publishing.
 - Color values still come from `packages/color` (CLAUDE.md rule).
@@ -198,4 +198,4 @@ Exports work **per space** (normally the brand portal). Studio keeps the source,
 ## A9. Open decisions
 - May Viewers comment? (A2 vs §2)
 - Default export host for the sign-in gate (Cloudflare Access vs per-client choice)?
-- Does approving a review always confirm its elements, or does the Editor confirm afterwards?
+- ~~Does approving a review always confirm its elements, or does the Editor confirm afterwards?~~ Decided 2026-12-05: the Editor confirms afterwards (A5).

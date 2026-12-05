@@ -6,6 +6,7 @@
 // internal pages, unpublished edits or team notes. access.test.ts tries to break this.
 import { latestVersion, pageStatus } from './status';
 import type { Activity, Block, Comment, DB, ID, Page, Project, ReviewItem, User } from './types';
+import type { BrandElement } from './elements';
 
 export class AccessDenied extends Error {}
 
@@ -75,6 +76,12 @@ const pageIsClientVisible = (db: DB, pageId: ID) => {
 export function clientReviews(db: DB, user: User, projectId: ID): ReviewItem[] {
   assertClientAccess(db, user, projectId);
   return db.reviews.filter((r) => r.projectId === projectId && pageIsClientVisible(db, r.pageId));
+}
+
+/** Confirmed brand elements (the design-tokens download). Proposals and history stay in Studio. */
+export function clientElements(db: DB, user: User, projectId: ID): BrandElement[] {
+  assertClientAccess(db, user, projectId);
+  return db.elements.filter((e) => e.projectId === projectId && e.status === 'confirmed');
 }
 
 export function clientComments(db: DB, user: User, projectId: ID, pageId: ID): Comment[] {

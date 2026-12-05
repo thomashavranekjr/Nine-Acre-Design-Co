@@ -2,6 +2,7 @@
 // in the browser; later they become server actions running in a transaction.
 import { BLOCKS, newBlock, templateById, templateFor } from '@nineacre/blocks';
 import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, userById } from './access';
+import { moveReviewElements } from './elements';
 import { latestVersion, pageStatus } from './status';
 import type { Block, BlockType, ClientRole, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
 
@@ -12,6 +13,8 @@ export const shortName = (u: User) => (u.name.startsWith('Dr.') ? 'Dr. ' + u.nam
 function paletteSwatches(props: Record<string, unknown>): string[] {
   const themes = props.themes as { colors: { key: string; hex: string }[]; core: { blue: string; gold: string } }[] | undefined;
   if (themes) return themes.flatMap((t) => [t.core.blue, t.core.gold].map((k) => t.colors.find((c) => c.key === k)?.hex ?? '')).filter(Boolean).slice(0, 10);
+  const elements = props.elements as { kind: string; value: { hex?: string } }[] | undefined;
+  if (elements) return elements.filter((e) => e.kind === 'color' && e.value.hex).map((e) => e.value.hex!).slice(0, 10);
   return ((props.items as [string, string, string][]) ?? []).map((i) => i[1]);
 }
 
@@ -272,6 +275,7 @@ export function decideReview(db: DB, reviewId: ID, status: ReviewStatus, by: ID,
   rr.status = status;
   rr.decidedBy = status === 'open' ? undefined : by;
   rr.decidedAt = status === 'open' ? undefined : now;
+  moveReviewElements(next, reviewId, status);
   if (status !== 'open') {
     next.activity.push({ id: uid('act'), projectId: r.projectId, actorId: by, createdAt: now, audience: 'client', text: `${shortName(user)} ${status === 'approved' ? 'approved' : 'requested changes on'} ${r.title}` });
   }

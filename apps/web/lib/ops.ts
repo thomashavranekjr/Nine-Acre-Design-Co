@@ -103,3 +103,24 @@ export const createProject = (projectId: ID, template: string): Remote => async 
     p_template: template,
   }));
 };
+
+// ---- Brand elements (Addendum A5) ---------------------------------------------------------
+
+/** New proposals. The database re-resolves drafts that show elements when they change. */
+export const proposeElements: Remote = async (sb, next, prev) => {
+  for (const e of added(next.elements, prev.elements)) {
+    ok(await sb.from('brand_elements').insert({ id: e.id, project_id: e.projectId, key: e.key, kind: e.kind, name: e.name, value: e.value }));
+  }
+};
+
+export const deleteElement = (id: ID): Remote => async (sb) => {
+  ok(await sb.from('brand_elements').delete().eq('id', id));
+};
+
+export const attachElements = (reviewId: ID, ids: ID[]): Remote => async (sb) => {
+  ok(await sb.rpc('attach_elements', { p_review: reviewId, p_ids: ids }));
+};
+
+export const confirmElements = (ids: ID[]): Remote => async (sb) => {
+  ok(await sb.rpc('confirm_elements', { p_ids: ids }));
+};
