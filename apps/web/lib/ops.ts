@@ -71,8 +71,32 @@ export const deleteTime = (id: ID): Remote => async (sb) => {
   ok(await sb.from('time_entries').delete().eq('id', id));
 };
 
-/** Invitations become memberships when the person first signs in (see claim_invitations). */
+/**
+ * Invitations become memberships when the person first signs in (see claim_invitations).
+ * After saving, the server emails the invite (app/api/invitations/[id]/email). If that fails
+ * the invitation still stands, and the toast says the email didn't go.
+ */
 export const invite = (projectId: ID, email: string, role: ClientRole): Remote => async (sb) => {
   const { data } = await sb.auth.getUser();
-  ok(await sb.from('invitations').insert({ project_id: projectId, email: email.trim().toLowerCase(), role: ROLE_TO_SQL[role], invited_by: data.user?.id }));
+  const id = crypto.randomUUID();
+  ok(await sb.from('invitations').insert({ id, project_id: projectId, email: email.trim().toLowerCase(), role: ROLE_TO_SQL[role], invited_by: data.user?.id }));
+  const res = await fetch(`/api/invitations/${id}/email`, { method: 'POST' }).catch(() => null);
+  if (!res?.ok) {
+    const why = await res?.json().then((j: { error?: string }) => j.error).catch(() => null);
+    return `Invite saved, but the email wasn’t sent${why ? `: ${why}` : ''}`;
+  }
+};
+
+/** New project (Studio dashboard): one database call creates the org, project, space and Overview page. */
+export const createProject = (projectId: ID): Remote => async (sb, next, prev) => {
+  const p = next.projects.find((x) => x.id === projectId);
+  if (!p) throw new Error('Project not found');
+  const newOrg = p.orgId && !prev.orgs.some((o) => o.id === p.orgId) ? next.orgs.find((o) => o.id === p.orgId) : undefined;
+  ok(await sb.rpc('create_project', {
+    p_id: p.id, p_name: p.name, p_short: p.short, p_mono: p.mono, p_accent: p.accent, p_engagement: p.engagement,
+    p_org_id: p.orgId ?? null,
+    p_new_org_name: newOrg?.name ?? null,
+    p_new_org_domains: newOrg?.emailDomains ?? [],
+    p_overview_blocks: next.pages.find((x) => x.id === p.id + '-overview')?.draft.blocks ?? [],
+  }));
 };

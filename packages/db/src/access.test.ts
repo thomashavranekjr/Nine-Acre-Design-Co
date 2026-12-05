@@ -1,7 +1,7 @@
 // Tries to read what a client must never see, with a client "token" (the client user).
 import { describe, expect, it } from 'vitest';
 import {
-  AccessDenied, addComment, addBlock, clientComments, clientPages, clientReviews, decideReview,
+  AccessDenied, addComment, addBlock, cleanDomains, clientComments, createProject, clientPages, clientReviews, decideReview,
   pageStatus, publish, republish, seed, setVisibility,
 } from './index';
 
@@ -105,5 +105,21 @@ describe('activity lines', () => {
   it('names people the way the design does', () => {
     const db = addComment(db0, { projectId: 'pcs', pageId: 'pcs-color', authorId: 'mm', body: 'Looks good', visibility: 'client', now: NOW });
     expect(db.activity.at(-1)!.text).toBe('Dr. McDonald commented on Color');
+  });
+});
+
+describe('creating projects', () => {
+  const input = { id: 'Acme Rebrand', name: 'Acme Rebrand', short: 'Acme', engagement: 'Brand Identity & Strategy', accent: '#44799A',
+    org: { create: { id: 'acme-org', name: 'Acme Inc.', emailDomains: cleanDomains('@Acme.com, acme.co.uk junk') } } };
+
+  it('makes the project, its org and an Overview page; owners only', () => {
+    const { db, projectId } = createProject(db0, input, 'th', NOW);
+    expect(projectId).toBe('acme-rebrand');
+    expect(db.orgs.find((o) => o.id === 'acme-org')!.emailDomains).toEqual(['acme.com', 'acme.co.uk']);
+    expect(db.projects.find((p) => p.id === projectId)).toMatchObject({ kind: 'Client', orgId: 'acme-org', mono: 'AC' });
+    expect(pageStatus(page(db, 'acme-rebrand-overview'))).toBe('draft');
+    expect(() => createProject(db0, input, 'js', NOW)).toThrow(AccessDenied); // editor
+    expect(() => createProject(db0, input, 'ar', NOW)).toThrow(AccessDenied); // client
+    expect(() => createProject(db0, { ...input, id: 'pcs' }, 'th', NOW)).toThrow(/already exists/);
   });
 });

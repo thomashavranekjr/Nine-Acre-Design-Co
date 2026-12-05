@@ -266,3 +266,44 @@ describe('invitations', () => {
       expect(d.pages.some((p) => p.slug === 'type')).toBe(false);
     }));
 });
+
+describe('creating projects', () => {
+  const create = (tx: Q, id: string, org: { id?: string; newName?: string; domains?: string[] } = {}) =>
+    refused(tx, `select public.create_project($1, 'Acme Rebrand', 'Acme', 'AC', '#44799A', 'Brand Identity & Strategy', $2, $3, $4)`,
+      [id, org.id ?? null, org.newName ?? null, org.domains ?? []]);
+
+  it('only owners can create, and a new client org comes with it', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      expect(await create(tx, 'acme', { id: 'acme-org', newName: 'Acme Inc.', domains: ['acme.com'] })).toMatch(/Only owners/);
+      await as(ANNA);
+      expect(await create(tx, 'acme', { id: 'acme-org', newName: 'Acme Inc.', domains: ['acme.com'] })).toMatch(/Only owners/);
+      await as(THOMAS);
+      expect(await create(tx, 'acme', { id: 'acme-org', newName: 'Acme Inc.', domains: ['acme.com'] })).toBeNull();
+      const d = await loadDB(reader(tx));
+      const p = d.projects.find((x) => x.id === 'acme')!;
+      expect(p).toMatchObject({ kind: 'Client', orgId: 'acme-org', domain: 'nineacredesign.com/portal/acme' });
+      expect(d.orgs.find((o) => o.id === 'acme-org')!.emailDomains).toEqual(['acme.com']);
+      expect(d.pages.filter((x) => x.projectId === 'acme').map((x) => x.slug)).toEqual(['overview']);
+      expect(pageStatus(d.pages.find((x) => x.id === 'acme-overview')!)).toBe('draft');
+      // Its client admin may invite only the org's domain.
+      await rows(tx, `insert into public.memberships (project_id, user_id, role) values ('acme', $1, 'client_admin')`, [DANA]);
+      await as(DANA);
+      expect(await refused(tx, `insert into public.invitations (project_id, email, role, invited_by) values ('acme', 'cfo@acme.com', 'viewer', $1)`, [DANA])).toBeNull();
+      expect(await refused(tx, `insert into public.invitations (project_id, email, role, invited_by) values ('acme', 'x@gmail.com', 'viewer', $1)`, [DANA])).toMatch(/row-level security/);
+    }));
+
+  it('rejects duplicate ids, bad ids, bad domains and unknown orgs; allows no org', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      expect(await create(tx, 'pcs')).toMatch(/already exists/);
+      expect(await create(tx, 'Bad Id')).toMatch(/lowercase/);
+      expect(await create(tx, 'acme', { id: 'acme-org', newName: 'Acme', domains: ['not a domain'] })).toMatch(/Not an email domain/);
+      expect(await create(tx, 'acme', { id: 'nope' })).toMatch(/No such client/);
+      expect(await create(tx, 'acme', { id: 'pcs-org' })).toBeNull(); // existing org
+      expect(await create(tx, 'side-project')).toBeNull();
+      const [p] = await rows<{ kind: string }>(tx, `select kind from public.projects where id = 'side-project'`);
+      expect(p!.kind).toBe('Nine Acre product');
+      expect((await rows(tx, `select * from public.audit_log where action = 'project.create'`)).length).toBe(2);
+    }));
+});

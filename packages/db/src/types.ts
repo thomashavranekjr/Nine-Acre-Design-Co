@@ -21,6 +21,13 @@ export interface User {
   title?: string;
 }
 
+/** A client organization (Addendum A2). Client admins may invite only its email domains. */
+export interface ClientOrg {
+  id: ID;
+  name: string;
+  emailDomains: string[];
+}
+
 export interface Membership {
   userId: ID;
   role: StudioRole | ClientRole;
@@ -36,6 +43,8 @@ export interface Project {
   accent: string;
   engagement: string;
   kind: 'Client' | 'Nine Acre product';
+  /** The client organization; none for Nine Acre's own products. */
+  orgId?: ID;
   domain: string;
   /** Index into `phases`; phases.length means delivered. */
   phase: number;
@@ -153,8 +162,9 @@ export interface TimeEntry {
 }
 
 export interface DB {
-  version: 2;
+  version: 3;
   users: User[];
+  orgs: ClientOrg[];
   projects: Project[];
   pages: Page[];
   reviews: ReviewItem[];

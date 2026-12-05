@@ -122,6 +122,85 @@ export function addPage(db: DB, projectId: ID, group: string, by: ID, now: strin
   return { db: next, pageId };
 }
 
+// ---- Projects -----------------------------------------------------------------------------
+
+export const ENGAGEMENTS = ['Brand Identity & Strategy', 'Internal Product Development', 'New Product Introduction'] as const;
+const PHASES = ['Discover', 'Define', 'Design', 'Deliver'];
+
+export interface NewProject {
+  /** URL id, e.g. "portersville". Lowercase letters, numbers and dashes. */
+  id: ID;
+  name: string;
+  short: string;
+  engagement: string;
+  accent: string;
+  /** An existing client org, a new one, or none (a Nine Acre product). */
+  org: { existing: ID } | { create: { id: ID; name: string; emailDomains: string[] } } | null;
+}
+
+export const projectIdFrom = (s: string) =>
+  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+
+export const cleanDomains = (raw: string) =>
+  [...new Set(raw.split(/[\s,;]+/).map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))];
+
+/** "Portersville CS" → "PC", "Acme" → "AC". */
+export const monogram = (short: string) => {
+  const words = short.trim().split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words.map((w) => w[0]).join('') : words[0] ?? '').slice(0, 2).toUpperCase();
+};
+
+/** Studio people and their highest role on any project (Owner/Editor are org-wide). */
+function studioStaff(db: DB) {
+  const staff = new Map<ID, 'Owner' | 'Editor'>();
+  for (const p of db.projects) for (const m of p.members) {
+    if (m.role === 'Owner') staff.set(m.userId, 'Owner');
+    else if (m.role === 'Editor' && !staff.has(m.userId)) staff.set(m.userId, 'Editor');
+  }
+  return staff;
+}
+
+/** A new project with its client org (if new) and an Overview page to start from. Owners only. */
+export function createProject(db: DB, input: NewProject, by: ID, now: string): { db: DB; projectId: ID } {
+  requireStudio(db, by);
+  const staff = studioStaff(db);
+  if (staff.get(by) !== 'Owner') throw new AccessDenied('Only owners can create projects');
+  const id = projectIdFrom(input.id);
+  if (id.length < 2) throw new Error('Give the project a name');
+  if (db.projects.some((p) => p.id === id)) throw new Error('A project called “' + id + '” already exists');
+  const name = input.name.trim();
+  if (!name) throw new Error('Give the project a name');
+  const short = input.short.trim() || name;
+
+  const next = clone(db);
+  let orgId: ID | undefined;
+  if (input.org && 'existing' in input.org) {
+    if (!next.orgs.some((o) => o.id === (input.org as { existing: ID }).existing)) throw new Error('No such client');
+    orgId = input.org.existing;
+  } else if (input.org) {
+    const o = input.org.create;
+    if (!o.name.trim()) throw new Error('Name the client organization');
+    next.orgs.push({ id: o.id, name: o.name.trim(), emailDomains: o.emailDomains });
+    orgId = o.id;
+  }
+  next.projects.push({
+    id, name, short, mono: monogram(short), accent: input.accent,
+    engagement: input.engagement, kind: orgId ? 'Client' : 'Nine Acre product', orgId,
+    domain: 'nineacredesign.com/portal/' + id, phase: 0, phases: [...PHASES], phaseState: PHASES[0]!,
+    members: [...staff].map(([userId, role]) => ({ userId, role })),
+    team: [{ userId: by, role: 'Nine Acre' }],
+  });
+  next.pages.push({
+    id: id + '-overview', projectId: id, slug: 'overview', label: 'Overview', group: 'Project', icon: '◎', order: 0,
+    visibility: 'client', requestApproval: false, versions: [],
+    draft: { blocks: [
+      { id: uid('b'), type: 'hero', title: 'Welcome', sub: 'Phase + next steps', props: {} },
+      { id: uid('b'), type: 'team', title: 'Your team', sub: '1 person', props: {} },
+    ], updatedAt: now, updatedBy: by },
+  });
+  return { db: next, projectId: id };
+}
+
 export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: 'Hero', activity: 'Activity', team: 'Team', review: 'Review request', timeline: 'Timeline',
   readout: 'Readout', doc: 'Document', palette: 'Palette', type: 'Type specimen', files: 'Files',
