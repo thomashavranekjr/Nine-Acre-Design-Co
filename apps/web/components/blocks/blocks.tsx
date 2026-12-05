@@ -2,7 +2,7 @@
 // Read-only block renderers (the portal's "external renderer", spec §1). Studio's Client
 // preview renders these same components, so the preview is exactly what clients get.
 import { useState, type ReactNode } from 'react';
-import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, Play } from '@phosphor-icons/react';
+import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, MonitorPlay, Play } from '@phosphor-icons/react';
 import { colors } from '@nineacre/ui/tokens';
 import { readBlock, type BlockType, type PropsOf } from '@nineacre/blocks';
 import { designTokens, type Activity, type Block, type BrandElement, type Project, type ReviewItem, type ReviewStatus, type User } from '@nineacre/db';
@@ -13,6 +13,7 @@ import { downloadText } from '@/lib/download';
 import { ColorReadout } from './ColorReadout';
 import { LanguageReadout } from './LanguageReadout';
 import { PaletteExploration } from './PaletteExploration';
+import { FileViewer } from './FileViewer';
 
 export interface BlockCtx {
   project: Project;
@@ -338,6 +339,7 @@ const RENDER: { [T in BlockType]: Render<T> | null } = {
   palette: (p, b, ctx) => (p.themes ? <PaletteExploration b={b} themes={p.themes} intro={p.intro} wide={ctx.wide} /> : <Palette b={b} p={p} ctx={ctx} />),
   type: (p) => <TypeSpecimen p={p} />,
   files: (p, b) => <Files b={b} p={p} />,
+  viewer: (p, b) => (p.file ? <FileViewer file={p.file} title={b.title} /> : <Placeholder b={b} icon={<MonitorPlay size={18} />} />),
   timeline: (p, b) => <Timeline b={b} p={p} />,
   readout: (p, b, ctx) =>
     p.variant === 'color' ? <ColorReadout wide={ctx.wide} />

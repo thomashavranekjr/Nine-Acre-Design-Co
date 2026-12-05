@@ -51,7 +51,7 @@ describe('block registry', () => {
   it('keeps the Add block menu as it was', () => {
     expect(addableBlocks('any').map((d) => [d.type, d.blurb])).toEqual([
       ['text', 'Rich text'], ['gallery', 'Images & mockups'], ['palette', 'Color swatches'], ['type', 'Fonts & scale'], ['readout', 'Long-form audit'],
-      ['review', 'Ask for approval'], ['files', 'Downloads'], ['timeline', 'Milestones'], ['embed', 'Figma, Loom, live data'], ['video', 'Walkthroughs'],
+      ['review', 'Ask for approval'], ['files', 'Downloads'], ['viewer', 'PDF or web page, inline'], ['timeline', 'Milestones'], ['embed', 'Figma, Loom, live data'], ['video', 'Walkthroughs'],
     ]);
   });
 });

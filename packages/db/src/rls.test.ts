@@ -459,3 +459,58 @@ describe('brand elements', () => {
       expect(pageStatus(page)).toBe('changes');
     }));
 });
+
+describe('page files (storage)', () => {
+  const put = (tx: Q, name: string) => refused(tx, `insert into storage.objects (bucket_id, name) values ('page-files', $1)`, [name]);
+  const see = async (tx: Q, name: string) => (await rows(tx, `select name from storage.objects where bucket_id = 'page-files' and name = $1`, [name])).length > 0;
+  const showIn = (tx: Q, page: string, path: string) =>
+    rows(tx, `update public.page_drafts set blocks = blocks || jsonb_build_array(jsonb_build_object('id', 'bf', 'type', 'viewer', 'title', 'Proposal', 'sub', 'PDF', 'v', 1, 'props', jsonb_build_object('file', jsonb_build_object('path', $2::text, 'name', 'Proposal.pdf', 'type', 'application/pdf', 'size', 1)))) where page_id = $1`, [page, path]);
+
+  it('the team uploads; a client can open a file only once the page’s published version shows it', () =>
+    db.scenario(async (as, tx) => {
+      const path = 'pcs/pcs-type/f1/Proposal.pdf';
+      await as(ANNA);
+      expect(await put(tx, path)).toMatch(/row-level security/);
+      await as(THOMAS);
+      expect(await put(tx, path)).toBeNull();
+      expect(await see(tx, path)).toBe(true);
+      await showIn(tx, 'pcs-type', path);
+
+      await as(ANNA);
+      expect(await see(tx, path)).toBe(false); // only in a draft
+      await as(THOMAS);
+      await rows(tx, `select public.publish_pages('pcs', array['pcs-type'])`);
+      await as(ANNA);
+      expect(await see(tx, path)).toBe(true);
+      expect(await refused(tx, `delete from storage.objects where name = $1`, [path])).toBeNull();
+      expect(await see(tx, path)).toBe(true); // her delete matched nothing
+      await as(DANA);
+      expect(await see(tx, path)).toBe(false); // another org's client
+
+      // Swapped out of the live version: team-only again.
+      await as(THOMAS);
+      await rows(tx, `update public.page_drafts set blocks = '[]' where page_id = 'pcs-type'`);
+      await rows(tx, `select public.publish_pages('pcs', array['pcs-type'])`);
+      await as(ANNA);
+      expect(await see(tx, path)).toBe(false);
+    }));
+
+  it('internal pages’ files stay team-only, and names must point at a page of that project', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const path = 'pcs/pcs-type/f2/Plan.pdf';
+      expect(await put(tx, path)).toBeNull();
+      await showIn(tx, 'pcs-type', path);
+      await rows(tx, `select public.publish_pages('pcs', array['pcs-type'])`);
+      await rows(tx, `update public.pages set visibility = 'internal' where id = 'pcs-type'`);
+      await as(ANNA);
+      expect(await see(tx, path)).toBe(false);
+
+      await as(THOMAS);
+      expect(await put(tx, 'cc/pcs-type/f3/x.pdf')).toMatch(/row-level security/); // page from another project
+      expect(await put(tx, 'pcs/pcs-type/x.pdf')).toMatch(/row-level security/); // no file id
+      expect(await put(tx, 'pcs/nope/f4/x.pdf')).toMatch(/row-level security/);
+      await as(DANA);
+      expect(await put(tx, 'pcs/pcs-type/f5/x.pdf')).toMatch(/row-level security/);
+    }));
+});

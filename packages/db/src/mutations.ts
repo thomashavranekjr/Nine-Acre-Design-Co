@@ -232,6 +232,19 @@ export function removeBlock(db: DB, pageId: ID, blockId: ID, by: ID, now: string
   });
 }
 
+/** Puts an uploaded file in a File viewer block, named after it ("PCS Proposal", "PDF · 440 KB"). */
+export function setBlockFile(db: DB, pageId: ID, blockId: ID, file: { path: string; name: string; type: 'application/pdf' | 'text/html'; size: number }, by: ID, now: string): DB {
+  return editPage(db, pageId, by, (p) => {
+    const b = p.draft.blocks.find((x) => x.id === blockId);
+    if (!b || b.type !== 'viewer') return;
+    const kb = file.size / 1024;
+    b.props = { ...b.props, file };
+    b.title = file.name.replace(/\.[^.]+$/, '') || file.name;
+    b.sub = `${file.type === 'application/pdf' ? 'PDF' : 'Web page'} · ${kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toFixed(1)} MB`}`;
+    touch(p, by, now);
+  });
+}
+
 export function renamePage(db: DB, pageId: ID, label: string, by: ID, now: string): DB {
   return editPage(db, pageId, by, (p) => {
     p.label = label.trim() || p.label;

@@ -74,6 +74,16 @@ export const files = defineBlock({
   schema: z.object({ /** [name, extension, meta] */ items: z.array(z.tuple([z.string(), z.string(), z.string()])).default([]) }),
 });
 
+/** A file in the page-files bucket, shown inline: a PDF in the browser's viewer, a self-contained
+ *  web page (an interactive deck) in a sandboxed frame. Both offer a download. */
+export const viewer = defineBlock({
+  type: 'viewer', label: 'File viewer', blurb: 'PDF or web page, inline', scope: 'core', version: 1,
+  schema: z.object({
+    /** path: `<project>/<page>/<file id>/<name>` in page-files. Null until a file is uploaded. */
+    file: z.object({ path: z.string(), name: z.string(), type: z.enum(['application/pdf', 'text/html']), size: z.number() }).nullable().default(null),
+  }),
+});
+
 export const gallery = defineBlock({
   type: 'gallery', label: 'Gallery', blurb: 'Images & mockups', scope: 'core', version: 1,
   schema: z.object({
