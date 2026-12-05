@@ -55,3 +55,22 @@ describe('block registry', () => {
     ]);
   });
 });
+
+import { TEMPLATES, templateFor } from './templates';
+describe('project templates', () => {
+  it('use registered block types, unique slugs, and start with Overview', () => {
+    for (const t of TEMPLATES) {
+      expect(t.pages[0]!.slug).toBe('overview');
+      expect(new Set(t.pages.map((p) => p.slug)).size).toBe(t.pages.length);
+      for (const p of t.pages) {
+        expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+        for (const b of p.blocks) expect(Object.keys(BLOCKS)).toContain(b.type);
+      }
+    }
+  });
+  it('default by engagement, falling back to Overview only', () => {
+    expect(templateFor('Brand Identity & Strategy').id).toBe('brand');
+    expect(templateFor('Internal Product Development').phases).toEqual(['Shape', 'Prove', 'Design', 'Build']);
+    expect(templateFor('Something new').id).toBe('blank');
+  });
+});

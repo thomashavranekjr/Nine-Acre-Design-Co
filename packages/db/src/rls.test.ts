@@ -3,6 +3,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { clientComments, clientPages, clientReviews } from './access';
 import { loadDB, uuidFor } from './remote';
+import { createProject } from './mutations';
+import { seed, SEED_NOW } from './seed';
 import { pageStatus } from './status';
 import { createTestDb, refused, rows, type Q } from './testing/pg';
 
@@ -268,9 +270,10 @@ describe('invitations', () => {
 });
 
 describe('creating projects', () => {
-  const create = (tx: Q, id: string, org: { id?: string; newName?: string; domains?: string[] } = {}) =>
-    refused(tx, `select public.create_project($1, 'Acme Rebrand', 'Acme', 'AC', '#44799A', 'Brand Identity & Strategy', $2, $3, $4)`,
-      [id, org.id ?? null, org.newName ?? null, org.domains ?? []]);
+  const OVERVIEW = [{ slug: 'overview', label: 'Overview', group: 'Project', icon: '◎', blocks: [{ id: 'b1', type: 'hero', title: 'Welcome', sub: '', props: {} }] }];
+  const create = (tx: Q, id: string, org: { id?: string; newName?: string; domains?: string[] } = {}, pages: unknown = OVERVIEW, phases?: string[]) =>
+    refused(tx, `select public.create_project($1, 'Acme Rebrand', 'Acme', 'AC', '#44799A', 'Brand Identity & Strategy', $2, $3, $4, coalesce($5::text[], array['Discover','Define','Design','Deliver']), $6::jsonb, 'blank')`,
+      [id, org.id ?? null, org.newName ?? null, org.domains ?? [], phases ?? null, JSON.stringify(pages)]);
 
   it('only owners can create, and a new client org comes with it', () =>
     db.scenario(async (as, tx) => {
@@ -305,5 +308,37 @@ describe('creating projects', () => {
       const [p] = await rows<{ kind: string }>(tx, `select kind from public.projects where id = 'side-project'`);
       expect(p!.kind).toBe('Nine Acre product');
       expect((await rows(tx, `select * from public.audit_log where action = 'project.create'`)).length).toBe(2);
+    }));
+
+  it('starts from a template: its pages in order, phases, internal pages hidden from clients', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const { db: local, template } = createProject(seed(), { id: 'acme', name: 'Acme', short: '', engagement: 'Internal Product Development', accent: '#44799A', org: { existing: 'pcs-org' } }, 'th', SEED_NOW);
+      expect(template).toBe('product');
+      const pages = local.pages.filter((p) => p.projectId === 'acme').map((x) => ({ slug: x.slug, label: x.label, group: x.group, icon: x.icon, visibility: x.visibility, blocks: x.draft.blocks }));
+      expect(await create(tx, 'acme', { id: 'pcs-org' }, pages, ['Shape', 'Prove', 'Design', 'Build'])).toBeNull();
+      const d = await loadDB(reader(tx));
+      expect(d.projects.find((p) => p.id === 'acme')).toMatchObject({ phases: ['Shape', 'Prove', 'Design', 'Build'], phaseState: 'Shape' });
+      const stored = d.pages.filter((p) => p.projectId === 'acme').sort((a, b) => a.order - b.order);
+      expect(stored.map((p) => p.slug)).toEqual(['overview', 'reviews', 'roadmap', 'strategy', 'prototype', 'research', 'files']);
+      expect(stored.map((p) => p.draft.blocks)).toEqual(pages.map((p) => p.blocks));
+      // Template pages are drafts: a client on the org sees none of them until they're published.
+      await rows(tx, `insert into public.memberships (project_id, user_id, role) values ('acme', $1, 'client_admin')`, [ANNA]);
+      await as(ANNA);
+      expect(await rows(tx, `select id from public.pages where project_id = 'acme'`)).toEqual([]);
+    }));
+
+  it('rejects bad starter pages and phases', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const page = (o: object) => [{ ...OVERVIEW[0], ...o }];
+      expect(await create(tx, 'acme', {}, [])).toMatch(/1 to 30 pages/);
+      expect(await create(tx, 'acme', {}, page({ slug: 'Bad Slug' }))).toMatch(/Bad page slug/);
+      expect(await create(tx, 'acme', {}, [...OVERVIEW, ...OVERVIEW])).toMatch(/Two pages/);
+      expect(await create(tx, 'acme', {}, page({ label: ' ' }))).toMatch(/needs a name/);
+      expect(await create(tx, 'acme', {}, page({ visibility: 'public' }))).toMatch(/visibility/);
+      expect(await create(tx, 'acme', {}, page({ blocks: {} }))).toMatch(/must be a list/);
+      expect(await create(tx, 'acme', {}, OVERVIEW, [])).toMatch(/named phases/);
+      expect(await rows(tx, `select id from public.projects where id = 'acme'`)).toEqual([]);
     }));
 });

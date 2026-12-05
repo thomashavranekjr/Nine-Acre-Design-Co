@@ -1,6 +1,6 @@
 // Every write, as a pure function (db in, new db out). The illustrative store applies these
 // in the browser; later they become server actions running in a transaction.
-import { BLOCKS, newBlock } from '@nineacre/blocks';
+import { BLOCKS, newBlock, templateById, templateFor } from '@nineacre/blocks';
 import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, userById } from './access';
 import { latestVersion, pageStatus } from './status';
 import type { Block, BlockType, ClientRole, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
@@ -126,7 +126,6 @@ export function addPage(db: DB, projectId: ID, group: string, by: ID, now: strin
 // ---- Projects -----------------------------------------------------------------------------
 
 export const ENGAGEMENTS = ['Brand Identity & Strategy', 'Internal Product Development', 'New Product Introduction'] as const;
-const PHASES = ['Discover', 'Define', 'Design', 'Deliver'];
 
 export interface NewProject {
   /** URL id, e.g. "portersville". Lowercase letters, numbers and dashes. */
@@ -135,6 +134,8 @@ export interface NewProject {
   short: string;
   engagement: string;
   accent: string;
+  /** Starter pages (a template id from @nineacre/blocks). Defaults to the engagement's template. */
+  template?: string;
   /** An existing client org, a new one, or none (a Nine Acre product). */
   org: { existing: ID } | { create: { id: ID; name: string; emailDomains: string[] } } | null;
 }
@@ -162,7 +163,7 @@ function studioStaff(db: DB) {
 }
 
 /** A new project with its client org (if new) and an Overview page to start from. Owners only. */
-export function createProject(db: DB, input: NewProject, by: ID, now: string): { db: DB; projectId: ID } {
+export function createProject(db: DB, input: NewProject, by: ID, now: string): { db: DB; projectId: ID; template: string } {
   requireStudio(db, by);
   const staff = studioStaff(db);
   if (staff.get(by) !== 'Owner') throw new AccessDenied('Only owners can create projects');
@@ -172,6 +173,8 @@ export function createProject(db: DB, input: NewProject, by: ID, now: string): {
   const name = input.name.trim();
   if (!name) throw new Error('Give the project a name');
   const short = input.short.trim() || name;
+  const template = input.template ? templateById(input.template) : templateFor(input.engagement);
+  if (!template) throw new Error('No such template');
 
   const next = clone(db);
   let orgId: ID | undefined;
@@ -187,19 +190,16 @@ export function createProject(db: DB, input: NewProject, by: ID, now: string): {
   next.projects.push({
     id, name, short, mono: monogram(short), accent: input.accent,
     engagement: input.engagement, kind: orgId ? 'Client' : 'Nine Acre product', orgId,
-    domain: 'nineacredesign.com/portal/' + id, phase: 0, phases: [...PHASES], phaseState: PHASES[0]!,
+    domain: 'nineacredesign.com/portal/' + id, phase: 0, phases: [...template.phases], phaseState: template.phases[0]!,
     members: [...staff].map(([userId, role]) => ({ userId, role })),
     team: [{ userId: by, role: 'Nine Acre' }],
   });
-  next.pages.push({
-    id: id + '-overview', projectId: id, slug: 'overview', label: 'Overview', group: 'Project', icon: '◎', order: 0,
-    visibility: 'client', requestApproval: false, versions: [],
-    draft: { blocks: [
-      { id: uid('b'), type: 'hero', title: 'Welcome', sub: 'Phase + next steps', props: {} },
-      { id: uid('b'), type: 'team', title: 'Your team', sub: '1 person', props: {} },
-    ], updatedAt: now, updatedBy: by },
-  });
-  return { db: next, projectId: id };
+  template.pages.forEach((tp, order) => next.pages.push({
+    id: id + '-' + tp.slug, projectId: id, slug: tp.slug, label: tp.label, group: tp.group, icon: tp.icon, order,
+    visibility: tp.visibility ?? 'client', requestApproval: false, versions: [],
+    draft: { blocks: tp.blocks.map((b) => ({ id: uid('b'), type: b.type, title: b.title, sub: b.sub ?? 'Draft', ...newBlock(b.type) })), updatedAt: now, updatedBy: by },
+  }));
+  return { db: next, projectId: id, template: template.id };
 }
 
 export const BLOCK_LABELS = Object.fromEntries(Object.values(BLOCKS).map((d) => [d.type, d.label])) as Record<BlockType, string>;

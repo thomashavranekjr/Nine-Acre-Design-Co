@@ -118,6 +118,12 @@ describe('creating projects', () => {
     expect(db.orgs.find((o) => o.id === 'acme-org')!.emailDomains).toEqual(['acme.com', 'acme.co.uk']);
     expect(db.projects.find((p) => p.id === projectId)).toMatchObject({ kind: 'Client', orgId: 'acme-org', mono: 'AC' });
     expect(pageStatus(page(db, 'acme-rebrand-overview'))).toBe('draft');
+    // Brand engagement → the Brand template's pages, all drafts.
+    expect(db.pages.filter((p) => p.projectId === projectId).map((p) => p.slug))
+      .toEqual(['overview', 'reviews', 'timeline', 'audit', 'story', 'color', 'type', 'logo', 'files']);
+    const blank = createProject(db0, { ...input, template: 'blank' }, 'th', NOW).db;
+    expect(blank.pages.filter((p) => p.projectId === projectId).map((p) => p.slug)).toEqual(['overview']);
+    expect(() => createProject(db0, { ...input, template: 'nope' }, 'th', NOW)).toThrow(/No such template/);
     expect(() => createProject(db0, input, 'js', NOW)).toThrow(AccessDenied); // editor
     expect(() => createProject(db0, input, 'ar', NOW)).toThrow(AccessDenied); // client
     expect(() => createProject(db0, { ...input, id: 'pcs' }, 'th', NOW)).toThrow(/already exists/);
