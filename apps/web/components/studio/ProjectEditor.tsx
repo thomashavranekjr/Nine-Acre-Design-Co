@@ -11,6 +11,7 @@ import {
 import { addableBlocks } from '@nineacre/blocks';
 import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
+import { BrandElementsModal } from './BrandElements';
 import { Avatar, Eyebrow, Modal, STATUS, StatusDot, Switch, cx, field, ghostBtn, primaryBtn } from '@/components/ui';
 import { act, now } from '@/lib/store';
 import * as ops from '@/lib/ops';
@@ -24,6 +25,7 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
 }) {
   const [pubOpen, setPubOpen] = useState(false);
   const [accOpen, setAccOpen] = useState(false);
+  const [brandOpen, setBrandOpen] = useState(false);
   const dirty = dirtyPages(db, project.id);
   const pages = pagesOf(db, project.id);
   const pillRow = useActiveInView<HTMLDivElement>(page.id);
@@ -43,6 +45,7 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
               </button>
             ))}
           </div>
+          <button type="button" onClick={() => setBrandOpen(true)} className={ghostBtn}>Brand · {db.elements.filter((e) => e.projectId === project.id && e.status !== 'superseded').length}</button>
           <button type="button" onClick={() => setAccOpen(true)} className={ghostBtn}>Access · {project.members.length}</button>
           <button type="button" onClick={() => setPubOpen(true)} className={cx(primaryBtn, 'flex items-center gap-2', !dirty.length && 'bg-[#8FB0C6]')}>
             Publish<span className="rounded-pill bg-white/22 px-[7px] py-px tabular-nums">{dirty.length}</span>
@@ -65,6 +68,7 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
       {mode === 'time' && <TimeView db={db} user={user} project={project} xl={xl} />}
 
       {pubOpen && <PublishModal db={db} user={user} project={project} onClose={() => setPubOpen(false)} />}
+      {brandOpen && <BrandElementsModal db={db} user={user} project={project} page={page} onClose={() => setBrandOpen(false)} />}
       {accOpen && <AccessModal db={db} user={user} project={project} onClose={() => setAccOpen(false)} />}
     </>
   );

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useActiveInView, useWidth } from '@/lib/hooks';
 import { ArrowsLeftRight, CaretDown, Check, SidebarSimple, SignOut, ChatCircle } from '@phosphor-icons/react';
 import {
-  addComment, canDecideReviews, clientActivity, clientComments, clientPages, clientReviews, decideReview, projectsFor, userById,
+  addComment, canDecideReviews, clientActivity, clientElements, clientComments, clientPages, clientReviews, decideReview, projectsFor, userById,
   type ClientPage, type ReviewStatus, type User,
 } from '@nineacre/db';
 import { pageIcon } from '@/components/icons';
@@ -55,7 +55,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
 
   const ctx: BlockCtx = {
     project, viewer, reviews, activity: clientActivity(db, viewer, projectId), people: (id) => userById(db, id),
-    canDecide: canDecideReviews(db, viewer, projectId), wide: vw >= 1180 && !embedded,
+    canDecide: canDecideReviews(db, viewer, projectId), wide: vw >= 1180 && !embedded, elements: clientElements(db, viewer, projectId),
     decide: (id: string, s: ReviewStatus) => act((d) => decideReview(d, id, s, viewer.id, now()), s === 'open' ? 'Moved back to open' : s === 'approved' ? 'Approved · the Nine Acre team has been notified' : 'Change request sent to the Nine Acre team', ops.decideReview(id, s)),
     goto: navigate,
   };

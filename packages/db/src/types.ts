@@ -60,6 +60,7 @@ export type Visibility = 'client' | 'internal';
 /** Block types and their props schemas live in the block registry (@nineacre/blocks). */
 export type { BlockType } from '@nineacre/blocks';
 import type { BlockType } from '@nineacre/blocks';
+import type { BrandElement } from './elements';
 
 export interface Block {
   id: ID;
@@ -164,7 +165,7 @@ export interface TimeEntry {
 }
 
 export interface DB {
-  version: 3;
+  version: 4;
   users: User[];
   orgs: ClientOrg[];
   projects: Project[];
@@ -174,4 +175,5 @@ export interface DB {
   releases: Release[];
   activity: Activity[];
   time: TimeEntry[];
+  elements: BrandElement[];
 }

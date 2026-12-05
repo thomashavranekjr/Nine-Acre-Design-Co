@@ -43,6 +43,8 @@ const theme = z.object({
   rationale: z.object({ theory: z.array(z.string()), equity: z.array(z.string()), usage: z.array(z.string()), tradeoffs: z.array(z.string()) }),
 });
 
+const element = z.object({ id: z.string(), key: z.string(), kind: z.string(), name: z.string(), value: z.record(z.string(), z.unknown()) });
+
 export const palette = defineBlock({
   type: 'palette', label: 'Palette', blurb: 'Color swatches', scope: 'core', version: 1,
   schema: z.object({
@@ -52,6 +54,10 @@ export const palette = defineBlock({
     themes: z.array(theme).optional(),
     intro: z.string().optional(),
     variant: z.string().optional(),
+    /** Brand elements this palette shows (Addendum A5). When present, swatches come from them. */
+    elementIds: z.array(z.string()).optional(),
+    /** Their values, resolved on every draft save and frozen into the Version on publish. */
+    elements: z.array(element).optional(),
   }),
 });
 

@@ -3,6 +3,7 @@
 //   seedSql(db)  → SQL that loads the demo data into Postgres (supabase/seed.sql).
 //   loadDB(read) → assembles a DB from whatever rows row-level security lets the signed-in
 //                  person read, so the existing UI and access.ts work unchanged on top of it.
+import type { BrandElement } from './elements';
 import type { Activity, ClientOrg, Comment, DB, Membership, Page, Project, Release, ReviewItem, TimeEntry, User, Version } from './types';
 
 type Row = Record<string, unknown>;
@@ -89,6 +90,10 @@ export function seedSql(db: DB): string {
     db.activity.map((a) => [q(a.id), q(a.projectId), U(a.actorId), q(a.text), q(a.audience), q(a.createdAt)]));
   sql += ins('public.time_entries', ['id', 'project_id', 'user_id', 'date', 'hours', 'category', 'page_id', 'description'],
     db.time.map((t) => [q(t.id), q(t.projectId), U(t.userId), q(t.date), q(t.hours), q(t.category), q(t.pageId || null), q(t.desc)]));
+  sql += ins('public.brand_elements',
+    ['id', 'project_id', 'key', 'kind', 'name', 'value', 'status', 'review_id', 'supersedes', 'created_by', 'created_at', 'confirmed_by', 'confirmed_at'],
+    db.elements.map((e) => [q(e.id), q(e.projectId), q(e.key), q(e.kind), q(e.name), j(e.value), q(e.status), q(e.reviewId), q(e.supersedes),
+      U(e.createdBy), q(e.createdAt), U(e.confirmedBy), q(e.confirmedAt)]));
   sql += ins('public.releases', ['id', 'project_id', 'pages', 'note', 'notified_users', 'created_at', 'created_by'],
     db.releases.map((r) => [q(r.id), q(r.projectId), j(r.pages), q(r.note), arr(r.notifiedUsers.map(uuidFor), 'uuid'), q(r.createdAt), U(r.createdBy)]));
   return sql;
@@ -105,9 +110,9 @@ const day = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : 
  * a client gets no drafts, so each page's draft is its latest version (status "published").
  */
 export async function loadDB(read: TableReader): Promise<DB> {
-  const [profiles, staff, projects, members, invites, pages, drafts, versions, reviews, comments, releases, activity, time, orgs] =
+  const [profiles, staff, projects, members, invites, pages, drafts, versions, reviews, comments, releases, activity, time, orgs, elements] =
     await Promise.all(['profiles', 'studio_members', 'projects', 'memberships', 'invitations', 'pages', 'page_drafts', 'page_versions',
-      'review_items', 'comments', 'releases', 'activity', 'time_entries', 'client_orgs'].map(read));
+      'review_items', 'comments', 'releases', 'activity', 'time_entries', 'client_orgs', 'brand_elements'].map(read));
 
   // Studio vs client comes from roles, the same source the database's security uses: studio
   // owners/editors and project collaborators work in Studio; everyone else is a client.
@@ -156,7 +161,7 @@ export async function loadDB(read: TableReader): Promise<DB> {
   });
 
   return {
-    version: 3,
+    version: 4,
     users,
     orgs: orgs!.map((o): ClientOrg => ({ id: String(o.id), name: String(o.name), emailDomains: (o.email_domains as string[]) ?? [] })),
     projects: outProjects,
@@ -182,5 +187,11 @@ export async function loadDB(read: TableReader): Promise<DB> {
       id: String(t.id), projectId: String(t.project_id), userId: String(t.user_id), date: day(t.date), hours: Number(t.hours),
       category: t.category as TimeEntry['category'], pageId: S(t.page_id) ?? '', desc: String(t.description),
     })).sort((a, b) => b.date.localeCompare(a.date)),
+    elements: elements!.map((e): BrandElement => ({
+      id: String(e.id), projectId: String(e.project_id), key: String(e.key), kind: e.kind as BrandElement['kind'], name: String(e.name),
+      value: (e.value as BrandElement['value']) ?? {}, status: e.status as BrandElement['status'], reviewId: S(e.review_id),
+      supersedes: S(e.supersedes), createdBy: S(e.created_by), createdAt: iso(e.created_at),
+      confirmedBy: S(e.confirmed_by), confirmedAt: e.confirmed_at ? iso(e.confirmed_at) : undefined,
+    })),
   };
 }

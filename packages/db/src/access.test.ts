@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AccessDenied, addComment, addBlock, cleanDomains, clientComments, createProject, clientPages, clientReviews, decideReview,
   pageStatus, publish, republish, seed, setVisibility,
+  addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
 } from './index';
 
 const db0 = seed();
@@ -127,5 +128,51 @@ describe('creating projects', () => {
     expect(() => createProject(db0, input, 'js', NOW)).toThrow(AccessDenied); // editor
     expect(() => createProject(db0, input, 'ar', NOW)).toThrow(AccessDenied); // client
     expect(() => createProject(db0, { ...input, id: 'pcs' }, 'th', NOW)).toThrow(/already exists/);
+  });
+});
+
+describe('brand elements (demo store)', () => {
+  it('only confirmed elements reach clients; confirming needs approval and supersedes by key', () => {
+    let d = db0;
+    const propose = (name: string, hex: string) => {
+      const r = proposeElement(d, { projectId: 'pcs', kind: 'color', name: 'PCS Navy', value: { hex, role: 'Primary' } }, 'th', NOW);
+      d = r.db;
+      return r.id;
+    };
+    const through = (id: string) => {
+      d = attachElements(d, 'pcs-p2', [id], 'js');
+      d = decideReview(d, 'pcs-p2', 'approved', 'mm', NOW);
+      d = confirmElements(d, [id], 'th', NOW);
+      d = decideReview(d, 'pcs-p2', 'open', 'mm', NOW);
+    };
+    const v1 = propose('PCS Navy', '#0F365C');
+    expect(() => proposeElement(d, { projectId: 'pcs', kind: 'color', name: 'X', value: { hex: '#000' } }, 'th', NOW)).toThrow(/hex/);
+    expect(() => proposeElement(d, { projectId: 'pcs', kind: 'color', name: 'X', value: { hex: '#000000' } }, 'ar', NOW)).toThrow(AccessDenied);
+    expect(clientElements(d, anna, 'pcs')).toEqual([]);
+    expect(() => confirmElements(d, [v1], 'th', NOW)).toThrow(/approved/);
+
+    d = addElementBlock(d, 'pcs-type', [v1], 'th', NOW);
+    through(v1);
+    expect(clientElements(d, anna, 'pcs').map((e) => e.value.hex)).toEqual(['#0F365C']);
+    const v2 = propose('PCS Navy', '#123E6A');
+    through(v2);
+    expect(d.elements.map((e) => [e.id, e.status])).toEqual([[v1, 'superseded'], [v2, 'confirmed']]);
+    expect(clientElements(d, anna, 'pcs').map((e) => e.id)).toEqual([v2]);
+    // The palette block follows what's confirmed for its key.
+    const pal = page(d, 'pcs-type').draft.blocks.at(-1)!;
+    expect((pal.props.elements as { id: string }[]).map((e) => e.id)).toEqual([v2]);
+    expect(designTokens(d.elements, 'pcs')).toEqual({
+      json: '{\n  "color": {\n    "pcs-navy": {\n      "$type": "color",\n      "$value": "#123E6A",\n      "$description": "Primary"\n    }\n  }\n}\n',
+      css: ':root {\n  --color-pcs-navy: #123E6A;\n}\n',
+    });
+  });
+
+  it('changes requested returns elements to proposed', () => {
+    let { db: d, id } = proposeElement(db0, { projectId: 'pcs', kind: 'color', name: 'Gold', value: { hex: '#D4B038' } }, 'th', NOW);
+    d = attachElements(d, 'pcs-p2', [id], 'th');
+    expect(() => attachElements(d, 'pcs-p2', [id], 'th')).toThrow(/proposed/);
+    d = decideReview(d, 'pcs-p2', 'changes', 'mm', NOW);
+    expect(d.elements[0]).toMatchObject({ status: 'proposed', reviewId: undefined });
+    expect(deleteElement(d, id, 'th').elements).toEqual([]);
   });
 });

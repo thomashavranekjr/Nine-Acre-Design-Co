@@ -5,10 +5,11 @@ import { useState, type ReactNode } from 'react';
 import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, Play } from '@phosphor-icons/react';
 import { colors } from '@nineacre/ui/tokens';
 import { readBlock, type BlockType, type PropsOf } from '@nineacre/blocks';
-import type { Activity, Block, Project, ReviewItem, ReviewStatus, User } from '@nineacre/db';
+import { designTokens, type Activity, type Block, type BrandElement, type Project, type ReviewItem, type ReviewStatus, type User } from '@nineacre/db';
 import { Avatar, cx } from '@/components/ui';
 import { say } from '@/lib/store';
 import { when } from '@/lib/format';
+import { downloadText } from '@/lib/download';
 import { ColorReadout } from './ColorReadout';
 import { LanguageReadout } from './LanguageReadout';
 import { PaletteExploration } from './PaletteExploration';
@@ -23,6 +24,8 @@ export interface BlockCtx {
   decide: (id: string, s: ReviewStatus) => void;
   goto: (slug: string) => void;
   wide: boolean;
+  /** Confirmed brand elements the viewer may download as design tokens. */
+  elements: BrandElement[];
 }
 
 export function Card({ children, span = 12, className, title, aside, style }: { children: ReactNode; span?: number; className?: string; title?: string; aside?: ReactNode; style?: React.CSSProperties }) {
@@ -225,10 +228,22 @@ function Gallery({ p: { items, minW } }: { p: PropsOf<'gallery'> }) {
   );
 }
 
-function Palette({ b, p: { items } }: { b: Block; p: PropsOf<'palette'> }) {
+function Palette({ b, p, ctx }: { b: Block; p: PropsOf<'palette'>; ctx: BlockCtx }) {
   const [copied, setCopied] = useState<string | null>(null);
+  // Element-backed palettes show the values resolved into the block (frozen at publish).
+  const items: [string, string, string][] = p.elements
+    ? p.elements.filter((e) => e.kind === 'color').map((e) => [e.name, String(e.value.hex), String(e.value.role ?? '')])
+    : p.items;
+  const tokens = p.elementIds && ctx.elements.length ? designTokens(ctx.elements, ctx.project.id) : null;
   return (
-    <Card className="p-0" title={b.title}>
+    <Card className="p-0" title={b.title} aside={tokens && (
+      <span className="flex gap-1.5">
+        {(['json', 'css'] as const).map((f) => (
+          <button key={f} type="button" onClick={() => downloadText(`${ctx.project.id}-tokens.${f}`, tokens[f], f === 'json' ? 'application/json' : 'text/css')}
+            className="flex items-center gap-1 rounded-[9px] bg-white px-2.5 py-[5px] text-xs font-medium text-ink shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={13} />Tokens · {f.toUpperCase()}</button>
+        ))}
+      </span>
+    )}>
       <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
         {items.map(([name, hex, role], i) => {
           const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255, lum = (r * 299 + g * 587 + bl * 114) / 1000;
@@ -320,7 +335,7 @@ const RENDER: { [T in BlockType]: Render<T> | null } = {
   hero: null, activity: null, team: null, review: null,
   doc: (p, b, ctx) => <Doc b={b} p={p} wide={ctx.wide} />,
   gallery: (p) => <Gallery p={p} />,
-  palette: (p, b, ctx) => (p.themes ? <PaletteExploration b={b} themes={p.themes} intro={p.intro} wide={ctx.wide} /> : <Palette b={b} p={p} />),
+  palette: (p, b, ctx) => (p.themes ? <PaletteExploration b={b} themes={p.themes} intro={p.intro} wide={ctx.wide} /> : <Palette b={b} p={p} ctx={ctx} />),
   type: (p) => <TypeSpecimen p={p} />,
   files: (p, b) => <Files b={b} p={p} />,
   timeline: (p, b) => <Timeline b={b} p={p} />,
