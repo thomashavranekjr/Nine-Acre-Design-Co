@@ -9,7 +9,7 @@ import {
   type BrandElement, type DB, type ElementStatus, type Page, type Project, type User,
 } from '@nineacre/db';
 import { colors } from '@nineacre/ui';
-import { Eyebrow, Modal, cx, field } from '@/components/ui';
+import { Modal, ModalHead, cx, field, secondaryBtn } from '@/components/ui';
 import { downloadText } from '@/lib/download';
 import * as ops from '@/lib/ops';
 import { act, now } from '@/lib/store';
@@ -41,7 +41,7 @@ export function BrandElementsModal({ db, user, project, page, onClose }: { db: D
 
   return (
     <Modal label="Brand elements" onClose={onClose}>
-      <div className="flex flex-col gap-1.5"><Eyebrow>Brand · {project.short}</Eyebrow><span className="font-display-72 text-[30px] leading-[1.1] tracking-[-.02em]">Brand elements.</span></div>
+      <ModalHead eyebrow={`Brand · ${project.short}`} title="Brand elements." />
       <div className="flex flex-wrap gap-2">
         <input type="color" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} aria-label="Color" className="h-[42px] w-12 shrink-0 cursor-pointer rounded-xl bg-surface p-1" />
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Color name" className={cx(field, 'min-w-[140px] flex-1 rounded-xl px-3.5 py-[11px]')} />
@@ -92,7 +92,7 @@ export function BrandElementsModal({ db, user, project, page, onClose }: { db: D
               className="flex items-center gap-1.5 rounded-[9px] bg-white px-3 py-[7px] text-xs font-medium shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={14} />Tokens · {f.toUpperCase()}</button>
           ))}
         </div>
-        <button type="button" onClick={onClose} className="rounded-pill bg-wash-2 px-[18px] py-[11px] text-[13.5px] font-medium">Done</button>
+        <button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>Done</button>
       </div>
     </Modal>
   );

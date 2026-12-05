@@ -7,7 +7,7 @@ import { Plus } from '@phosphor-icons/react';
 import { TEMPLATES, templateFor } from '@nineacre/blocks';
 import { ENGAGEMENTS, cleanDomains, createProject, projectIdFrom, type DB, type NewProject, type User } from '@nineacre/db';
 import { colors } from '@nineacre/ui';
-import { Eyebrow, Modal, cx, field, primaryBtn } from '@/components/ui';
+import { Modal, ModalHead, cx, field, primaryBtn, secondaryBtn } from '@/components/ui';
 import * as ops from '@/lib/ops';
 import { act, now } from '@/lib/store';
 
@@ -44,10 +44,7 @@ export function NewProjectModal({ db, user, onClose }: { db: DB; user: User; onC
 
   return (
     <Modal label="New project" onClose={onClose}>
-      <div className="flex flex-col gap-1.5">
-        <Eyebrow>New project</Eyebrow>
-        <span className="font-display-72 text-[30px] leading-[1.1] tracking-[-.02em]">Start a project.</span>
-      </div>
+      <ModalHead eyebrow="New project" title="Start a project." />
       <label className="flex flex-col gap-2">
         <span className="text-[13px] font-semibold">Client</span>
         <select value={client} onChange={(e) => setClient(e.target.value)} className={cx(field, 'rounded-xl px-3.5 py-[11px]')}>
@@ -100,9 +97,9 @@ export function NewProjectModal({ db, user, onClose }: { db: DB; user: User; onC
       </label>
       {id && <span className="text-xs text-fg-muted">Portal address: nineacredesign.com/portal/{id}</span>}
       <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={onClose} className="rounded-pill bg-wash-2 px-[18px] py-[11px] text-[13.5px] font-medium">Cancel</button>
+        <button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>Cancel</button>
         <button type="button" onClick={create} disabled={!name.trim() || id.length < 2 || (client === NEW && !orgName.trim())}
-          className={cx(primaryBtn, 'flex items-center gap-1.5 px-5 py-[11px] text-[13.5px]')}>
+          className={cx(primaryBtn, 'px-5 py-[11px] text-[13.5px]')}>
           <Plus size={14} weight="bold" />Create project
         </button>
       </div>

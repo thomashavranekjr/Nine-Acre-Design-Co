@@ -2,6 +2,13 @@
 @config '../tailwind.config.ts';
 
 @layer base {
+  /* No rubber-band pull past the ends of the page (or chained scroll from panels). */
+  html, body {
+    overscroll-behavior: none;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
   body {
     @apply bg-white text-ink font-sans font-light antialiased;
     overflow-x: hidden;

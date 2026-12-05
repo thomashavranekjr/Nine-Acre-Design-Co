@@ -29,8 +29,8 @@ export function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (
         <span className="text-[13px] font-semibold text-ink">{label}</span>
         {hint && <span className="text-xs text-fg-muted">{hint}</span>}
       </span>
-      <span className={cx('relative h-[22px] w-9 shrink-0 rounded-pill transition-colors', on ? 'bg-primary' : 'bg-line-off')}>
-        <span className={cx('absolute top-[3px] size-4 rounded-full bg-white shadow transition-[left]', on ? 'left-[17px]' : 'left-[3px]')} />
+      <span className={cx('relative h-[22px] w-[38px] shrink-0 rounded-pill p-[3px] transition-colors', on ? 'bg-primary' : 'bg-line-off')}>
+        <span className={cx('block size-4 rounded-full bg-white shadow-knob transition-transform duration-200', on && 'translate-x-4')} />
       </span>
     </button>
   );
@@ -47,20 +47,60 @@ export function StatusDot({ status, size = 7 }: { status: PageStatus; size?: num
   return <span title={STATUS[status].label} className={cx('shrink-0 rounded-full', STATUS[status].dot)} style={{ width: size, height: size }} />;
 }
 
-export function Modal({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+/** Dialog: centered on desktop, a bottom sheet on phones. Its own scroll never chains to the page. */
+export function Modal({ label, onClose, children, wide }: { label: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = prev; };
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-80 flex items-center justify-center bg-deep/40 p-5 backdrop-blur-[3px]" onClick={onClose}>
+    <div className="fixed inset-0 z-80 flex items-end justify-center bg-deep/40 backdrop-blur-[3px] sm:items-center sm:p-5" onClick={onClose}>
       <div
         role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-[min(560px,100%)] flex-col gap-5 overflow-auto rounded-xl bg-white p-[26px] shadow-modal"
+        className={cx('flex max-h-[92dvh] w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-t-xl bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-6 shadow-modal sm:max-h-[88dvh] sm:rounded-xl sm:p-7', wide ? 'sm:w-[min(680px,100%)]' : 'sm:w-[min(540px,100%)]')}
       >
         {children}
       </div>
+    </div>
+  );
+}
+
+export function ModalHead({ eyebrow, title, sub }: { eyebrow: ReactNode; title: ReactNode; sub?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <span className="font-display-72 text-[28px] leading-[1.1] tracking-[-.02em]">{title}</span>
+      {sub && <span className="text-[13.5px] leading-normal text-fg-muted">{sub}</span>}
+    </div>
+  );
+}
+
+/** Pill segmented control. Thumb and track share the pill radius, so they nest. */
+export function Segmented<T extends string>({ value, options, onChange, label, className }: {
+  value: T; options: readonly (readonly [T, ReactNode])[]; onChange: (v: T) => void; label: string; className?: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className={cx('flex rounded-pill bg-wash-3 p-[3px]', className)}>
+      {options.map(([k, l]) => (
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
+          className={cx('flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-[6px] text-[12.5px] sm:px-3.5 font-medium transition-colors',
+            value === k ? 'bg-white text-ink shadow-thumb' : 'text-fg-muted hover:text-ink')}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Small uppercase heading for a section of a page or panel. */
+export function SectionLabel({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="label text-[9.5px] tracking-[.2em] text-fg-subtle">{children}</span>
+      {aside && <span className="text-[11.5px] text-fg-subtle">{aside}</span>}
     </div>
   );
 }
@@ -80,8 +120,11 @@ export function Toast() {
   );
 }
 
-export const pillBtn = 'rounded-pill px-4 py-[9px] text-[12.5px] font-medium whitespace-nowrap transition';
+export const pillBtn = 'inline-flex items-center justify-center gap-1.5 rounded-pill px-4 py-[9px] text-[12.5px] font-medium whitespace-nowrap transition';
 export const primaryBtn = cx(pillBtn, 'bg-primary text-white font-semibold shadow-cta hover:bg-primary-hover disabled:bg-line-control disabled:shadow-none');
-export const ghostBtn = cx(pillBtn, 'bg-white text-ink shadow-chip hover:shadow-pop');
+export const ghostBtn = cx(pillBtn, 'bg-white text-ink shadow-ring hover:bg-wash');
+/** Text-weight button for secondary actions in toolbars and panels. */
+export const quietBtn = cx(pillBtn, 'px-3 text-fg-3 hover:bg-wash-2 hover:text-ink');
+export const secondaryBtn = cx(pillBtn, 'bg-wash-2 text-ink hover:bg-wash-3');
 // 16px on phones: iOS Safari zooms the page into any field smaller than that.
 export const field = 'rounded-[10px] bg-surface px-3 py-2.5 text-base sm:text-[13px] text-ink outline-none focus:ring-1 focus:ring-inset focus:ring-primary';

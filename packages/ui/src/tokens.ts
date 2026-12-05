@@ -39,6 +39,8 @@ export const shadows = {
   card: '0 0 0 1px rgba(34,49,61,.05), 0 1px 2px rgba(34,49,61,.04), 0 14px 34px -16px rgba(34,49,61,.18)',
   soft: '0 0 0 1px rgba(34,49,61,.05), 0 10px 26px -18px rgba(34,49,61,.3)',
   ring: '0 0 0 1px rgba(34,49,61,.08)',
+  thumb: '0 1px 2px rgba(34,49,61,.14), 0 0 0 .5px rgba(34,49,61,.06)',
+  knob: '0 1px 2px rgba(28,41,51,.25)',
   chip: '0 0 0 1px rgba(34,49,61,.08), 0 2px 6px -2px rgba(34,49,61,.12)',
   pop: '0 0 0 1px rgba(34,49,61,.08), 0 24px 48px -20px rgba(34,49,61,.35)',
   panel: '0 0 0 1px rgba(34,49,61,.06), 0 2px 4px rgba(34,49,61,.04), 0 24px 48px -16px rgba(34,49,61,.16)',

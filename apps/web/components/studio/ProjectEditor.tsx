@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowUp, ArrowCounterClockwise, Check, LockSimple, DotsSixVertical, Eye, Minus, Plus, Trash, X, DownloadSimple, PaperPlaneTilt,
+  ArrowDown, ArrowLeft, ArrowUp, ArrowCounterClockwise, Check, LockSimple, DotsSixVertical, Eye, Minus, Palette, Plus, Trash, UsersThree, X, DownloadSimple, PaperPlaneTilt,
 } from '@phosphor-icons/react';
 import {
   BLOCK_LABELS, addBlock, addComment, blockChange, changeSummary, clientMembers, clientPages, deleteTime, dirtyPages, hiddenPageCount,
@@ -12,7 +12,8 @@ import { addableBlocks } from '@nineacre/blocks';
 import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
 import { BrandElementsModal } from './BrandElements';
-import { Avatar, Eyebrow, Modal, STATUS, StatusDot, Switch, cx, field, ghostBtn, primaryBtn } from '@/components/ui';
+import { Avatar, Eyebrow, Modal, ModalHead, STATUS, SectionLabel, Segmented, StatusDot, Switch, cx, field, ghostBtn, primaryBtn, quietBtn, secondaryBtn } from '@/components/ui';
+import { Mono } from './Shell';
 import { act, now } from '@/lib/store';
 import * as ops from '@/lib/ops';
 import { useActiveInView } from '@/lib/hooks';
@@ -29,34 +30,44 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
   const dirty = dirtyPages(db, project.id);
   const pages = pagesOf(db, project.id);
   const pillRow = useActiveInView<HTMLDivElement>(page.id);
+  const brandCount = db.elements.filter((e) => e.projectId === project.id && e.status !== 'superseded').length;
+  const modes = <Segmented label="View" value={mode} onChange={setMode} className={wide ? undefined : 'w-full'}
+    options={[['edit', 'Edit'], ['preview', 'Client preview'], ['time', 'Time']] as const} />;
 
   return (
-    <>
-      <div className={cx('sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-ink/6 bg-surface/85 py-3 backdrop-blur-md', wide ? '-mx-[clamp(24px,3vw,44px)] px-[clamp(24px,3vw,44px)]' : '-mx-4 px-4')}>
-        <div className="flex min-w-0 items-center gap-2 text-[12.5px] text-fg-subtle">
-          <a href="/studio" className="text-fg-subtle hover:text-ink">Projects</a><span className="text-[#C6CED5]">/</span><span>{project.short}</span><span className="text-[#C6CED5]">/</span>
-          <span className="font-medium text-ink">{mode === 'time' ? 'Time' : page.label}</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="View" className="flex gap-0.5 rounded-xl bg-wash-3 p-[3px]">
-            {(['edit', 'preview', 'time'] as Mode[]).map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cx('whitespace-nowrap rounded-[9px] px-[13px] py-[7px] text-[12.5px] font-medium', mode === m ? 'bg-white text-ink shadow-[0_1px_2px_rgba(34,49,61,.12),0_0_0_1px_rgba(34,49,61,.05)]' : 'text-fg-muted')}>
-                {m === 'edit' ? 'Edit' : m === 'preview' ? 'Client preview' : 'Time'}
+    <div className="flex flex-col gap-8">
+      <div className={cx('sticky top-0 z-20 flex flex-col gap-3 border-b border-line bg-white/92 py-3 backdrop-blur-md', wide ? '-mx-[clamp(28px,3.4vw,56px)] px-[clamp(28px,3.4vw,56px)]' : '-mx-4 px-4')}>
+        <div className="flex items-center justify-between gap-3">
+          {wide ? (
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[12.5px] text-fg-subtle">
+              <a href="/studio" className="hover:text-ink">Projects</a><span className="text-line-off">/</span><span className="truncate">{project.short}</span><span className="text-line-off">/</span>
+              <span className="truncate font-medium text-ink">{mode === 'time' ? 'Time' : page.label}</span>
+            </nav>
+          ) : (
+            <a href="/studio" aria-label="All projects" className="-ml-1 flex min-w-0 items-center gap-2 rounded-pill py-1 pl-1 pr-2 text-[13.5px] font-semibold">
+              <ArrowLeft size={15} className="shrink-0 text-fg-muted" /><Mono p={project} size={24} radius={7} /><span className="hidden truncate min-[480px]:inline">{project.short}</span>
+            </a>
+          )}
+          <div className="flex shrink-0 items-center gap-1">
+            {wide && <span className="mr-2">{modes}</span>}
+            <button type="button" onClick={() => setBrandOpen(true)} aria-label={`Brand elements, ${brandCount}`} className={quietBtn}><Palette size={15} />{wide && 'Brand'}<Count n={brandCount} /></button>
+            <button type="button" onClick={() => setAccOpen(true)} aria-label={`Access, ${project.members.length} people`} className={quietBtn}><UsersThree size={15} />{wide && 'Access'}<Count n={project.members.length} /></button>
+            {dirty.length ? (
+              <button type="button" onClick={() => setPubOpen(true)} className={cx(primaryBtn, 'ml-1')}>
+                Publish<span className="min-w-[18px] rounded-pill bg-white/22 px-1.5 text-center text-[11.5px] tabular-nums">{dirty.length}</span>
               </button>
-            ))}
+            ) : (
+              <button type="button" onClick={() => setPubOpen(true)} className={cx(ghostBtn, 'ml-1 text-fg-3')}><Check size={13} weight="bold" className="text-status-published" />Published</button>
+            )}
           </div>
-          <button type="button" onClick={() => setBrandOpen(true)} className={ghostBtn}>Brand · {db.elements.filter((e) => e.projectId === project.id && e.status !== 'superseded').length}</button>
-          <button type="button" onClick={() => setAccOpen(true)} className={ghostBtn}>Access · {project.members.length}</button>
-          <button type="button" onClick={() => setPubOpen(true)} className={cx(primaryBtn, 'flex items-center gap-2', !dirty.length && 'bg-[#8FB0C6]')}>
-            Publish<span className="rounded-pill bg-white/22 px-[7px] py-px tabular-nums">{dirty.length}</span>
-          </button>
         </div>
+        {!wide && modes}
       </div>
 
-      {!wide && (
-        <div ref={pillRow} aria-label="Project pages" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 pt-0.5 [scrollbar-width:none]">
+      {!wide && mode !== 'time' && (
+        <div ref={pillRow} aria-label="Project pages" className="-mx-4 -mt-4 flex gap-1.5 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
           {pages.map((p) => (
-            <button key={p.id} type="button" aria-current={p.id === page.id ? 'page' : undefined} onClick={() => goPage(p.slug)} className={cx('flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill px-[13px] py-2 text-[12.5px] font-medium', p.id === page.id ? 'bg-ink text-white' : 'bg-white text-ink shadow-ring')}>
+            <button key={p.id} type="button" aria-current={p.id === page.id ? 'page' : undefined} onClick={() => goPage(p.slug)} className={cx('flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill px-[13px] py-[7px] text-[12.5px] font-medium', p.id === page.id ? 'bg-ink text-white' : 'bg-white text-ink shadow-ring')}>
               <StatusDot status={pageStatus(p)} />{p.label}
             </button>
           ))}
@@ -70,79 +81,95 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
       {pubOpen && <PublishModal db={db} user={user} project={project} onClose={() => setPubOpen(false)} />}
       {brandOpen && <BrandElementsModal db={db} user={user} project={project} page={page} onClose={() => setBrandOpen(false)} />}
       {accOpen && <AccessModal db={db} user={user} project={project} onClose={() => setAccOpen(false)} />}
-    </>
+    </div>
   );
 }
+
+const Count = ({ n }: { n: number }) => <span className="text-[11.5px] tabular-nums text-fg-subtle">{n}</span>;
 
 // ---- Edit ----------------------------------------------------------------------------------
 
 const BANNER: Partial<Record<ReturnType<typeof pageStatus>, [string, string]>> = {
-  changes: ['', 'bg-tint-amber text-[#6E4708]'],
-  draft: ['Never published. The client can’t see this page yet.', 'bg-tint-gray text-[#3E4C58]'],
+  changes: ['', 'bg-tint-amber/70 text-tint-amber-fg'],
+  draft: ['Never published. The client can’t see this page yet.', 'bg-wash-2 text-fg-2'],
   internal: ['Internal only. This page is never shown to client accounts, even after publishing.', 'bg-ink text-frost'],
 };
 
 function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User; project: Project; page: Page; xl: boolean; preview: () => void }) {
   const [addOpen, setAddOpen] = useState(false);
   const [note, setNote] = useState('');
+  const addRef = useRef<HTMLDivElement>(null);
   const s = pageStatus(page), v = latestVersion(page);
   const editor = userById(db, page.draft.updatedBy);
   const banner = BANNER[s];
   const notes = db.comments.filter((c) => c.pageId === page.id && c.visibility === 'team');
   const clientThread = db.comments.filter((c) => c.pageId === page.id && c.visibility === 'client');
   const t = now();
+  useEffect(() => {
+    if (!addOpen) return;
+    const off = (e: MouseEvent) => !addRef.current?.contains(e.target as Node) && setAddOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAddOpen(false);
+    document.addEventListener('mousedown', off);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc); };
+  }, [addOpen]);
 
   return (
-    <div className={cx('grid items-start gap-[22px]', xl ? 'grid-cols-[minmax(0,1fr)_320px]' : 'grid-cols-1')}>
-      <section aria-label="Page editor" className="flex min-w-0 flex-col gap-[18px]">
-        <div className="flex flex-col gap-3">
+    <div className={cx('grid items-start gap-x-10 gap-y-10', xl ? 'grid-cols-[minmax(0,1fr)_300px]' : 'grid-cols-1')}>
+      <section aria-label="Page editor" className="flex min-w-0 flex-col gap-6">
+        <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <Eyebrow>{page.group}</Eyebrow>
-            <span className={cx('flex items-center gap-[7px] rounded-pill px-2.5 py-1 text-[11.5px] font-semibold', STATUS[s].chip)}><StatusDot status={s} size={6} />{STATUS[s].label}</span>
+            <span className={cx('flex items-center gap-[7px] rounded-pill px-2.5 py-[3px] text-[11.5px] font-semibold', STATUS[s].chip)}><StatusDot status={s} size={6} />{STATUS[s].label}</span>
           </div>
           <input
             key={page.id} defaultValue={page.label} aria-label="Page title"
             onBlur={(e) => e.target.value !== page.label && act((d) => renamePage(d, page.id, e.target.value, user.id, now()), 'Page renamed', ops.savePage(page.id))}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-            className="-mx-1 rounded-lg bg-transparent px-1 font-display-72 text-[clamp(32px,3.4vw,46px)] leading-[1.05] tracking-[-.025em] outline-none hover:bg-white/60 focus:bg-white"
+            className="-mx-2 rounded-md bg-transparent px-2 font-display-72 text-[clamp(32px,3.4vw,46px)] leading-[1.1] tracking-[-.025em] outline-none transition-colors hover:bg-wash focus:bg-wash"
           />
           <span className="text-[13px] text-fg-subtle">{v ? `v${v.n} published · ` : ''}Last edited {when(page.draft.updatedAt)} by {editor ? firstName(editor.name) : '—'}</span>
         </div>
         {banner && (
-          <div className={cx('flex flex-wrap items-center justify-between gap-3.5 rounded-[14px] px-4 py-3 text-[13px]', banner[1])}>
+          <div className={cx('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md px-4 py-2.5 text-[13px]', banner[1])}>
             <span>{s === 'changes' ? `The client is seeing v${v!.n}. Your edits stay private until you publish.` : banner[0]}</span>
-            <button type="button" onClick={preview} className="flex items-center gap-1.5 text-[13px] font-semibold underline underline-offset-[3px]"><Eye size={14} />See what the client sees</button>
+            <button type="button" onClick={preview} className="flex items-center gap-1.5 font-semibold underline-offset-[3px] hover:underline"><Eye size={14} />See what the client sees</button>
           </div>
         )}
-        <div className="flex flex-col gap-0.5 rounded-lg bg-white p-2 shadow-card">
-          {page.draft.blocks.map((b, i) => {
-            const ch = blockChange(page, b), Ic = BLOCK_ICON[b.type];
-            return (
-              <div key={b.id} className="group grid grid-cols-[22px_46px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-xl p-3 transition-colors hover:bg-wash">
-                <DotsSixVertical size={18} className="cursor-grab text-[#C2CAD1]" aria-hidden />
-                <span className={cx('flex size-[46px] items-center justify-center rounded-[11px]', BLOCK_TONE[b.type])}><Ic size={20} /></span>
-                <span className="flex min-w-0 flex-col gap-[3px]"><span className="truncate text-sm font-semibold">{b.title}</span><span className="truncate text-[12.5px] text-fg-muted">{BLOCK_LABELS[b.type]} · {b.sub}</span></span>
-                <span className="flex items-center gap-2">
-                  {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
-                  {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
-                  <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                    <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowUp size={14} /></IconBtn>
-                    <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowDown size={14} /></IconBtn>
-                    <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft', ops.saveDraft(page.id))}><Trash size={14} /></IconBtn>
+
+        <div className="flex flex-col">
+          <SectionLabel aside={plural(page.draft.blocks.length, 'block')}>Blocks</SectionLabel>
+          <ol className="mt-2 flex flex-col border-t border-line">
+            {page.draft.blocks.map((b, i) => {
+              const ch = blockChange(page, b), Ic = BLOCK_ICON[b.type];
+              return (
+                <li key={b.id} className="group grid grid-cols-[38px_minmax(0,1fr)_auto] items-center gap-3 border-b sm:grid-cols-[18px_38px_minmax(0,1fr)_auto] border-line-soft px-2 py-3 transition-colors hover:bg-wash">
+                  <DotsSixVertical size={16} className="hidden text-line-off sm:block" aria-hidden />
+                  <span className={cx('flex size-[38px] items-center justify-center rounded-[10px]', BLOCK_TONE[b.type])}><Ic size={18} /></span>
+                  <span className="flex min-w-0 flex-col gap-0.5"><span className="truncate text-[14px] font-semibold">{b.title}</span><span className="truncate text-[12.5px] text-fg-muted">{BLOCK_LABELS[b.type]} · {b.sub}</span></span>
+                  <span className="flex items-center gap-2">
+                    {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
+                    {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
+                    <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+                      <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowUp size={14} /></IconBtn>
+                      <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowDown size={14} /></IconBtn>
+                      <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft', ops.saveDraft(page.id))}><Trash size={14} /></IconBtn>
+                    </span>
                   </span>
-                </span>
-              </div>
-            );
-          })}
-          <div className="relative px-2 pb-2 pt-1.5">
-            <button type="button" onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-off p-[13px] text-[13px] font-medium text-fg-3 hover:border-primary hover:bg-[#F7FAFC] hover:text-primary"><Plus size={14} />Add block</button>
+                </li>
+              );
+            })}
+            {!page.draft.blocks.length && <li className="py-6 text-[13px] text-fg-muted">This page is empty. Add a block to start.</li>}
+          </ol>
+          <div ref={addRef} className="relative mt-3">
+            <button type="button" onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} aria-haspopup="menu" className={cx(quietBtn, '-ml-3 text-primary hover:text-primary-hover', addOpen && 'bg-wash-2')}><Plus size={14} weight="bold" />Add block</button>
             {addOpen && (
-              <div role="menu" className="mt-2 grid gap-1.5 rounded-[14px] bg-white p-2 shadow-pop [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
-                {addableBlocks(project.id).map(({ type: t, blurb: d }) => {
-                  const type = t as BlockType, Ic = BLOCK_ICON[type];
+              <div role="menu" className="absolute left-0 top-full z-30 mt-2 grid w-[min(520px,calc(100vw-32px))] gap-1 rounded-lg bg-white p-2 shadow-pop [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
+                {addableBlocks(project.id).map(({ type: tp, blurb: d }) => {
+                  const type = tp as BlockType, Ic = BLOCK_ICON[type];
                   return (
                     <button key={type} type="button" role="menuitem" onClick={() => { act((x) => addBlock(x, page.id, type, user.id, now()), `${BLOCK_LABELS[type]} block added as a draft`, ops.saveDraft(page.id)); setAddOpen(false); }}
-                      className="flex items-center gap-2.5 rounded-[10px] p-2.5 text-left text-[13px] hover:bg-surface">
+                      className="flex items-center gap-2.5 rounded-[10px] p-2 text-left text-[13px] transition-colors hover:bg-wash">
                       <span className={cx('flex size-[30px] shrink-0 items-center justify-center rounded-lg', BLOCK_TONE[type])}><Ic size={15} /></span>
                       <span className="flex flex-col gap-px"><span className="font-medium">{BLOCK_LABELS[type]}</span><span className="text-[11px] text-fg-subtle">{d}</span></span>
                     </button>
@@ -154,47 +181,40 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
         </div>
       </section>
 
-      <aside aria-label="Page settings" className={cx('flex flex-col gap-3.5', xl && 'sticky top-[76px]')}>
-        <Panel title="Visibility">
-          <div role="radiogroup" aria-label="Visibility" className="flex flex-col gap-1.5">
-            {([['client', 'Client-visible', 'Shown to client roles once published.'], ['internal', 'Internal only', 'Studio team and collaborators only.']] as const).map(([k, l, d]) => {
-              const on = page.visibility === k;
-              return (
-                <button key={k} type="button" role="radio" aria-checked={on} onClick={() => act((x) => setVisibility(x, page.id, k, user.id), undefined, ops.savePage(page.id))}
-                  className={cx('flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left', on ? 'bg-[#F4F8FB] shadow-[inset_0_0_0_1px_rgba(68,121,154,.35)]' : 'shadow-[inset_0_0_0_1px_#E6EAEE]')}>
-                  <span className={cx('mt-0.5 size-3.5 shrink-0 rounded-full', on ? 'border-[4.5px] border-primary' : 'border-[1.5px] border-line-control')} />
-                  <span className="flex flex-col gap-0.5"><span className="text-[13px] font-semibold">{l}</span><span className="text-xs leading-[1.45] text-fg-muted">{d}</span></span>
-                </button>
-              );
-            })}
-          </div>
-          <Switch on={page.requestApproval} onChange={(v) => act((x) => setRequestApproval(x, page.id, v, user.id), undefined, ops.savePage(page.id))} label="Request client approval" hint="Adds this page to the client’s Reviews when published." />
-        </Panel>
+      <aside aria-label="Page settings" className={cx('flex flex-col gap-7', xl ? 'sticky top-[84px] border-l border-line pl-8' : 'border-t border-line pt-8')}>
+        <Section title="Visibility">
+          <Segmented label="Visibility" value={page.visibility} onChange={(k) => act((x) => setVisibility(x, page.id, k, user.id), undefined, ops.savePage(page.id))}
+            options={[['client', 'Client-visible'], ['internal', <><LockSimple size={12} />Internal</>]] as const} />
+          <span className="text-xs leading-normal text-fg-muted">{page.visibility === 'client' ? 'Shown to client roles once published.' : 'Studio team and collaborators only.'}</span>
+          {page.visibility === 'client' && (
+            <div className="pt-2"><Switch on={page.requestApproval} onChange={(on) => act((x) => setRequestApproval(x, page.id, on, user.id), undefined, ops.savePage(page.id))} label="Request client approval" hint="Adds this page to the client’s Reviews when published." /></div>
+          )}
+        </Section>
 
-        <Panel title="Versions">
+        <Section title="Versions">
           <div className="flex flex-col">
             {s !== 'published' && <VersionRow dot="bg-status-changes" label={s === 'internal' ? 'Working copy · internal' : 'Working draft'} meta={`Edited ${when(page.draft.updatedAt)}`} strong />}
             {[...page.versions].reverse().slice(0, 4).map((ver, i) => (
               <VersionRow key={ver.n} dot={i === 0 ? 'bg-status-published' : 'bg-line-off'} strong={i === 0}
                 label={`v${ver.n}${i === 0 ? ' · Live for client' : ''}`}
                 meta={i === 0 ? `Published ${when(ver.publishedAt)} by ${firstName(userById(db, ver.publishedBy)?.name ?? '')}${ver.note ? ` · ${ver.note}` : ''}` : 'Superseded'}
-                action={i > 0 && page.visibility === 'client' ? <button type="button" onClick={() => act((x) => republish(x, page.id, ver.n, user.id, now()), `Restored v${ver.n} as v${latestVersion(page)!.n + 1}`, ops.republish(page.id, ver.n))} className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"><ArrowCounterClockwise size={12} />Restore</button> : undefined} />
+                action={i > 0 && page.visibility === 'client' ? <button type="button" onClick={() => act((x) => republish(x, page.id, ver.n, user.id, now()), `Restored v${ver.n} as v${latestVersion(page)!.n + 1}`, ops.republish(page.id, ver.n))} className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-primary hover:bg-wash hover:text-primary-hover"><ArrowCounterClockwise size={12} />Restore</button> : undefined} />
             ))}
             {!page.versions.length && <span className="py-1 text-xs text-fg-subtle">Not published yet.</span>}
           </div>
-        </Panel>
+        </Section>
 
         {clientThread.length > 0 && (
-          <Panel title="Client comments" aside="From the portal">
+          <Section title="Client comments" aside="From the portal">
             {clientThread.map((c) => { const a = userById(db, c.authorId); return <NoteRow key={c.id} user={a} body={c.body} at={c.createdAt} />; })}
-          </Panel>
+          </Section>
         )}
 
-        <Panel title="Team notes" aside="Never visible to clients">
+        <Section title="Team notes" aside="Never visible to clients">
           {notes.map((c) => <NoteRow key={c.id} user={userById(db, c.authorId)} body={c.body} at={c.createdAt} />)}
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note for the team…" className={field}
             onKeyDown={(e) => { if (e.key === 'Enter' && note.trim() && act((x) => addComment(x, { projectId: project.id, pageId: page.id, authorId: user.id, body: note, visibility: 'team', now: now() }), undefined, ops.addComment)) setNote(''); }} />
-        </Panel>
+        </Section>
       </aside>
     </div>
   );
@@ -202,16 +222,11 @@ function EditView({ db, user, project, page, xl, preview }: { db: DB; user: User
 
 const IconBtn = ({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: React.ReactNode }) => (
   <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}
-    className={cx('flex size-7 items-center justify-center rounded-lg text-fg-faint disabled:opacity-30', danger ? 'hover:bg-tint-red hover:text-tint-red-fg' : 'hover:bg-wash-2 hover:text-ink')}>{children}</button>
+    className={cx('flex size-7 items-center justify-center rounded-lg text-fg-faint transition-colors disabled:opacity-30', danger ? 'hover:bg-tint-red hover:text-tint-red-fg' : 'hover:bg-wash-3 hover:text-ink')}>{children}</button>
 );
 
-function Panel({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-3 rounded-lg bg-white px-5 py-[18px] shadow-soft">
-      <div className="flex items-center justify-between"><span className="label text-[9.5px] tracking-[.2em] text-fg-subtle">{title}</span>{aside && <span className="text-[11px] text-fg-subtle">{aside}</span>}</div>
-      {children}
-    </div>
-  );
+function Section({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
+  return <div className="flex flex-col gap-3"><SectionLabel aside={aside}>{title}</SectionLabel>{children}</div>;
 }
 
 const VersionRow = ({ dot, label, meta, strong, action }: { dot: string; label: string; meta: string; strong?: boolean; action?: React.ReactNode }) => (
@@ -235,25 +250,25 @@ function PreviewView({ db, project, page, goPage }: { db: DB; project: Project; 
   const people = clientMembers(db, project.id).filter((x) => !x.m.pending).map((x) => x.u);
   const [asId, setAsId] = useState(people[0]?.id);
   const viewer = people.find((p) => p.id === asId) ?? people[0];
-  if (!viewer) return <div className="rounded-lg bg-white p-8 text-sm text-fg-muted shadow-card">No client accounts on this project yet. Invite someone from Access.</div>;
+  if (!viewer) return <div className="border-y border-line py-10 text-center text-sm text-fg-muted">No client accounts on this project yet. Invite someone from Access.</div>;
   const visible = clientPages(db, viewer, project.id).some((p) => p.id === page.id);
   const hidden = hiddenPageCount(db, project.id);
   const s = pageStatus(page);
   return (
-    <section aria-label="Client preview" className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-ink px-4 py-3 text-[13px] text-frost">
+    <section aria-label="Client preview" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-ink px-4 py-2.5 text-[13px] text-frost">
         <span className="flex items-start gap-2.5"><span className="mt-[5px] size-2 shrink-0 rounded-full bg-[#7FC8A0]" /><span>Previewing as <strong className="font-semibold text-white">{viewer.name}</strong> · only published pages are visible{hidden ? ` · ${plural(hidden, 'page')} hidden` : ''}</span></span>
         <span className="flex items-center gap-1.5"><span className="text-mist">View as</span>
-          {people.map((p) => <button key={p.id} type="button" onClick={() => setAsId(p.id)} className={cx('rounded-pill px-2.5 py-[5px] text-xs', p.id === viewer.id ? 'bg-white text-ink' : 'bg-white/10 text-frost')}>{firstName(p.name)}</button>)}
+          <span className="flex rounded-pill bg-white/10 p-[3px]">{people.map((p) => <button key={p.id} type="button" aria-pressed={p.id === viewer.id} onClick={() => setAsId(p.id)} className={cx('rounded-pill px-2.5 py-1 text-xs transition-colors', p.id === viewer.id ? 'bg-white text-ink' : 'text-frost hover:text-white')}>{firstName(p.name)}</button>)}</span>
         </span>
       </div>
       {!visible && (
-        <div className="flex flex-col items-center gap-2.5 rounded-[14px] bg-white px-6 py-8 text-center shadow-soft">
-          <span className="font-display-72 text-[28px] tracking-[-.02em]">Not visible to the client</span>
-          <span className="max-w-[44ch] text-sm text-fg-muted">“{page.label}” is {STATUS[s].label.toLowerCase()}. It will appear here once it’s published{s === 'internal' ? ' and switched to client-visible' : ''}. Below is the rest of what {firstName(viewer.name)} sees.</span>
+        <div className="flex flex-col gap-1 border-l-2 border-line-off py-1 pl-4">
+          <span className="text-[14px] font-semibold">Not visible to the client</span>
+          <span className="max-w-[62ch] text-[13px] text-fg-muted">“{page.label}” is {STATUS[s].label.toLowerCase()}. It will appear here once it’s published{s === 'internal' ? ' and switched to client-visible' : ''}. Below is the rest of what {firstName(viewer.name)} sees.</span>
         </div>
       )}
-      <div className="overflow-hidden rounded-[20px] shadow-[0_0_0_1px_rgba(34,49,61,.08),0_30px_60px_-30px_rgba(34,49,61,.4)]">
+      <div className="overflow-hidden rounded-lg shadow-panel">
         <PortalView embedded viewer={viewer} projectId={project.id} slug={visible ? page.slug : 'overview'} navigate={goPage} />
       </div>
     </section>
@@ -266,6 +281,8 @@ const CAT: Record<TimeEntry['category'], [string, string, string]> = {
   Discovery: ['#5E8FAE', '#EAF1F6', '#2F5F7E'], Strategy: ['#22313D', '#EEF1F3', '#22313D'], Design: ['#44799A', '#EAF1F6', '#2F5F7E'],
   Revisions: ['#E0B25A', '#FBEFD9', '#8A5A0B'], Meetings: ['#3F9B6E', '#E3F1EA', '#23704B'], Admin: ['#9AA4AD', '#EEF1F3', '#4A5763'],
 };
+// Two columns on phones, four in a row from md; hairlines between cells.
+const STAT_CELL = ['', 'border-l pl-5', 'border-t md:border-t-0 md:border-l md:pl-5', 'border-l border-t pl-5 md:border-t-0'];
 const fmtH = (h: number) => (h % 1 ? h.toFixed(1) : String(h)) + ' h';
 
 function TimeView({ db, user, project, xl }: { db: DB; user: User; project: Project; xl: boolean }) {
@@ -295,21 +312,21 @@ function TimeView({ db, user, project, xl }: { db: DB; user: User; project: Proj
     <section aria-label="Time tracking" className="flex flex-col gap-[18px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2.5"><Eyebrow>Studio · Internal only</Eyebrow><h1 className="font-display-72 text-[clamp(32px,3.4vw,46px)] leading-[1.05] tracking-[-.025em]">Time</h1><span className="text-[13px] text-fg-subtle">Logged in 30-minute increments. Never visible to clients.</span></div>
-        <button type="button" onClick={exportCsv} className={cx(ghostBtn, 'flex items-center gap-1.5')}><DownloadSimple size={14} />Export CSV</button>
+        <button type="button" onClick={exportCsv} className={ghostBtn}><DownloadSimple size={14} />Export CSV</button>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:[grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
-        {[[fmtH(wk), 'This week'], [fmtH(total), 'Total logged'], [String(list.length), 'Entries'], [list.length ? fmtH(Math.round((total / days.length) * 2) / 2) : '0 h', 'Avg. per working day']].map(([n, l]) => (
-          <div key={l} className="flex flex-col gap-1.5 rounded-lg bg-white px-[18px] py-4 shadow-card"><span className="font-display-72 text-[34px] leading-none tracking-[-.03em] tabular-nums">{n}</span><span className="text-[12.5px] text-fg-muted">{l}</span></div>
+      <dl className="grid grid-cols-2 border-y border-line md:grid-cols-4">
+        {[[fmtH(wk), 'This week'], [fmtH(total), 'Total logged'], [String(list.length), 'Entries'], [list.length ? fmtH(Math.round((total / days.length) * 2) / 2) : '0 h', 'Avg. per working day']].map(([n, l], i) => (
+          <div key={l} className={cx('flex flex-col gap-1.5 border-line py-5', STAT_CELL[i])}><dd className="font-display-72 text-[34px] leading-none tracking-[-.03em] tabular-nums">{n}</dd><dt className="text-[12.5px] text-fg-muted">{l}</dt></div>
         ))}
-      </div>
-      <div className={cx('grid items-start gap-[18px]', xl ? 'grid-cols-[380px_minmax(0,1fr)]' : 'grid-cols-1')}>
-        <div className="flex flex-col gap-4 rounded-lg bg-white px-[22px] py-5 shadow-card">
-          <span className="text-sm font-semibold">Log time</span>
+      </dl>
+      <div className={cx('grid items-start gap-x-10 gap-y-10', xl ? 'grid-cols-[340px_minmax(0,1fr)]' : 'grid-cols-1')}>
+        <div className={cx('flex flex-col gap-5', xl && 'sticky top-[84px]')}>
+          <h2 className="text-[15px] font-semibold">Log time</h2>
           <div className="flex flex-col gap-2"><span className={lbl}>Duration</span>
             <div className="flex items-center gap-2.5">
-              <button type="button" aria-label="Subtract 30 minutes" onClick={() => setDur(Math.max(0.5, dur - 0.5))} className="flex size-10 items-center justify-center rounded-xl bg-wash-2"><Minus size={16} /></button>
+              <button type="button" aria-label="Subtract 30 minutes" onClick={() => setDur(Math.max(0.5, dur - 0.5))} className="flex size-10 items-center justify-center rounded-pill bg-wash-2 transition-colors hover:bg-wash-3"><Minus size={16} /></button>
               <span aria-live="polite" className="min-w-24 text-center font-display-72 text-[34px] leading-none tracking-[-.03em] tabular-nums">{fmtH(dur)}</span>
-              <button type="button" aria-label="Add 30 minutes" onClick={() => setDur(Math.min(12, dur + 0.5))} className="flex size-10 items-center justify-center rounded-xl bg-wash-2"><Plus size={16} /></button>
+              <button type="button" aria-label="Add 30 minutes" onClick={() => setDur(Math.min(12, dur + 0.5))} className="flex size-10 items-center justify-center rounded-pill bg-wash-2 transition-colors hover:bg-wash-3"><Plus size={16} /></button>
             </div>
             <div className="flex flex-wrap gap-1.5">{[0.5, 1, 1.5, 2, 3, 4].map((q) => <button key={q} type="button" aria-pressed={q === dur} onClick={() => setDur(q)} className={cx('rounded-pill px-[11px] py-1.5 text-xs font-medium tabular-nums', q === dur ? 'bg-ink text-white' : 'bg-white text-ink shadow-[inset_0_0_0_1px_#DDE3E8]')}>{fmtH(q)}</button>)}</div>
           </div>
@@ -323,29 +340,30 @@ function TimeView({ db, user, project, xl }: { db: DB; user: User; project: Proj
           <label className="flex flex-col gap-2"><span className={lbl}>What did you work on?</span><input value={desc} onChange={(e) => setDesc(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && log()} placeholder="e.g. Secondary lockups, round 1 refinements" className={field} /></label>
           <button type="button" onClick={log} className={cx(primaryBtn, 'py-3 text-[13.5px]')}>Log {fmtH(dur)}</button>
         </div>
-        <div className="flex min-w-0 flex-col gap-[18px]">
-          <div className="flex flex-col gap-3.5 rounded-lg bg-white px-[22px] py-5 shadow-card">
-            <div className="flex items-baseline justify-between gap-2.5"><span className="text-sm font-semibold">By category</span><span className="text-[12.5px] tabular-nums text-fg-subtle">{fmtH(total)} total</span></div>
+        <div className="flex min-w-0 flex-col gap-10">
+          <div className="flex flex-col gap-3.5">
+            <div className="flex items-baseline justify-between gap-2.5"><h2 className="text-[15px] font-semibold">By category</h2><span className="text-[12.5px] tabular-nums text-fg-subtle">{fmtH(total)} total</span></div>
             <div className="flex h-3 gap-0.5 overflow-hidden rounded-pill bg-line">{(Object.keys(CAT) as TimeEntry['category'][]).map((k) => { const h = list.filter((e) => e.category === k).reduce((t, e) => t + e.hours, 0); return h ? <span key={k} title={`${k} · ${fmtH(h)}`} style={{ flex: h, background: CAT[k][0] }} /> : null; })}</div>
             <div className="grid gap-x-4 gap-y-2 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">{(Object.keys(CAT) as TimeEntry['category'][]).map((k) => { const h = list.filter((e) => e.category === k).reduce((t, e) => t + e.hours, 0); return h ? <span key={k} className="flex items-center gap-2 text-[12.5px] text-fg-3"><span className="size-2 rounded-full" style={{ background: CAT[k][0] }} /><span className="flex-1">{k}</span><span className="font-semibold tabular-nums text-ink">{fmtH(h)}</span></span> : null; })}</div>
           </div>
-          <div className="flex flex-col rounded-lg bg-white px-[22px] pb-3.5 pt-2 shadow-card">
+          <div className="flex flex-col">
+            <h2 className="pb-1 text-[15px] font-semibold">Entries</h2>
             {days.map((d) => {
               const its = list.filter((e) => e.date === d);
               return (
                 <div key={d} className="flex flex-col">
-                  <div className="flex items-baseline justify-between pb-2 pt-3.5"><span className={lbl}>{dayLabel(d)}</span><span className="text-xs tabular-nums text-fg-subtle">{fmtH(its.reduce((t, e) => t + e.hours, 0))}</span></div>
+                  <div className="flex items-baseline justify-between border-b border-line pb-2 pt-5"><span className={lbl}>{dayLabel(d)}</span><span className="text-xs tabular-nums text-fg-subtle">{fmtH(its.reduce((t, e) => t + e.hours, 0))}</span></div>
                   {its.map((e) => { const [dot, bg, fg] = CAT[e.category]; return (
-                    <div key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 border-t border-line-soft py-[11px]">
+                    <div key={e.id} className="group grid grid-cols-[minmax(0,1fr)_auto_28px] items-center gap-3 border-b border-line-soft py-[11px]">
                       <span className="flex min-w-0 flex-col gap-1"><span className="text-[13.5px] leading-[1.4]">{e.desc}</span><span className="flex flex-wrap items-center gap-2 text-[11.5px] text-fg-subtle"><span className="flex items-center gap-1.5 rounded-pill px-2 py-0.5 font-semibold" style={{ background: bg, color: fg }}><span className="size-1.5 rounded-full" style={{ background: dot }} />{e.category}</span>· {pages.find((p) => p.id === e.pageId)?.label ?? 'Whole project'}</span></span>
                       <span className="text-sm font-semibold tabular-nums">{fmtH(e.hours)}</span>
-                      <button type="button" aria-label={`Delete entry: ${e.desc}`} onClick={() => act((x) => deleteTime(x, e.id, user.id), 'Entry deleted', ops.deleteTime(e.id))} className="flex size-7 items-center justify-center rounded-lg text-fg-faint hover:bg-tint-red hover:text-tint-red-fg"><X size={14} /></button>
+                      <button type="button" aria-label={`Delete entry: ${e.desc}`} onClick={() => act((x) => deleteTime(x, e.id, user.id), 'Entry deleted', ops.deleteTime(e.id))} className="flex size-7 items-center justify-center rounded-lg text-fg-faint transition hover:bg-tint-red hover:text-tint-red-fg [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"><X size={14} /></button>
                     </div>
                   ); })}
                 </div>
               );
             })}
-            {!list.length && <span className="pb-2.5 pt-[22px] text-[13.5px] text-fg-muted">No time logged on this project yet.</span>}
+            {!list.length && <span className="border-t border-line py-6 text-[13.5px] text-fg-muted">No time logged on this project yet.</span>}
           </div>
         </div>
       </div>
@@ -372,11 +390,7 @@ function PublishModal({ db, user, project, onClose }: { db: DB; user: User; proj
   };
   return (
     <Modal label="Publish to client" onClose={onClose}>
-      <div className="flex flex-col gap-1.5">
-        <Eyebrow>Publish to {project.short}</Eyebrow>
-        <span className="font-display-72 text-[30px] leading-[1.1] tracking-[-.02em]">Make this work visible to the client.</span>
-        <span className="text-[13.5px] text-fg-muted">Each published page becomes a new version. The client sees it at {project.domain}.</span>
-      </div>
+      <ModalHead eyebrow={`Publish to ${project.short}`} title="Make this work visible to the client." sub={`Each published page becomes a new version. The client sees it at ${project.domain}.`} />
       <div className="flex flex-col border-t border-line">
         {list.map((p) => {
           const on = isSel(p.id), s = pageStatus(p);
@@ -395,8 +409,8 @@ function PublishModal({ db, user, project, onClose }: { db: DB; user: User; proj
       </label>
       {contacts.length > 0 && <Switch on={notify} onChange={setNotify} label={<span className="text-[13.5px] font-normal">Email {who}</span>} />}
       <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={onClose} className="rounded-pill bg-wash-2 px-[18px] py-[11px] text-[13.5px] font-medium">Cancel</button>
-        <button type="button" onClick={go} disabled={!chosen.length} className={cx(primaryBtn, 'flex items-center gap-1.5 px-5 py-[11px] text-[13.5px]')}><PaperPlaneTilt size={14} />{chosen.length ? `Publish ${plural(chosen.length, 'page')}` : 'Nothing selected'}</button>
+        <button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>{list.length ? 'Cancel' : 'Close'}</button>
+        <button type="button" onClick={go} disabled={!chosen.length} className={cx(primaryBtn, 'px-5 py-[11px] text-[13.5px]')}><PaperPlaneTilt size={14} />{chosen.length ? `Publish ${plural(chosen.length, 'page')}` : 'Nothing selected'}</button>
       </div>
     </Modal>
   );
@@ -415,10 +429,10 @@ function AccessModal({ db, user, project, onClose }: { db: DB; user: User; proje
   ];
   return (
     <Modal label="Project access" onClose={onClose}>
-      <div className="flex flex-col gap-1.5"><Eyebrow>Access · {project.short}</Eyebrow><span className="font-display-72 text-[30px] leading-[1.1] tracking-[-.02em]">Who can see what.</span></div>
-      <div className="flex gap-2">
-        <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Invite by email" type="email" className={cx(field, 'min-w-0 flex-1 rounded-xl px-3.5 py-[11px]')} />
-        <select value={role} onChange={(e) => setRole(e.target.value as ClientRole)} aria-label="Role" className={cx(field, 'rounded-xl')}><option>Viewer</option><option>Approver</option><option>Client admin</option></select>
+      <ModalHead eyebrow={`Access · ${project.short}`} title="Who can see what." />
+      <div className="flex flex-wrap gap-2">
+        <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Invite by email" type="email" className={cx(field, 'min-w-[200px] flex-1 rounded-xl px-3.5 py-[11px]')} />
+        <select value={role} onChange={(e) => setRole(e.target.value as ClientRole)} aria-label="Role" className={cx(field, 'rounded-xl px-3')}><option>Viewer</option><option>Approver</option><option>Client admin</option></select>
         <button type="button" onClick={send} className="rounded-xl bg-ink px-[18px] py-[11px] text-[13.5px] font-medium text-white">Invite</button>
       </div>
       {groups.map((g) => (
@@ -434,7 +448,7 @@ function AccessModal({ db, user, project, onClose }: { db: DB; user: User; proje
         </div>
       ))}
       <div className="flex items-start gap-2 rounded-xl bg-[#F6F8FA] px-3.5 py-3 text-[12.5px] leading-[1.6] text-fg-3"><LockSimple size={15} className="mt-0.5 shrink-0" />Client roles can only see published pages for this project. Internal-only pages, drafts, unpublished edits, and team notes are never sent to client accounts.</div>
-      <div className="flex justify-end"><button type="button" onClick={onClose} className="rounded-pill bg-wash-2 px-[18px] py-[11px] text-[13.5px] font-medium">Done</button></div>
+      <div className="flex justify-end"><button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>Done</button></div>
     </Modal>
   );
 }
