@@ -1,9 +1,10 @@
 'use client';
 // Studio dashboard → "New project": pick a client (existing, new, or none for a Nine Acre
-// product), name the project and its engagement. Creates an Overview page to start from.
+// product), name the project and its engagement. Starts it with a template's pages.
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Plus } from '@phosphor-icons/react';
+import { TEMPLATES, templateFor } from '@nineacre/blocks';
 import { ENGAGEMENTS, cleanDomains, createProject, projectIdFrom, type DB, type NewProject, type User } from '@nineacre/db';
 import { colors } from '@nineacre/ui';
 import { Eyebrow, Modal, cx, field, primaryBtn } from '@/components/ui';
@@ -21,6 +22,9 @@ export function NewProjectModal({ db, user, onClose }: { db: DB; user: User; onC
   const [short, setShort] = useState('');
   const [engagement, setEngagement] = useState<string>(ENGAGEMENTS[0]);
   const [accent, setAccent] = useState<string>(colors.primary.DEFAULT);
+  // Follows the engagement until picked by hand.
+  const [picked, setPicked] = useState<string | null>(null);
+  const template = TEMPLATES.find((t) => t.id === picked) ?? templateFor(engagement);
   const id = projectIdFrom(short || name);
   const parsed = cleanDomains(domains);
 
@@ -31,10 +35,10 @@ export function NewProjectModal({ db, user, onClose }: { db: DB; user: User; onC
         : { existing: client };
     let projectId = '';
     const done = act((d) => {
-      const r = createProject(d, { id, name, short, engagement, accent, org }, user.id, now());
+      const r = createProject(d, { id, name, short, engagement, accent, org, template: template.id }, user.id, now());
       projectId = r.projectId;
       return r.db;
-    }, `${short || name} created`, (sb, next, prev) => ops.createProject(projectId)(sb, next, prev));
+    }, `${short || name} created`, (sb, next, prev) => ops.createProject(projectId, template.id)(sb, next, prev));
     if (done) router.push(`/studio/${projectId}`);
   };
 
@@ -86,6 +90,13 @@ export function NewProjectModal({ db, user, onClose }: { db: DB; user: User; onC
         <select value={engagement} onChange={(e) => setEngagement(e.target.value)} className={cx(field, 'rounded-xl px-3.5 py-[11px]')}>
           {ENGAGEMENTS.map((e) => <option key={e}>{e}</option>)}
         </select>
+      </label>
+      <label className="flex flex-col gap-2">
+        <span className="text-[13px] font-semibold">Starter pages</span>
+        <select value={template.id} onChange={(e) => setPicked(e.target.value)} className={cx(field, 'rounded-xl px-3.5 py-[11px]')}>
+          {TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+        </select>
+        <span className="text-xs text-fg-muted">{template.pages.map((p) => p.label).join(' · ')}</span>
       </label>
       {id && <span className="text-xs text-fg-muted">Portal address: nineacredesign.com/portal/{id}</span>}
       <div className="flex justify-end gap-2 pt-1">

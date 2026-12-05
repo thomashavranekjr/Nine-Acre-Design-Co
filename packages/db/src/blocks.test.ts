@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readBlock } from '@nineacre/blocks';
+import { TEMPLATES, readBlock } from '@nineacre/blocks';
 import { createProject } from './mutations';
 import { seed, SEED_NOW } from './seed';
 
@@ -12,8 +12,10 @@ describe('stored blocks match the block registry', () => {
     expect(bad).toEqual([]);
   });
 
-  it('a new project’s starter page reads', () => {
-    const { db, projectId } = createProject(seed(), { id: 'acme', name: 'Acme', short: '', engagement: 'Brand Identity & Strategy', accent: '#44799A', org: null }, 'th', SEED_NOW);
-    for (const b of db.pages.find((p) => p.projectId === projectId)!.draft.blocks) expect(readBlock(b).ok).toBe(true);
+  it('every template’s starter pages read', () => {
+    for (const t of TEMPLATES) {
+      const { db, projectId } = createProject(seed(), { id: 'acme', name: 'Acme', short: '', engagement: '', template: t.id, accent: '#44799A', org: null }, 'th', SEED_NOW);
+      for (const p of db.pages.filter((x) => x.projectId === projectId)) for (const b of p.draft.blocks) expect(readBlock(b).ok).toBe(true);
+    }
   });
 });

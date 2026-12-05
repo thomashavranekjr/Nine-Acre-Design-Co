@@ -88,7 +88,7 @@ export const invite = (projectId: ID, email: string, role: ClientRole): Remote =
 };
 
 /** New project (Studio dashboard): one database call creates the org, project, space and Overview page. */
-export const createProject = (projectId: ID): Remote => async (sb, next, prev) => {
+export const createProject = (projectId: ID, template: string): Remote => async (sb, next, prev) => {
   const p = next.projects.find((x) => x.id === projectId);
   if (!p) throw new Error('Project not found');
   const newOrg = p.orgId && !prev.orgs.some((o) => o.id === p.orgId) ? next.orgs.find((o) => o.id === p.orgId) : undefined;
@@ -97,6 +97,9 @@ export const createProject = (projectId: ID): Remote => async (sb, next, prev) =
     p_org_id: p.orgId ?? null,
     p_new_org_name: newOrg?.name ?? null,
     p_new_org_domains: newOrg?.emailDomains ?? [],
-    p_overview_blocks: next.pages.find((x) => x.id === p.id + '-overview')?.draft.blocks ?? [],
+    p_phases: p.phases,
+    p_pages: next.pages.filter((x) => x.projectId === p.id).sort((a, b) => a.order - b.order)
+      .map((x) => ({ slug: x.slug, label: x.label, group: x.group, icon: x.icon, visibility: x.visibility, blocks: x.draft.blocks })),
+    p_template: template,
   }));
 };
