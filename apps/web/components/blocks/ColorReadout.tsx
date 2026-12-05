@@ -74,7 +74,7 @@ function PaletteBand() {
           <div key={f.family} className="flex min-w-0 gap-px" style={{ flex: f.hexes.length }}>
             {f.hexes.map((h) => (
               <Reveal key={h} delay={all.indexOf(h) * 45} y={0} className="h-full min-w-0 flex-1">
-                <button type="button" onClick={() => copy(h)} title={`${f.family} ${h} · click to copy`} aria-label={`Copy ${h}`}
+                <button type="button" data-comment-item={`${f.family} ${h}`} onClick={() => copy(h)} title={`${f.family} ${h} · click to copy`} aria-label={`Copy ${h}`}
                   className="group flex h-full w-full items-end justify-center pb-2 transition-[flex] duration-500" style={{ background: h }}>
                   <span className="hidden text-[9.5px] font-semibold tabular-nums opacity-0 transition-opacity group-hover:opacity-100 sm:block" style={{ color: onColor(h) }}>{h.slice(1)}</span>
                 </button>

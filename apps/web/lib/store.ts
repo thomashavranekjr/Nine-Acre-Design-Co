@@ -23,7 +23,7 @@ import { supabaseConfigured } from './supabase/config';
 export type Remote = (sb: SupabaseClient, next: DB, prev: DB) => Promise<void | string>;
 
 // Bump with DB.version when the seed's shape or content changes, so browsers re-seed.
-const DB_KEY = 'na-demo-db-v4';
+const DB_KEY = 'na-demo-db-v5';
 const SESSION_KEY = 'na-demo-session';
 
 interface State {
@@ -32,7 +32,7 @@ interface State {
   authEmail?: string | null; loadError?: string | null;
 }
 
-const EMPTY: DB = { version: 4, users: [], orgs: [], projects: [], pages: [], reviews: [], comments: [], releases: [], activity: [], time: [], elements: [] };
+const EMPTY: DB = { version: 5, users: [], orgs: [], projects: [], pages: [], reviews: [], comments: [], releases: [], activity: [], time: [], elements: [] };
 const server: State = { db: supabaseConfigured ? EMPTY : seed(), sessionId: null, ready: false, toast: null };
 let state: State | null = null;
 const listeners = new Set<() => void>();
@@ -52,7 +52,7 @@ function load(): State {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) db = JSON.parse(raw) as DB;
   } catch {}
-  state = { db: db && db.version === 4 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), ready: true, toast: null };
+  state = { db: db && db.version === 5 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), ready: true, toast: null };
   window.addEventListener('storage', (e) => {
     if (e.key === DB_KEY || e.key === SESSION_KEY) {
       state = null;

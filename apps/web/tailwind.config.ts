@@ -18,6 +18,7 @@ export default {
         line: colors.line,
         wash: colors.wash,
         tint: colors.tint,
+        mark: colors.mark,
       },
       borderRadius: radii,
       boxShadow: shadows,

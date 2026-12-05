@@ -217,11 +217,27 @@ for (const o of orgs) projects.find((p) => p.id + '-org' === o.id)!.orgId = o.id
 
 export function seed(): DB {
   return structuredClone({
-    version: 4 as const,
+    version: 5 as const,
     users, orgs, projects, pages, reviews, time, activity, releases: [], elements: [],
     comments: [
       { id: 'n1', projectId: 'pcs', pageId: 'pcs-athletics', authorId: 'th', body: 'Hold athletics until Mike signs off on the core palette.', visibility: 'team' as const, createdAt: d('2026-11-26') },
       { id: 'n2', projectId: 'pcs', pageId: 'pcs-color', authorId: 'js', body: 'Color readout numbers re-checked against the test suite. Good to publish.', visibility: 'team' as const, createdAt: ago(2) },
+      // Inline client threads on the published Color page (v2): text, an item, a resolved one, and the whole page.
+      { id: 'cm1', projectId: 'pcs', pageId: 'pcs-color', authorId: 'ar', visibility: 'client' as const, createdAt: ago(30), version: 2,
+        body: 'Could the readout say which materials these came from? Our board will ask.',
+        anchor: { blockId: pcsColorReadout.id, kind: 'text' as const, quote: { exact: 'found in PCS’s current materials', prefix: 'Twelve colors in four families were ', suffix: '. This readout documents each color' } } },
+      { id: 'cm1r', projectId: 'pcs', pageId: 'pcs-color', authorId: 'th', visibility: 'client' as const, createdAt: ago(27), threadId: 'cm1',
+        body: 'Good call. We’ll list the sources (signage, the athletics kit, the 2024 viewbook) in the next revision.' },
+      { id: 'cm2', projectId: 'pcs', pageId: 'pcs-color', authorId: 'mm', visibility: 'client' as const, createdAt: ago(20), version: 2,
+        body: 'This one feels closest to what parents already know. Can we see it with the gold a touch warmer?',
+        anchor: { blockId: pcsPalette.id, kind: 'item' as const, item: 'Heritage, refined' } },
+      { id: 'cm3', projectId: 'pcs', pageId: 'pcs-color', authorId: 'ar', visibility: 'client' as const, createdAt: ago(50), version: 2,
+        body: 'Is there a PDF of the swatches for our printer?', resolvedAt: ago(44), resolvedBy: 'th',
+        anchor: { blockId: pcsSwatches.id, kind: 'item' as const, item: 'PCS-Palette-R2.ase' } },
+      { id: 'cm3r', projectId: 'pcs', pageId: 'pcs-color', authorId: 'th', visibility: 'client' as const, createdAt: ago(44), threadId: 'cm3',
+        body: 'Added to the export folder. It ships with the final palette.' },
+      { id: 'cm4', projectId: 'pcs', pageId: 'pcs-color', authorId: 'mm', visibility: 'client' as const, createdAt: ago(18), version: 2,
+        body: 'Really clear write-up overall. Thank you.' },
     ],
   });
 }

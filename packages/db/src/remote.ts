@@ -83,9 +83,15 @@ export function seedSql(db: DB): string {
     ['id', 'project_id', 'page_id', 'version', 'title', 'meta', 'round', 'preview', 'status', 'created_at', 'decided_by', 'decided_at'],
     db.reviews.map((r) => [q(r.id), q(r.projectId), q(r.pageId), q(r.version), q(r.title), q(r.meta), q(r.round), j(r.preview), q(r.status),
       q(r.createdAt), U(r.decidedBy), q(r.decidedAt)]));
-  // Seeded comments shouldn't add activity lines; the trigger only does that for client authors.
-  sql += ins('public.comments', ['id', 'project_id', 'page_id', 'author_id', 'body', 'visibility', 'created_at'],
-    db.comments.map((c) => [q(c.id), q(c.projectId), q(c.pageId), U(c.authorId), q(c.body), q(c.visibility), q(c.createdAt)]));
+  // Thread starters first, so replies' thread_id references exist. Seeded comments shouldn't add
+  // activity lines (the seed has its own), so the activity trigger is off while they load.
+  const comments = [...db.comments].sort((a, b) => Number(!!a.threadId) - Number(!!b.threadId));
+  sql += 'alter table public.comments disable trigger on_comment;\n';
+  sql += ins('public.comments', ['id', 'project_id', 'page_id', 'author_id', 'body', 'visibility', 'created_at', 'thread_id', 'anchor', 'version', 'resolved_at', 'resolved_by'],
+    comments.map((c) => [q(c.id), q(c.projectId), q(c.pageId), U(c.authorId), q(c.body), q(c.visibility), q(c.createdAt),
+      c.threadId ? q(c.threadId) : 'null', c.anchor ? j(c.anchor) : 'null', c.version ?? 'null',
+      c.resolvedAt ? q(c.resolvedAt) : 'null', c.resolvedBy ? U(c.resolvedBy) : 'null']));
+  sql += 'alter table public.comments enable trigger on_comment;\n';
   sql += ins('public.activity', ['id', 'project_id', 'actor_id', 'text', 'audience', 'created_at'],
     db.activity.map((a) => [q(a.id), q(a.projectId), U(a.actorId), q(a.text), q(a.audience), q(a.createdAt)]));
   sql += ins('public.time_entries', ['id', 'project_id', 'user_id', 'date', 'hours', 'category', 'page_id', 'description'],
@@ -161,7 +167,7 @@ export async function loadDB(read: TableReader): Promise<DB> {
   });
 
   return {
-    version: 4,
+    version: 5,
     users,
     orgs: orgs!.map((o): ClientOrg => ({ id: String(o.id), name: String(o.name), emailDomains: (o.email_domains as string[]) ?? [] })),
     projects: outProjects,
@@ -174,6 +180,8 @@ export async function loadDB(read: TableReader): Promise<DB> {
     comments: comments!.map((c): Comment => ({
       id: String(c.id), projectId: String(c.project_id), pageId: String(c.page_id), authorId: String(c.author_id), body: String(c.body),
       visibility: c.visibility === 'team' ? 'team' : 'client', createdAt: iso(c.created_at),
+      threadId: S(c.thread_id), anchor: (c.anchor as Comment['anchor']) ?? undefined, version: c.version == null ? undefined : Number(c.version),
+      resolvedAt: c.resolved_at ? iso(c.resolved_at) : undefined, resolvedBy: S(c.resolved_by),
     })),
     releases: releases!.map((r): Release => ({
       id: String(r.id), projectId: String(r.project_id), pages: r.pages as Release['pages'], note: String(r.note),

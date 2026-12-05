@@ -34,7 +34,7 @@ function ProportionBand({ t, tall }: { t: PaletteTheme; tall?: boolean }) {
       {t.colors.map((c) => {
         const style = { flexGrow: c.share ?? 5, flexBasis: 0, background: c.hex };
         return tall ? (
-          <button key={c.key} type="button" onClick={() => copy(c.hex)} title={`${c.name} ${c.hex} · ${c.role} · click to copy`} aria-label={`Copy ${c.name} ${c.hex}`}
+          <button key={c.key} type="button" data-comment-item={`${t.name} · ${c.name}`} onClick={() => copy(c.hex)} title={`${c.name} ${c.hex} · ${c.role} · click to copy`} aria-label={`Copy ${c.name} ${c.hex}`}
             className="group relative flex items-end p-2" style={style}>
             <span className="hidden truncate text-[10px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 sm:block" style={{ color: onColor(c.hex) }}>{c.hex}</span>
           </button>
@@ -175,7 +175,7 @@ function Rationale({ t }: { t: PaletteTheme }) {
 
 function Theme({ t, i, wide }: { t: PaletteTheme; i: number; wide: boolean }) {
   return (
-    <section id={`pt-${t.id}`} className="flex scroll-mt-6 flex-col gap-8 border-t border-line pt-12 md:pt-16">
+    <section id={`pt-${t.id}`} data-comment-item={t.name} className="flex scroll-mt-6 flex-col gap-8 border-t border-line pt-12 md:pt-16">
       <div className={cx('grid gap-x-12 gap-y-5', wide && 'grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-end')}>
         <div className="flex flex-col gap-3">
           <Reveal y={12}><span className="label text-[10px] tracking-[.24em] text-primary">Direction {String(i + 1).padStart(2, '0')} · {t.approach}</span></Reveal>
