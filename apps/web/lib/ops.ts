@@ -37,10 +37,22 @@ export const addPage = (pageId: ID): Remote => async (sb, next) => {
   ok(await sb.from('page_drafts').insert({ page_id: p.id, blocks: p.draft.blocks, updated_by: p.draft.updatedBy || null }));
 };
 
-/** Publish (spec §5). Review-card previews (e.g. palette swatches) come from the local publish. */
+/**
+ * Publish (spec §5). Review-card previews (e.g. palette swatches) come from the local publish.
+ * With notify on, the server then emails the client contacts the release recorded
+ * (app/api/releases/[id]/email). If that fails the pages are still published, and the toast says so.
+ */
 export const publish = (projectId: ID, pageIds: ID[], note: string, notify: boolean): Remote => async (sb, next, prev) => {
   const previews = Object.fromEntries(added(next.reviews, prev.reviews).map((r) => [r.pageId, r.preview]));
-  ok(await sb.rpc('publish_pages', { p_project: projectId, p_page_ids: pageIds, p_note: note, p_notify: notify, p_previews: previews }));
+  const res = await sb.rpc('publish_pages', { p_project: projectId, p_page_ids: pageIds, p_note: note, p_notify: notify, p_previews: previews });
+  ok(res);
+  const releaseId = res.data as string | null;
+  if (!notify || !releaseId) return;
+  const sent = await fetch(`/api/releases/${releaseId}/email`, { method: 'POST' }).catch(() => null);
+  if (!sent?.ok) {
+    const why = await sent?.json().then((j: { error?: string }) => j.error).catch(() => null);
+    return `Published, but the client email wasn’t sent${why ? `: ${why}` : ''}`;
+  }
 };
 
 export const republish = (pageId: ID, n: number): Remote => async (sb) => {
