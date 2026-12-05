@@ -173,9 +173,17 @@ insert into public.review_items (id, project_id, page_id, version, title, meta, 
   ('optima-o1', 'optima', 'optima-reviews', 2, 'Dashboard · Home', 'Prototype · 4 screens', 'Sprint 3', '{"img":"/assets/work/optima.webp","bg":"#E9EEF0","fit":"cover"}'::jsonb, 'open', '2026-11-28T15:00:00.000Z', null, null),
   ('optima-o2', 'optima', 'optima-reviews', 2, 'Report builder flow', 'Prototype · 7 screens', 'Sprint 3', '{"bg":"#F2F4F6"}'::jsonb, 'open', '2026-11-28T15:00:00.000Z', null, null),
   ('cc-n1', 'cc', 'cc-reviews', 2, 'Naming shortlist', 'Naming · 5 names', 'Round 1', '{"bg":"#E3ECE6"}'::jsonb, 'approved', '2026-11-28T15:00:00.000Z', '00000000-0000-4000-8000-000000006472', '2026-11-30T17:00:00.000Z');
-insert into public.comments (id, project_id, page_id, author_id, body, visibility, created_at) values
-  ('n1', 'pcs', 'pcs-athletics', '00000000-0000-4000-8000-000000007468', 'Hold athletics until Mike signs off on the core palette.', 'team', '2026-11-26T15:00:00.000Z'),
-  ('n2', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000006a73', 'Color readout numbers re-checked against the test suite. Good to publish.', 'team', '2026-12-01T15:00:00.000Z');
+alter table public.comments disable trigger on_comment;
+insert into public.comments (id, project_id, page_id, author_id, body, visibility, created_at, thread_id, anchor, version, resolved_at, resolved_by) values
+  ('n1', 'pcs', 'pcs-athletics', '00000000-0000-4000-8000-000000007468', 'Hold athletics until Mike signs off on the core palette.', 'team', '2026-11-26T15:00:00.000Z', null, null, null, null, null),
+  ('n2', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000006a73', 'Color readout numbers re-checked against the test suite. Good to publish.', 'team', '2026-12-01T15:00:00.000Z', null, null, null, null, null),
+  ('cm1', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000006172', 'Could the readout say which materials these came from? Our board will ask.', 'client', '2026-11-30T11:00:00.000Z', null, '{"blockId":"b1","kind":"text","quote":{"exact":"found in PCS’s current materials","prefix":"Twelve colors in four families were ","suffix":". This readout documents each color"}}'::jsonb, 2, null, null),
+  ('cm2', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000006d6d', 'This one feels closest to what parents already know. Can we see it with the gold a touch warmer?', 'client', '2026-11-30T21:00:00.000Z', null, '{"blockId":"b2","kind":"item","item":"Heritage, refined"}'::jsonb, 2, null, null),
+  ('cm3', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000006172', 'Is there a PDF of the swatches for our printer?', 'client', '2026-11-29T15:00:00.000Z', null, '{"blockId":"b3","kind":"item","item":"PCS-Palette-R2.ase"}'::jsonb, 2, '2026-11-29T21:00:00.000Z', '00000000-0000-4000-8000-000000007468'),
+  ('cm4', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000006d6d', 'Really clear write-up overall. Thank you.', 'client', '2026-11-30T23:00:00.000Z', null, null, 2, null, null),
+  ('cm1r', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000007468', 'Good call. We’ll list the sources (signage, the athletics kit, the 2024 viewbook) in the next revision.', 'client', '2026-11-30T14:00:00.000Z', 'cm1', null, null, null, null),
+  ('cm3r', 'pcs', 'pcs-color', '00000000-0000-4000-8000-000000007468', 'Added to the export folder. It ships with the final palette.', 'client', '2026-11-29T21:00:00.000Z', 'cm3', null, null, null, null);
+alter table public.comments enable trigger on_comment;
 insert into public.activity (id, project_id, actor_id, text, audience, created_at) values
   ('a-pcs0', 'pcs', '00000000-0000-4000-8000-000000007468', 'Thomas posted secondary lockups for review', 'client', '2026-12-01T14:14:00.000Z'),
   ('a-pcs1', 'pcs', '00000000-0000-4000-8000-000000006d6d', 'Dr. McDonald approved Story & messaging', 'client', '2026-11-30T17:00:00.000Z'),
