@@ -9,6 +9,7 @@ import { ProjectEditor, type Mode } from '@/components/studio/ProjectEditor';
 import { StudioShell } from '@/components/studio/Shell';
 import { Toast } from '@/components/ui';
 import { act, now, signOut, useDB } from '@/lib/store';
+import * as ops from '@/lib/ops';
 
 export default function StudioProject({ params }: { params: Promise<{ project: string }> }) {
   const { project } = use(params);
@@ -40,7 +41,7 @@ function Editor({ projectId }: { projectId: string }) {
               onPage={(slug) => go(slug)}
               onAddPage={(group) => {
                 let id = '';
-                act((d) => { const r = addPage(d, projectId, group, user.id, now()); id = r.pageId; return r.db; }, `Draft page added to ${group}`);
+                act((d) => { const r = addPage(d, projectId, group, user.id, now()); id = r.pageId; return r.db; }, `Draft page added to ${group}`, (sb, next, prev) => ops.addPage(id)(sb, next, prev));
                 if (id) go(id, 'edit');
               }}
               onSignOut={() => { signOut(); router.push('/login'); }}

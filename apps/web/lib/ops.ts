@@ -1,0 +1,78 @@
+// How each mutation is saved to Supabase: the third argument to act().
+// Row writes use the ids the local mutation generated, so what's on screen and what's saved
+// match. Publishing, restoring and review decisions go through the database functions, which
+// check permissions and do the work in one transaction. Row-level security checks the rest.
+import { ROLE_TO_SQL, type ClientRole, type DB, type ID, type ReviewStatus } from '@nineacre/db';
+import type { Remote } from './store';
+
+type Result = { error: { message: string } | null };
+const ok = ({ error }: Result) => { if (error) throw new Error(error.message); };
+const added = <T extends { id: ID }>(next: T[], prev: T[]) => next.filter((x) => !prev.some((p) => p.id === x.id));
+const pageIn = (db: DB, id: ID) => {
+  const p = db.pages.find((x) => x.id === id);
+  if (!p) throw new Error('Page not found');
+  return p;
+};
+
+/** Save a page's working draft (block add, move, remove, edit). */
+export const saveDraft = (pageId: ID): Remote => async (sb, next) => {
+  const { draft } = pageIn(next, pageId);
+  ok(await sb.from('page_drafts').update({ blocks: draft.blocks, updated_at: draft.updatedAt, updated_by: draft.updatedBy || null }).eq('page_id', pageId));
+};
+
+/** Save a page's settings (name, visibility, approval, group, order). */
+export const savePage = (pageId: ID): Remote => async (sb, next) => {
+  const p = pageIn(next, pageId);
+  ok(await sb.from('pages').update({ label: p.label, visibility: p.visibility, request_approval: p.requestApproval, group_label: p.group, ord: p.order }).eq('id', pageId));
+};
+
+export const addPage = (pageId: ID): Remote => async (sb, next) => {
+  const p = pageIn(next, pageId);
+  const { data: space, error } = await sb.from('spaces').select('id').eq('project_id', p.projectId).order('ord').limit(1).single();
+  if (error) throw new Error(error.message);
+  ok(await sb.from('pages').insert({
+    id: p.id, project_id: p.projectId, space_id: space.id, slug: p.slug, label: p.label, group_label: p.group,
+    icon: p.icon, ord: p.order, visibility: p.visibility, request_approval: p.requestApproval,
+  }));
+  ok(await sb.from('page_drafts').insert({ page_id: p.id, blocks: p.draft.blocks, updated_by: p.draft.updatedBy || null }));
+};
+
+/** Publish (spec §5). Review-card previews (e.g. palette swatches) come from the local publish. */
+export const publish = (projectId: ID, pageIds: ID[], note: string, notify: boolean): Remote => async (sb, next, prev) => {
+  const previews = Object.fromEntries(added(next.reviews, prev.reviews).map((r) => [r.pageId, r.preview]));
+  ok(await sb.rpc('publish_pages', { p_project: projectId, p_page_ids: pageIds, p_note: note, p_notify: notify, p_previews: previews }));
+};
+
+export const republish = (pageId: ID, n: number): Remote => async (sb) => {
+  ok(await sb.rpc('republish_page', { p_page: pageId, p_n: n }));
+};
+
+export const decideReview = (reviewId: ID, status: ReviewStatus): Remote => async (sb) => {
+  ok(await sb.rpc('decide_review', { p_review: reviewId, p_status: status }));
+};
+
+/** Comments and team notes. Client comments add their own activity line on the server. */
+export const addComment: Remote = async (sb, next, prev) => {
+  for (const c of added(next.comments, prev.comments)) {
+    ok(await sb.from('comments').insert({ id: c.id, project_id: c.projectId, page_id: c.pageId, author_id: c.authorId, body: c.body, visibility: c.visibility }));
+  }
+};
+
+export const logTime: Remote = async (sb, next, prev) => {
+  for (const t of added(next.time, prev.time)) {
+    ok(await sb.from('time_entries').insert({
+      id: t.id, project_id: t.projectId, user_id: t.userId, date: t.date, hours: t.hours, category: t.category,
+      page_id: t.pageId || null, description: t.desc,
+    }));
+  }
+};
+
+export const deleteTime = (id: ID): Remote => async (sb) => {
+  ok(await sb.from('time_entries').delete().eq('id', id));
+};
+
+/** Invitations become memberships when the person first signs in (see claim_invitations). */
+export const invite = (projectId: ID, email: string, role: ClientRole): Remote => async (sb) => {
+  const { data } = await sb.auth.getUser();
+  ok(await sb.from('invitations').insert({ project_id: projectId, email: email.trim().toLowerCase(), role: ROLE_TO_SQL[role], invited_by: data.user?.id }));
+};

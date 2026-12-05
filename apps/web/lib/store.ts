@@ -1,32 +1,55 @@
 'use client';
-// ILLUSTRATIVE store: the whole content database lives in this browser's localStorage,
-// seeded from @nineacre/db. Studio and portal read and write the same copy, so a publish
-// in /studio shows up in /portal straight away (also across tabs). The demo "session" is
-// just the id of the person picked on /login.
+// The app's one data store. Two modes, same calls (useDB, useSession, act):
 //
-// Replace with Supabase: keep the same calls (useDB, act, useSession) but back them with
-// server queries + RLS and real auth. Nothing in the UI reads the db except through here.
+// • Supabase (when apps/web/.env.local has the project keys): the session is the real
+//   signed-in person, and the DB is rebuilt by loadDB from whatever row-level security lets
+//   them read. Writes go through act() with a Remote op (lib/ops.ts): the change shows at
+//   once, is saved to Supabase, then the DB is reloaded from the server. If the server
+//   refuses, the change is undone and the reason shown as a toast.
+// • Demo (no keys): ILLUSTRATIVE. The whole database lives in this browser's localStorage,
+//   seeded from @nineacre/db, and the "session" is the person picked on /login.
+//
+// Nothing in the UI reads the db except through here.
 import { useSyncExternalStore } from 'react';
-import { seed, userById, type DB, type User } from '@nineacre/db';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { loadDB, seed, userById, type DB, type User } from '@nineacre/db';
+import { supabaseBrowser } from './supabase/browser';
+import { supabaseConfigured } from './supabase/config';
+
+/** How a change is saved to Supabase. `next` is the DB after the local change. */
+export type Remote = (sb: SupabaseClient, next: DB, prev: DB) => Promise<void>;
 
 // Bump with DB.version when the seed's shape or content changes, so browsers re-seed.
 const DB_KEY = 'na-demo-db-v2';
 const SESSION_KEY = 'na-demo-session';
 
-interface State { db: DB; sessionId: string | null; toast: { text: string; at: number } | null }
+interface State {
+  db: DB; sessionId: string | null; ready: boolean; toast: { text: string; at: number } | null;
+  /** Supabase mode: the signed-in address, and why loading their data failed (if it did). */
+  authEmail?: string | null; loadError?: string | null;
+}
 
-const server: State = { db: seed(), sessionId: null, toast: null };
+const EMPTY: DB = { version: 2, users: [], projects: [], pages: [], reviews: [], comments: [], releases: [], activity: [], time: [] };
+const server: State = { db: supabaseConfigured ? EMPTY : seed(), sessionId: null, ready: false, toast: null };
 let state: State | null = null;
 const listeners = new Set<() => void>();
 
 function load(): State {
   if (state) return state;
+  if (supabaseConfigured) {
+    state = { db: EMPTY, sessionId: null, ready: false, toast: null };
+    void refresh();
+    supabaseBrowser().auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') void refresh();
+    });
+    return state;
+  }
   let db: DB | null = null;
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) db = JSON.parse(raw) as DB;
   } catch {}
-  state = { db: db && db.version === 2 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), toast: null };
+  state = { db: db && db.version === 2 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), ready: true, toast: null };
   window.addEventListener('storage', (e) => {
     if (e.key === DB_KEY || e.key === SESSION_KEY) {
       state = null;
@@ -37,16 +60,50 @@ function load(): State {
   return state;
 }
 
+/** Supabase mode: reload the session and everything it may read. */
+let loading: Promise<void> | null = null;
+export function refresh(): Promise<void> {
+  if (!supabaseConfigured) return Promise.resolve();
+  return (loading ??= (async () => {
+    const sb = supabaseBrowser();
+    try {
+      const { data } = await sb.auth.getSession();
+      const uid = data.session?.user.id ?? null;
+      set({ authEmail: data.session?.user.email ?? null });
+      const db = uid ? await loadDB(readAll(sb)) : EMPTY;
+      set({ db, sessionId: uid, ready: true, loadError: null });
+    } catch (e) {
+      set({ ready: true, loadError: e instanceof Error ? e.message : String(e) });
+      say(e instanceof Error ? e.message : 'Couldn’t load your projects');
+    } finally {
+      loading = null;
+    }
+  })());
+}
+
+/** Every row of a table the session may read (PostgREST returns at most 1000 per request). */
+const readAll = (sb: SupabaseClient) => async (table: string) => {
+  const out: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from(table).select('*').range(from, from + 999);
+    if (error) throw new Error(error.message);
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+};
+
 function emit() { listeners.forEach((l) => l()); }
 function set(next: Partial<State>) {
   state = { ...load(), ...next };
-  try {
-    if (next.db) localStorage.setItem(DB_KEY, JSON.stringify(state.db));
-    if ('sessionId' in next) {
-      if (state.sessionId) localStorage.setItem(SESSION_KEY, state.sessionId);
-      else localStorage.removeItem(SESSION_KEY);
-    }
-  } catch {}
+  if (!supabaseConfigured) {
+    try {
+      if (next.db) localStorage.setItem(DB_KEY, JSON.stringify(state.db));
+      if ('sessionId' in next) {
+        if (state.sessionId) localStorage.setItem(SESSION_KEY, state.sessionId);
+        else localStorage.removeItem(SESSION_KEY);
+      }
+    } catch {}
+  }
   emit();
 }
 
@@ -58,9 +115,10 @@ export const useSession = (): User | undefined => {
   const s = useStore();
   return s.sessionId ? userById(s.db, s.sessionId) : undefined;
 };
-/** False during server render / hydration, so guarded pages don't flash. */
-export const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
+/** False during server render, hydration and (Supabase) the first load, so guarded pages don't flash. */
+export const useHydrated = () => useSyncExternalStore(subscribe, () => load().ready, () => false);
 export const useToast = () => useStore().toast;
+export const useAuthStatus = () => { const s = useStore(); return { email: s.authEmail ?? null, error: s.loadError ?? null }; };
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function say(text: string) {
@@ -69,21 +127,43 @@ export function say(text: string) {
   toastTimer = setTimeout(() => set({ toast: null }), 2400);
 }
 
-/** Apply a mutation from @nineacre/db. Access errors surface as a toast. */
-export function act(fn: (db: DB) => DB, ok?: string) {
+/**
+ * Apply a mutation from @nineacre/db. Its own access checks run first; access errors surface
+ * as a toast. With Supabase, `remote` saves it and the server has the last word.
+ */
+export function act(fn: (db: DB) => DB, ok?: string, remote?: Remote) {
+  const prev = load().db;
+  let next: DB;
   try {
-    set({ db: fn(load().db) });
-    if (ok) say(ok);
-    return true;
+    next = fn(prev);
   } catch (e) {
     say(e instanceof Error ? e.message : 'Something went wrong');
     return false;
   }
+  if (supabaseConfigured && next !== prev) {
+    if (!remote) { say('This change can’t be saved yet'); return false; }
+    set({ db: next });
+    remote(supabaseBrowser(), next, prev).then(
+      () => { if (ok) say(ok); return refresh(); },
+      (e: unknown) => { set({ db: prev }); say(e instanceof Error ? e.message : 'Couldn’t save that change'); },
+    );
+    return true;
+  }
+  set({ db: next });
+  if (ok) say(ok);
+  return true;
 }
 
 export const now = () => new Date().toISOString();
 export const signIn = (userId: string) => set({ sessionId: userId });
-export const signOut = () => set({ sessionId: null });
+export function signOut() {
+  if (supabaseConfigured) {
+    set({ db: EMPTY, sessionId: null, authEmail: null, loadError: null });
+    void supabaseBrowser().auth.signOut();
+    return;
+  }
+  set({ sessionId: null });
+}
 export function resetDemo() {
   set({ db: seed() });
   say('Demo data reset');

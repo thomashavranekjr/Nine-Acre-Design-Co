@@ -1,14 +1,21 @@
 'use client';
-// ILLUSTRATIVE sign-in: pick who to be. Stands in for magic links (clients) and Google
-// (studio) until auth is set up. Studio people land in /studio, clients in their portal.
+// Sign-in. With Supabase configured: Google, Microsoft (when switched on for the project) and
+// an emailed sign-in link. Without it: the ILLUSTRATIVE demo picker (pick who to be).
+// Studio people land in /studio, clients in their portal.
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, ArrowCounterClockwise } from '@phosphor-icons/react';
 import { projectsFor, type User } from '@nineacre/db';
 import { Avatar, Eyebrow, Toast } from '@/components/ui';
 import { resetDemo, signIn, useDB, useHydrated } from '@/lib/store';
+import { supabaseConfigured } from '@/lib/supabase/config';
+import { SignIn } from './SignIn';
 
 export default function Login() {
+  return supabaseConfigured ? <SignIn /> : <DemoLogin />;
+}
+
+function DemoLogin() {
   const db = useDB();
   const ready = useHydrated();
   const router = useRouter();
