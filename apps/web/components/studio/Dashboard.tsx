@@ -6,7 +6,7 @@ import { Plus, SignOut } from '@phosphor-icons/react';
 import { dirtyPages, openReviews, pageStatus, pagesOf, userById, type DB, type Project, type User } from '@nineacre/db';
 import { Avatar, Eyebrow, StatusDot, cx } from '@/components/ui';
 import { firstName, shortDate, when } from '@/lib/format';
-import { say } from '@/lib/store';
+import { NewProjectModal } from './NewProject';
 import { Mono } from './Shell';
 
 const phaseLabel = (p: Project) => (p.phase >= p.phases.length ? 'Delivered' : p.phases[p.phase]);
@@ -25,6 +25,7 @@ const FILTERS: [string, string, (p: Project) => boolean][] = [
 
 export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; wide: boolean; onSignOut: () => void }) {
   const [filt, setFilt] = useState('all');
+  const [creating, setCreating] = useState(false);
   const hour = new Date().getHours();
   const weekAgo = Date.now() - 7 * 86400e3;
   const publishedThisWeek = db.pages.reduce((t, p) => t + p.versions.filter((v) => Date.parse(v.publishedAt) >= weekAgo).length, 0);
@@ -64,7 +65,7 @@ export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; w
           <h1 className="font-display-72 text-[clamp(34px,3.6vw,48px)] leading-[1.05] tracking-[-.025em]">Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}, {firstName(user.name)}.</h1>
           <span className="text-[14.5px] text-fg-muted">Build in private. Publish when it’s ready. Clients only ever see published work.</span>
         </div>
-        <button type="button" onClick={() => say('New project: pick a client, an engagement type, and a page template')} className="flex items-center gap-1.5 rounded-pill bg-primary px-5 py-3 text-sm font-medium text-white shadow-cta hover:bg-primary-hover"><Plus size={15} weight="bold" />New project</button>
+        <button type="button" onClick={() => setCreating(true)} className="flex items-center gap-1.5 rounded-pill bg-primary px-5 py-3 text-sm font-medium text-white shadow-cta hover:bg-primary-hover"><Plus size={15} weight="bold" />New project</button>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:[grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
         {kpis.map(([n, l]) => <div key={l} className="flex flex-col gap-1.5 rounded-[16px] bg-white px-5 py-[18px] shadow-soft"><span className="font-display-72 text-4xl leading-none tracking-[-.03em] tabular-nums">{n}</span><span className="text-[13px] text-fg-muted">{l}</span></div>)}
@@ -115,6 +116,7 @@ export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; w
           })}
         </div>
       </div>
+      {creating && <NewProjectModal db={db} user={user} onClose={() => setCreating(false)} />}
     </section>
   );
 }

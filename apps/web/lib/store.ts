@@ -16,11 +16,14 @@ import { loadDB, seed, userById, type DB, type User } from '@nineacre/db';
 import { supabaseBrowser } from './supabase/browser';
 import { supabaseConfigured } from './supabase/config';
 
-/** How a change is saved to Supabase. `next` is the DB after the local change. */
-export type Remote = (sb: SupabaseClient, next: DB, prev: DB) => Promise<void>;
+/**
+ * How a change is saved to Supabase. `next` is the DB after the local change. It may return a
+ * message to show instead of the usual one (e.g. saved, but the email couldn't be sent).
+ */
+export type Remote = (sb: SupabaseClient, next: DB, prev: DB) => Promise<void | string>;
 
 // Bump with DB.version when the seed's shape or content changes, so browsers re-seed.
-const DB_KEY = 'na-demo-db-v2';
+const DB_KEY = 'na-demo-db-v3';
 const SESSION_KEY = 'na-demo-session';
 
 interface State {
@@ -29,7 +32,7 @@ interface State {
   authEmail?: string | null; loadError?: string | null;
 }
 
-const EMPTY: DB = { version: 2, users: [], projects: [], pages: [], reviews: [], comments: [], releases: [], activity: [], time: [] };
+const EMPTY: DB = { version: 3, users: [], orgs: [], projects: [], pages: [], reviews: [], comments: [], releases: [], activity: [], time: [] };
 const server: State = { db: supabaseConfigured ? EMPTY : seed(), sessionId: null, ready: false, toast: null };
 let state: State | null = null;
 const listeners = new Set<() => void>();
@@ -49,7 +52,7 @@ function load(): State {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) db = JSON.parse(raw) as DB;
   } catch {}
-  state = { db: db && db.version === 2 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), ready: true, toast: null };
+  state = { db: db && db.version === 3 ? db : seed(), sessionId: localStorage.getItem(SESSION_KEY), ready: true, toast: null };
   window.addEventListener('storage', (e) => {
     if (e.key === DB_KEY || e.key === SESSION_KEY) {
       state = null;
@@ -144,7 +147,7 @@ export function act(fn: (db: DB) => DB, ok?: string, remote?: Remote) {
     if (!remote) { say('This change can’t be saved yet'); return false; }
     set({ db: next });
     remote(supabaseBrowser(), next, prev).then(
-      () => { if (ok) say(ok); return refresh(); },
+      (msg) => { if (msg || ok) say(msg || ok!); return refresh(); },
       (e: unknown) => { set({ db: prev }); say(e instanceof Error ? e.message : 'Couldn’t save that change'); },
     );
     return true;

@@ -4,7 +4,7 @@
 // extracted from the portal design (scripts/extract-design.cjs).
 import content from './design-content.json';
 import { paletteIntro, paletteThemes } from './palette-themes';
-import type { Activity, Block, BlockType, DB, Page, Project, ReviewItem, TimeEntry, User } from './types';
+import type { Activity, Block, BlockType, ClientOrg, DB, Page, Project, ReviewItem, TimeEntry, User } from './types';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const C = content as Any;
@@ -208,10 +208,17 @@ const time: TimeEntry[] = [
   category: category as TimeEntry['category'], pageId: pg ? projectId + '-' + pg : '', desc: desc as string,
 }));
 
+// One client organization per client project, from its client members' email domains.
+const orgs: ClientOrg[] = projects.filter((p) => p.kind === 'Client').map((p) => ({
+  id: p.id + '-org', name: p.name,
+  emailDomains: [...new Set(p.members.map((m) => users.find((x) => x.id === m.userId)!).filter((x) => x.kind === 'client').map((x) => x.email.split('@')[1]!))],
+}));
+for (const o of orgs) projects.find((p) => p.id + '-org' === o.id)!.orgId = o.id;
+
 export function seed(): DB {
   return structuredClone({
-    version: 2 as const,
-    users, projects, pages, reviews, time, activity, releases: [],
+    version: 3 as const,
+    users, orgs, projects, pages, reviews, time, activity, releases: [],
     comments: [
       { id: 'n1', projectId: 'pcs', pageId: 'pcs-athletics', authorId: 'th', body: 'Hold athletics until Mike signs off on the core palette.', visibility: 'team' as const, createdAt: d('2026-11-26') },
       { id: 'n2', projectId: 'pcs', pageId: 'pcs-color', authorId: 'js', body: 'Color readout numbers re-checked against the test suite. Good to publish.', visibility: 'team' as const, createdAt: ago(2) },

@@ -3,7 +3,7 @@
 //   seedSql(db)  → SQL that loads the demo data into Postgres (supabase/seed.sql).
 //   loadDB(read) → assembles a DB from whatever rows row-level security lets the signed-in
 //                  person read, so the existing UI and access.ts work unchanged on top of it.
-import type { Activity, Comment, DB, Membership, Page, Project, Release, ReviewItem, TimeEntry, User, Version } from './types';
+import type { Activity, ClientOrg, Comment, DB, Membership, Page, Project, Release, ReviewItem, TimeEntry, User, Version } from './types';
 
 type Row = Record<string, unknown>;
 /** Returns every row of a public table that the current session may read. */
@@ -34,28 +34,12 @@ const arr = (xs: string[], type = 'text') => (xs.length ? `array[${xs.map(q).joi
 const ins = (table: string, cols: string[], rows: unknown[][]) =>
   rows.length ? `insert into ${table} (${cols.join(', ')}) values\n  ${rows.map((r) => `(${r.join(', ')})`).join(',\n  ')};\n` : '';
 
-const domainOf = (email: string) => email.split('@')[1]!.toLowerCase();
-
-/** Client org per client project, from its client members' email domains. */
-function orgsOf(db: DB) {
-  return db.projects
-    .filter((p) => p.kind === 'Client')
-    .map((p) => {
-      const domains = [...new Set(p.members
-        .map((m) => db.users.find((u) => u.id === m.userId))
-        .filter((u): u is User => !!u && u.kind === 'client')
-        .map((u) => domainOf(u.email)))];
-      return { id: p.id + '-org', projectId: p.id, name: p.name, domains };
-    });
-}
-
 /**
  * SQL that loads a DB (normally seed()) into a database migrated with supabase/migrations.
  * Demo only: it creates sign-in accounts for the demo people. Never run it against production.
  */
 export function seedSql(db: DB): string {
   const U = (id: string | undefined) => (id ? q(uuidFor(id)) : 'null');
-  const orgs = orgsOf(db);
   // Studio roles become org-wide (Addendum A2): the highest role anyone holds on any project.
   const staff = new Map<string, 'owner' | 'editor'>();
   for (const p of db.projects) for (const m of p.members) {
@@ -72,10 +56,10 @@ export function seedSql(db: DB): string {
   sql += db.users.map((u) =>
     `update public.profiles set name = ${q(u.name)}, init = ${q(u.init)}, bg = ${q(u.bg)}, fg = ${q(u.fg)}, kind = ${q(u.kind)}, title = ${q(u.title)} where id = ${U(u.id)};`).join('\n') + '\n';
   sql += ins('public.studio_members', ['user_id', 'role'], [...staff].map(([id, r]) => [U(id), q(r)]));
-  sql += ins('public.client_orgs', ['id', 'name', 'email_domains'], orgs.map((o) => [q(o.id), q(o.name), arr(o.domains)]));
+  sql += ins('public.client_orgs', ['id', 'name', 'email_domains'], db.orgs.map((o) => [q(o.id), q(o.name), arr(o.emailDomains)]));
   sql += ins('public.projects',
     ['id', 'client_org_id', 'name', 'short', 'mono', 'accent', 'engagement', 'kind', 'domain', 'phase', 'phases', 'phase_state', 'team'],
-    db.projects.map((p) => [q(p.id), q(orgs.find((o) => o.projectId === p.id)?.id), q(p.name), q(p.short), q(p.mono), q(p.accent), q(p.engagement),
+    db.projects.map((p) => [q(p.id), q(p.orgId), q(p.name), q(p.short), q(p.mono), q(p.accent), q(p.engagement),
       q(p.kind), q(p.domain), q(p.phase), arr(p.phases), q(p.phaseState), j(p.team.map((t) => ({ ...t, userId: uuidFor(t.userId) })))]));
   sql += ins('public.memberships', ['project_id', 'user_id', 'role'],
     db.projects.flatMap((p) => p.members.filter((m) => !m.pending && !STUDIO_ROLES.has(m.role as AppRole))
@@ -121,9 +105,9 @@ const day = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : 
  * a client gets no drafts, so each page's draft is its latest version (status "published").
  */
 export async function loadDB(read: TableReader): Promise<DB> {
-  const [profiles, staff, projects, members, invites, pages, drafts, versions, reviews, comments, releases, activity, time] =
+  const [profiles, staff, projects, members, invites, pages, drafts, versions, reviews, comments, releases, activity, time, orgs] =
     await Promise.all(['profiles', 'studio_members', 'projects', 'memberships', 'invitations', 'pages', 'page_drafts', 'page_versions',
-      'review_items', 'comments', 'releases', 'activity', 'time_entries'].map(read));
+      'review_items', 'comments', 'releases', 'activity', 'time_entries', 'client_orgs'].map(read));
 
   // Studio vs client comes from roles, the same source the database's security uses: studio
   // owners/editors and project collaborators work in Studio; everyone else is a client.
@@ -143,6 +127,7 @@ export async function loadDB(read: TableReader): Promise<DB> {
   const outProjects: Project[] = projects!.map((p) => ({
     id: String(p.id), name: String(p.name), short: String(p.short), mono: String(p.mono), accent: String(p.accent),
     engagement: String(p.engagement), kind: p.kind === 'Nine Acre product' ? 'Nine Acre product' : 'Client', domain: String(p.domain),
+    orgId: S(p.client_org_id),
     phase: Number(p.phase), phases: (p.phases as string[]) ?? [], phaseState: String(p.phase_state),
     team: (p.team as Project['team']) ?? [],
     members: [
@@ -171,8 +156,9 @@ export async function loadDB(read: TableReader): Promise<DB> {
   });
 
   return {
-    version: 2,
+    version: 3,
     users,
+    orgs: orgs!.map((o): ClientOrg => ({ id: String(o.id), name: String(o.name), emailDomains: (o.email_domains as string[]) ?? [] })),
     projects: outProjects,
     pages: outPages,
     reviews: reviews!.map((r): ReviewItem => ({

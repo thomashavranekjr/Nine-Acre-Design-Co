@@ -5,7 +5,7 @@ The app switches to Supabase when `apps/web/.env.local` has `NEXT_PUBLIC_SUPABAS
 demo store.
 
 ## 1. Database
-In the dashboard's **SQL Editor**, run each file in `migrations/` in name order.
+In the dashboard's **SQL Editor**, run each file in `migrations/` in name order (and any new one when it's added).
 
 Optional, for a development project only: run `seed.sql` to load the demo projects (Portersville,
 Holy Trinity, Zaptitude, Carbon Cargo, Optima). It creates sign-in accounts for the demo people,
@@ -21,7 +21,17 @@ run `pnpm --filter @nineacre/db seed-sql`.
 - **Google** and **Azure** (Microsoft): add a client ID and secret from Google Cloud and Microsoft
   Entra. The sign-in page shows only the providers that are switched on.
 
-## 4. Make yourself the owner
+## 4. Email (Resend)
+1. In Resend, add and verify the domain `nineacredesign.com` (it gives DNS records to add at GoDaddy).
+2. Create an API key.
+3. **Supabase → Authentication → Emails → SMTP Settings:** enable custom SMTP with host `smtp.resend.com`,
+   port `465`, username `resend`, password = the API key, sender `portal@nineacredesign.com`. Then raise
+   the email limit under **Authentication → Rate Limits**.
+4. **Vercel → Environment Variables (Production):** `RESEND_API_KEY` (as a Secret) and
+   `EMAIL_FROM=Nine Acre Design Co. <portal@nineacredesign.com>`, then redeploy. Studio invitations are
+   emailed by `apps/web/app/api/invitations/[id]/email`.
+
+## 5. Make yourself the owner
 Sign in once (this creates your profile), then in the SQL Editor:
 
 ```sql
