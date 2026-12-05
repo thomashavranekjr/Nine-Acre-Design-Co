@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { EnvelopeSimple, GoogleLogo, MicrosoftOutlookLogo } from '@phosphor-icons/react';
@@ -77,7 +78,7 @@ function SignInForm() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-surface p-5">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface p-5">
       <div className="flex w-[min(420px,100%)] flex-col gap-6 rounded-xl bg-white p-7 shadow-card">
         <Image src="/logo-nineacre-blue.svg" alt="Nine Acre Design Co." width={140} height={34} className="h-8 w-auto self-start" priority />
         <div className="flex flex-col gap-2">
@@ -117,6 +118,10 @@ function SignInForm() {
         )}
         {sent && <button type="button" onClick={() => setSent(false)} className="self-start text-xs text-fg-subtle hover:text-ink">Use a different email</button>}
       </div>
+      <nav aria-label="Legal" className="flex gap-4 text-xs text-fg-subtle">
+        <Link href="/privacy" className="hover:text-ink">Privacy Policy</Link>
+        <Link href="/terms" className="hover:text-ink">Terms of Service</Link>
+      </nav>
       <Toast />
     </main>
   );
