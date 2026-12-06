@@ -4,7 +4,7 @@ import {
   AccessDenied, addComment, addBlock, cleanDomains, clientComments, createProject, clientPages, clientReviews, decideReview,
   pageStatus, publish, republish, seed, setBlockFile, setVisibility,
   addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
-  deleteComment, setThreadResolved, arrangePages, renameGroup, pagesOf,
+  deleteComment, setThreadResolved, arrangePages, renameGroup, pagesOf, editBlock, blockChange,
 } from './index';
 
 const db0 = seed();
@@ -107,6 +107,29 @@ describe('activity lines', () => {
   it('names people the way the design does', () => {
     const db = addComment(db0, { projectId: 'pcs', pageId: 'pcs-color', authorId: 'mm', body: 'Looks good', visibility: 'client', now: NOW });
     expect(db.activity.at(-1)!.text).toBe('Dr. McDonald commented on Color');
+  });
+});
+
+describe('editing blocks in place (Studio draft view)', () => {
+  const tl = page(db0, 'pcs-timeline'), blk = tl.draft.blocks.find((b) => b.type === 'timeline')!;
+  const items = blk.props.items as [string, string, string, number][];
+
+  it('edits the draft only; the client keeps the published version until publish', () => {
+    const next = [[...items[0]!.slice(0, 3), 2], ...items.slice(1)].map((x, i) => (i === 0 ? ['Kickoff, revised', ...x.slice(1)] : x));
+    const db = editBlock(db0, tl.id, blk.id, { title: 'Roadmap', props: { items: next } }, 'js', NOW);
+    const b = page(db, tl.id).draft.blocks.find((x) => x.id === blk.id)!;
+    expect(b).toMatchObject({ title: 'Roadmap', v: 1, sub: `${items.length} milestones` });
+    expect((b.props.items as string[][])[0]![0]).toBe('Kickoff, revised');
+    expect(blockChange(page(db, tl.id), b)).toBe('edited');
+    expect(pageStatus(page(db, tl.id))).toBe('changes');
+    const shown = clientPages(db, anna, 'pcs').find((p) => p.id === tl.id)!;
+    expect(shown.blocks.find((x) => x.id === blk.id)!.title).toBe(blk.title);
+  });
+
+  it('refuses props the block schema rejects, blank titles, and clients', () => {
+    expect(() => editBlock(db0, tl.id, blk.id, { props: { items: [['a', 'b', 'c', 7]] } }, 'th', NOW)).toThrow(/Timeline/);
+    expect(page(editBlock(db0, tl.id, blk.id, { title: '   ' }, 'th', NOW), tl.id).draft.blocks.find((x) => x.id === blk.id)!.title).toBe(blk.title);
+    expect(() => editBlock(db0, tl.id, blk.id, { title: 'X' }, 'ar', NOW)).toThrow(AccessDenied);
   });
 });
 
