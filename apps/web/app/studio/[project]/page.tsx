@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Suspense, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { addPage, pagesOf } from '@nineacre/db';
+import { addPage, arrangePages, pagesOf, renameGroup, renamePage } from '@nineacre/db';
 import { RequireUser } from '@/components/auth';
 import { useWidth } from '@/lib/hooks';
 import { ProjectEditor, type Mode } from '@/components/studio/ProjectEditor';
@@ -44,6 +44,9 @@ function Editor({ projectId }: { projectId: string }) {
                 act((d) => { const r = addPage(d, projectId, group, user.id, now()); id = r.pageId; return r.db; }, `Draft page added to ${group}`, (sb, next, prev) => ops.addPage(id)(sb, next, prev));
                 if (id) go(id, 'edit');
               }}
+              onArrange={(a) => act((d) => arrangePages(d, projectId, a, user.id), undefined, ops.savePageOrder(projectId))}
+              onRenamePage={(id, label) => act((d) => renamePage(d, id, label, user.id, now()), 'Page renamed', ops.savePage(id))}
+              onRenameGroup={(from, to) => act((d) => renameGroup(d, projectId, from, to, user.id), 'Section renamed', ops.savePageOrder(projectId))}
               onSignOut={() => { signOut(); router.push('/login'); }}
             >
               <ProjectEditor db={db} user={user} project={project} page={page} mode={mode} setMode={(m) => go(page.slug, m)} goPage={(s) => go(s)} wide={wide} xl={xl} thread={q.get('thread') ?? undefined}

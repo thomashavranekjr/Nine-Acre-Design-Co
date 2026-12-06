@@ -4,7 +4,7 @@ import {
   AccessDenied, addComment, addBlock, cleanDomains, clientComments, createProject, clientPages, clientReviews, decideReview,
   pageStatus, publish, republish, seed, setBlockFile, setVisibility,
   addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
-  deleteComment, setThreadResolved,
+  deleteComment, setThreadResolved, arrangePages, renameGroup, pagesOf,
 } from './index';
 
 const db0 = seed();
@@ -129,6 +129,31 @@ describe('creating projects', () => {
     expect(() => createProject(db0, input, 'js', NOW)).toThrow(AccessDenied); // editor
     expect(() => createProject(db0, input, 'ar', NOW)).toThrow(AccessDenied); // client
     expect(() => createProject(db0, { ...input, id: 'pcs' }, 'th', NOW)).toThrow(/already exists/);
+  });
+});
+
+describe('Studio nav: arranging pages and renaming sections', () => {
+  const order = (db: ReturnType<typeof seed>) => pagesOf(db, 'pcs').map((p) => `${p.group}/${p.slug}`);
+
+  it('reorders pages, moves them between sections, and the client nav follows', () => {
+    const ps = pagesOf(db0, 'pcs'), files = ps.find((p) => p.slug === 'files')!;
+    const arrangement = [{ id: files.id, group: ps[0]!.group }, ...ps.filter((p) => p !== files).map((p) => ({ id: p.id, group: p.group }))];
+    const db = arrangePages(db0, 'pcs', arrangement, 'th');
+    expect(order(db)[0]).toBe(`${ps[0]!.group}/files`);
+    expect(pagesOf(db, 'pcs').map((p) => p.order)).toEqual(ps.map((_, i) => i + 1));
+    expect(clientPages(db, anna, 'pcs')[0]!.slug).toBe('files');
+    expect(() => arrangePages(db0, 'pcs', arrangement.slice(1), 'th')).toThrow(/every page/);
+    expect(() => arrangePages(db0, 'pcs', arrangement, 'ar')).toThrow(AccessDenied);
+  });
+
+  it('renames a section on all of its pages, never into an existing one', () => {
+    const ps = pagesOf(db0, 'pcs'), [a, b] = [...new Set(ps.map((p) => p.group))] as [string, string];
+    const db = renameGroup(db0, 'pcs', a, '  Getting started ', 'th');
+    expect(pagesOf(db, 'pcs').filter((p) => p.group === 'Getting started').length).toBe(ps.filter((p) => p.group === a).length);
+    expect(pagesOf(db, 'pcs').some((p) => p.group === a)).toBe(false);
+    expect(renameGroup(db0, 'pcs', a, '  ', 'th')).toBe(db0);
+    expect(() => renameGroup(db0, 'pcs', a, b, 'th')).toThrow(/already a section/);
+    expect(() => renameGroup(db0, 'pcs', a, 'X', 'ar')).toThrow(AccessDenied);
   });
 });
 
