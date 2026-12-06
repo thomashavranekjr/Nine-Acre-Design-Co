@@ -59,11 +59,15 @@ await Promise.all(
 // Steady viewport height, available before the prototype's scripts run.
 const STABLE_VH = `<script>(function(){var w=-1;function m(){if(innerWidth===w&&window.__naVH)return;w=innerWidth;var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';document.documentElement.appendChild(d);window.__naVH=d.offsetHeight||innerHeight;d.remove();}m();addEventListener('resize',m);})();</script>`;
 
+const ICONS = '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-icon.png">';
+
 PAGES.forEach(([, out], i) => {
   let s = html[i];
   s = s.split('window.innerHeight').join('(window.__naVH || window.innerHeight)');
   s = s.replace(/((?:min-|max-)?height:\s*)(\d+(?:\.\d+)?)vh\b/g, '$1$2svh');
   if (out === 'index.html') s = s.replace('<head>', '<head>\n' + STABLE_VH);
+  // The site icon (app/icon.svg etc., built by make-icons.mjs; Next serves them at these paths).
+  s = s.replace('<head>', '<head>\n' + ICONS);
   for (const [from, to] of swaps) s = s.split(from).join(to);
   s = s.replace(/<img (?![^>]*\bloading=)(?![^>]*logo-nineacre)/g, '<img loading="lazy" decoding="async" ');
   // "Client login" goes to the real sign-in (/login) instead of the prototype's mock screen.
