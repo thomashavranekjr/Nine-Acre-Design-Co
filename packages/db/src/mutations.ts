@@ -1,6 +1,6 @@
 // Every write, as a pure function (db in, new db out). The illustrative store applies these
 // in the browser; later they become server actions running in a transaction.
-import { BLOCKS, newBlock, templateById, templateFor } from '@nineacre/blocks';
+import { BLOCKS, newBlock, readBlock, templateById, templateFor } from '@nineacre/blocks';
 import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, userById } from './access';
 import { moveReviewElements } from './elements';
 import { latestVersion, pageStatus } from './status';
@@ -241,6 +241,34 @@ export function setBlockFile(db: DB, pageId: ID, blockId: ID, file: { path: stri
     b.props = { ...b.props, file };
     b.title = file.name.replace(/\.[^.]+$/, '') || file.name;
     b.sub = `${file.type === 'application/pdf' ? 'PDF' : 'Web page'} · ${kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toFixed(1)} MB`}`;
+    touch(p, by, now);
+  });
+}
+
+const COUNTED: Partial<Record<BlockType, [string, string]>> = { doc: ['sections', 'section'], timeline: ['items', 'milestone'], files: ['items', 'file'] };
+
+/**
+ * In-place editing in Studio: a block's title and/or new props for the draft. Props are
+ * validated against the block's registry schema and saved at its current version, so an
+ * edit can never leave a block the renderer refuses. Published versions are untouched.
+ */
+export function editBlock(db: DB, pageId: ID, blockId: ID, change: { title?: string; props?: Record<string, unknown> }, by: ID, now: string): DB {
+  return editPage(db, pageId, by, (p) => {
+    const b = p.draft.blocks.find((x) => x.id === blockId);
+    if (!b) throw new Error('No block ' + blockId);
+    if (change.title !== undefined && change.title.trim()) b.title = change.title.trim();
+    if (change.props) {
+      const def = BLOCKS[b.type];
+      const r = readBlock({ type: b.type, v: def.version, props: change.props });
+      if (!r.ok) throw new Error(r.error);
+      b.v = def.version;
+      b.props = r.props as Record<string, unknown>;
+      const counted = COUNTED[b.type];
+      if (counted) {
+        const n = (b.props[counted[0]] as unknown[]).length;
+        b.sub = `${n} ${counted[1]}${n === 1 ? '' : 's'}`;
+      }
+    }
     touch(p, by, now);
   });
 }

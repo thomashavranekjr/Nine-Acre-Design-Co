@@ -1,8 +1,9 @@
 'use client';
-// Read-only block renderers (the portal's "external renderer", spec §1). Studio's Client
-// preview renders these same components, so the preview is exactly what clients get.
-import { useState, type ReactNode } from 'react';
-import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, MonitorPlay, Play } from '@phosphor-icons/react';
+// Block renderers (the portal's "external renderer", spec §1). Studio's Client preview renders
+// these same components, so the preview is exactly what clients get. Studio's Edit view renders
+// them too, with `ctx.edit` set: then the text marked with <Ed> becomes editable in place.
+import { createElement, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { ArrowSquareOut, Check, DownloadSimple, FrameCorners, MonitorPlay, Play, Plus } from '@phosphor-icons/react';
 import { colors } from '@nineacre/ui/tokens';
 import { readBlock, type BlockType, type PropsOf } from '@nineacre/blocks';
 import { designTokens, type Activity, type Block, type BrandElement, type Project, type ReviewItem, type ReviewStatus, type User } from '@nineacre/db';
@@ -27,9 +28,68 @@ export interface BlockCtx {
   wide: boolean;
   /** Confirmed brand elements the viewer may download as design tokens. */
   elements: BrandElement[];
+  /** Studio's Edit view only: save a block's title or props to the draft. Never set in the portal. */
+  edit?: BlockEdit;
 }
 
-export function Card({ children, span = 12, className, title, aside, style }: { children: ReactNode; span?: number; className?: string; title?: string; aside?: ReactNode; style?: React.CSSProperties }) {
+export interface BlockEdit {
+  save: (blockId: string, change: { title?: string; props?: Record<string, unknown> }) => void;
+}
+
+/** Focus an <Ed> by id once it's on screen (after the change that adds it renders). */
+export function focusEd(id: string, tries = 6) {
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>(`[data-ed="${CSS.escape(id)}"]`);
+    if (!el) { if (tries > 0) focusEd(id, tries - 1); return; }
+    el.focus();
+    const sel = getSelection(), range = document.createRange();
+    range.selectNodeContents(el); range.collapse(false);
+    sel?.removeAllRanges(); sel?.addRange(range);
+  });
+}
+
+/**
+ * Text that Studio can edit in place. Without `on` it's exactly `<as className>{value}</as>`,
+ * so the portal's markup doesn't change. With it, the same element becomes a plain-text
+ * editable field: leaving it saves, Enter saves (or calls onEnter), Escape cancels.
+ */
+export function Ed({ on, value, save, onEnter, as = 'span', className, placeholder, id, emptyRemoves }: {
+  on: boolean; value: string; save?: (v: string) => void; onEnter?: (v: string) => void;
+  as?: string; className?: string; placeholder?: string; id?: string;
+  /** Leaving it empty removes the item, so save '' even when it was already empty. */
+  emptyRemoves?: boolean;
+}) {
+  const skip = useRef(false);
+  // Bumped after each edit so the field re-renders from what was saved (a refused edit, such
+  // as clearing a heading that still has paragraphs, snaps back instead of staying blank).
+  const [rev, setRev] = useState(0);
+  if (!on) return createElement(as, { className }, value);
+  const text = (el: HTMLElement) => (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  return createElement(as, {
+    key: rev, 'data-ed': id, contentEditable: 'plaintext-only', suppressContentEditableWarning: true, role: 'textbox', 'aria-label': placeholder,
+    'data-placeholder': placeholder, tabIndex: 0,
+    className: cx(className, 'cursor-text rounded-[4px] outline-none transition-shadow hover:shadow-[0_0_0_4px_rgba(68,121,154,.12)] focus:shadow-[0_0_0_4px_rgba(68,121,154,.22)] empty:before:text-fg-faint empty:before:content-[attr(data-placeholder)]'),
+    onFocus: () => { skip.current = false; },
+    onBlur: (e: { currentTarget: HTMLElement }) => { if (skip.current) { skip.current = false; return; } const v = text(e.currentTarget); if (v !== value || (emptyRemoves && !v)) save?.(v); setRev((n) => n + 1); },
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.currentTarget.textContent = value; skip.current = true; e.currentTarget.blur(); }
+      if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+        e.preventDefault();
+        const v = text(e.currentTarget);
+        skip.current = true;
+        if (onEnter) { onEnter(v); setRev((n) => n + 1); }
+        else { if (v !== value || (emptyRemoves && !v)) save?.(v); setRev((n) => n + 1); }
+      }
+    },
+  }, value);
+}
+
+/** Add-an-item button under an editable list (Studio only). */
+const AddRow = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="flex items-center gap-1.5 self-start rounded-md px-1.5 py-1 text-[12.5px] font-medium text-primary transition-colors hover:bg-wash hover:text-primary-hover"><Plus size={13} weight="bold" />{label}</button>
+);
+
+export function Card({ children, span = 12, className, title, aside, style }: { children: ReactNode; span?: number; className?: string; title?: ReactNode; aside?: ReactNode; style?: React.CSSProperties }) {
   return (
     <section
       style={style}
@@ -177,7 +237,13 @@ export function ReviewCards({ items, ctx, flat, cols }: { items: ReviewItem[]; c
 
 // ---- Content blocks ----------------------------------------------------------------------
 
-function Doc({ b, p: { sections }, wide }: { b: Block; p: PropsOf<'doc'>; wide: boolean }) {
+function Doc({ b, p, wide, edit }: { b: Block; p: PropsOf<'doc'>; wide: boolean; edit?: BlockEdit }) {
+  // Clients never see the blanks an unfinished in-place edit can leave in a draft.
+  const sections = edit ? p.sections : p.sections.map((s) => ({ ...s, p: s.p.filter(Boolean) })).filter((s) => s.h || s.p.length || s.quote);
+  const on = !!edit, id = (i: number, k: string) => `${b.id}:${i}:${k}`;
+  const put = (next: PropsOf<'doc'>['sections']) => edit?.save(b.id, { props: { sections: next } });
+  const withSection = (i: number, fn: (s: PropsOf<'doc'>['sections'][number]) => typeof s | null) =>
+    sections.flatMap((s, k) => (k === i ? [fn({ ...s, p: [...s.p] })].filter((x) => x !== null) : [s]));
   return (
     <Card className="bg-white p-5 shadow-card md:px-9 md:py-8">
       <div className={cx('grid items-start gap-x-12 gap-y-7', wide ? 'grid-cols-[180px_minmax(0,1fr)]' : 'grid-cols-1')}>
@@ -189,14 +255,25 @@ function Doc({ b, p: { sections }, wide }: { b: Block; p: PropsOf<'doc'>; wide: 
         )}
         <div className="flex max-w-[68ch] flex-col gap-[30px]">
           {sections.map((s, i) => (
-            <div key={s.h} data-comment-item={s.h} className="flex flex-col gap-2.5">
+            <div key={on ? i : s.h} data-comment-item={s.h} className="flex flex-col gap-2.5">
               <span className="label text-[10px] tracking-[.2em] text-primary">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="font-display-72 text-[26px] leading-[1.15] tracking-[-.02em]">{s.h}</h3>
-              {s.p.map((p) => <p key={p} className="text-[15px] leading-[1.75] text-fg-2 text-pretty">{p}</p>)}
-              {s.quote && <blockquote className="mt-1.5 rounded-[14px] bg-[#F2F6F9] px-5 py-4 font-display-72 text-xl leading-[1.4]">{s.quote}</blockquote>}
+              <Ed on={on} as="h3" id={id(i, 'h')} emptyRemoves placeholder="Section heading" className="font-display-72 text-[26px] leading-[1.15] tracking-[-.02em]" value={s.h}
+                // A heading left empty removes a section that has nothing else in it.
+                save={(v) => put(withSection(i, (x) => (v ? { ...x, h: v } : x.p.length || x.quote ? x : null)))}
+                onEnter={(v) => { put(withSection(i, (x) => ({ ...x, h: v || x.h, p: x.p.length ? x.p : [''] }))); focusEd(id(i, 'p0')); }} />
+              {s.p.map((p, j) => (
+                <Ed key={on ? j : p} on={on} as="p" id={id(i, 'p' + j)} emptyRemoves placeholder="Paragraph" className="text-[15px] leading-[1.75] text-fg-2 text-pretty" value={p}
+                  save={(v) => put(withSection(i, (x) => ({ ...x, p: v ? x.p.map((q, k) => (k === j ? v : q)) : x.p.filter((_, k) => k !== j) })))}
+                  onEnter={(v) => { if (!v) { put(withSection(i, (x) => ({ ...x, p: x.p.filter((_, k) => k !== j) }))); return; } put(withSection(i, (x) => ({ ...x, p: [...x.p.slice(0, j), v, '', ...x.p.slice(j + 1)] }))); focusEd(id(i, 'p' + (j + 1))); }} />
+              ))}
+              {s.quote && (
+                <Ed on={on} as="blockquote" placeholder="Quote" className="mt-1.5 rounded-[14px] bg-[#F2F6F9] px-5 py-4 font-display-72 text-xl leading-[1.4]" value={s.quote}
+                  save={(v) => put(withSection(i, (x) => ({ ...x, quote: v || undefined })))} />
+              )}
             </div>
           ))}
-          {!sections.length && <span className="text-[13px] text-fg-muted">{b.title}</span>}
+          {!sections.length && !on && <span className="text-[13px] text-fg-muted">{b.title}</span>}
+          {on && <AddRow label="Add section" onClick={() => { put([...sections, { h: '', p: [] }]); focusEd(id(sections.length, 'h')); }} />}
         </div>
       </div>
     </Card>
@@ -283,14 +360,16 @@ function TypeSpecimen({ p: { items } }: { p: PropsOf<'type'> }) {
 }
 
 const EXT: Record<string, string> = { PDF: 'bg-[#FBE9E7] text-[#B3402E]', ZIP: 'bg-tint-blue text-tint-blue-fg' };
-function Files({ b, p: { items } }: { b: Block; p: PropsOf<'files'> }) {
+function Files({ b, p, edit }: { b: Block; p: PropsOf<'files'>; edit?: BlockEdit }) {
+  const on = !!edit, items = on ? p.items : p.items.filter((x) => x[0]);
+  const put = (i: number, k: 0 | 2, v: string) => edit?.save(b.id, { props: { items: k === 0 && !v ? items.filter((_, j) => j !== i) : items.map((x, j) => (j === i ? (k === 0 ? [v, x[1], x[2]] : [x[0], x[1], v]) : x)) } });
   return (
     <Card className="bg-white px-3 py-2 shadow-card md:px-4">
       <div className="flex flex-col">
         {items.map(([name, ext, meta], i) => (
-          <div key={name} data-comment-item={name} className={cx('grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] px-2 py-3 transition hover:bg-wash', i && 'border-t border-line')}>
+          <div key={on ? i : name} data-comment-item={name} className={cx('grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] px-2 py-3 transition hover:bg-wash', i && 'border-t border-line')}>
             <span className={cx('flex h-10 w-9 items-end justify-center rounded-lg pb-[7px] text-[9.5px] font-bold tracking-[.04em]', EXT[ext] ?? 'bg-[#EEF0F3] text-fg-3')}>{ext}</span>
-            <div className="flex min-w-0 flex-col gap-0.5"><span className="truncate text-[13.5px] font-medium">{name}</span><span className="text-xs text-fg-subtle">{meta}</span></div>
+            <div className="flex min-w-0 flex-col gap-0.5"><Ed on={on} emptyRemoves className="truncate text-[13.5px] font-medium" value={name} placeholder="File name" save={(v) => put(i, 0, v)} /><Ed on={on} className="text-xs text-fg-subtle" value={meta} placeholder="Details" save={(v) => put(i, 2, v)} /></div>
             <button type="button" onClick={() => say('Downloads connect to file storage later')} className="flex items-center gap-1.5 rounded-[9px] bg-white px-3 py-[7px] text-xs font-medium shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={14} />Download</button>
           </div>
         ))}
@@ -300,21 +379,36 @@ function Files({ b, p: { items } }: { b: Block; p: PropsOf<'files'> }) {
   );
 }
 
-function Timeline({ b, p: { items } }: { b: Block; p: PropsOf<'timeline'> }) {
+const STEP = ['Upcoming', 'Current', 'Done'] as const;
+function Timeline({ b, p, edit }: { b: Block; p: PropsOf<'timeline'>; edit?: BlockEdit }) {
+  const items = edit ? p.items : p.items.filter((x) => x[0]);
+  const on = !!edit, id = (i: number) => `${b.id}:${i}:t`;
+  type Item = PropsOf<'timeline'>['items'][number];
+  const put = (next: Item[]) => edit?.save(b.id, { props: { items: next } });
+  const set = (i: number, fn: (x: Item) => Item | null) => put(items.flatMap((x, j) => (j === i ? [fn([...x] as Item)].filter((y): y is Item => y !== null) : [x])));
   return (
     <Card className="bg-white p-5 shadow-card md:px-7 md:py-[26px]">
       <div className="flex flex-col">
         {items.map(([title, desc, at, s], i) => (
-          <div key={title} data-comment-item={title} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-3.5">
+          <div key={on ? i : title} data-comment-item={title} className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-3.5">
             <div className="flex flex-col items-center self-stretch">
-              <span className="mt-1 size-3 shrink-0 rounded-full" style={{ background: s === 2 ? '#44799A' : s === 1 ? '#FFFFFF' : '#DDE3E8', boxShadow: s === 1 ? '0 0 0 3px #44799A, 0 0 0 7px rgba(68,121,154,.15)' : undefined }} />
+              {createElement(on ? 'button' : 'span', {
+                className: cx('mt-1 size-3 shrink-0 rounded-full', on && 'cursor-pointer'),
+                style: { background: s === 2 ? '#44799A' : s === 1 ? '#FFFFFF' : '#DDE3E8', boxShadow: s === 1 ? '0 0 0 3px #44799A, 0 0 0 7px rgba(68,121,154,.15)' : undefined },
+                ...(on ? { type: 'button', title: STEP[s], 'aria-label': `${title || 'Milestone'}: ${STEP[s]}`, onClick: () => set(i, (x) => [x[0], x[1], x[2], ((x[3] + 1) % 3) as Item[3]]) } : {}),
+              })}
               <span className="my-1 w-[1.5px] flex-1" style={{ background: i === items.length - 1 ? 'transparent' : s === 2 ? '#44799A' : '#E6EAEE' }} />
             </div>
-            <div className="flex flex-col gap-1 pb-[22px]"><span className={cx('text-sm font-semibold', s === 0 && 'text-fg-muted')}>{title}</span><span className="text-[13px] leading-[1.55] text-fg-muted">{desc}</span></div>
-            <span className={cx('whitespace-nowrap pt-0.5 text-xs', s === 1 ? 'text-primary' : 'text-fg-subtle')}>{at}</span>
+            <div className="flex flex-col gap-1 pb-[22px]">
+              <Ed on={on} id={id(i)} emptyRemoves placeholder="Milestone" className={cx('text-sm font-semibold', s === 0 && 'text-fg-muted')} value={title}
+                save={(v) => set(i, (x) => (v ? [v, x[1], x[2], x[3]] : null))} />
+              <Ed on={on} placeholder="Description" className="text-[13px] leading-[1.55] text-fg-muted" value={desc} save={(v) => set(i, (x) => [x[0], v, x[2], x[3]])} />
+            </div>
+            <Ed on={on} placeholder="When" className={cx('whitespace-nowrap pt-0.5 text-xs', s === 1 ? 'text-primary' : 'text-fg-subtle')} value={at} save={(v) => set(i, (x) => [x[0], x[1], v, x[3]])} />
           </div>
         ))}
-        {!items.length && <span className="text-[13px] text-fg-muted">{b.title}</span>}
+        {!items.length && !on && <span className="text-[13px] text-fg-muted">{b.title}</span>}
+        {on && <AddRow label="Add milestone" onClick={() => { put([...items, ['', '', '', 0]]); focusEd(id(items.length)); }} />}
       </div>
     </Card>
   );
@@ -334,18 +428,22 @@ type Render<T extends BlockType> = (p: PropsOf<T>, b: Block, ctx: BlockCtx) => R
  *  null: laid out by PortalPage around the content blocks (the Overview pieces). */
 const RENDER: { [T in BlockType]: Render<T> | null } = {
   hero: null, activity: null, team: null, review: null,
-  doc: (p, b, ctx) => <Doc b={b} p={p} wide={ctx.wide} />,
+  doc: (p, b, ctx) => <Doc b={b} p={p} wide={ctx.wide} edit={ctx.edit} />,
   gallery: (p) => <Gallery p={p} />,
   palette: (p, b, ctx) => (p.themes ? <PaletteExploration b={b} themes={p.themes} intro={p.intro} wide={ctx.wide} /> : <Palette b={b} p={p} ctx={ctx} />),
   type: (p) => <TypeSpecimen p={p} />,
-  files: (p, b) => <Files b={b} p={p} />,
+  files: (p, b, ctx) => <Files b={b} p={p} edit={ctx.edit} />,
   viewer: (p, b) => (p.file ? <FileViewer file={p.file} title={b.title} /> : <Placeholder b={b} icon={<MonitorPlay size={18} />} />),
-  timeline: (p, b) => <Timeline b={b} p={p} />,
+  timeline: (p, b, ctx) => <Timeline b={b} p={p} edit={ctx.edit} />,
   readout: (p, b, ctx) =>
     p.variant === 'color' ? <ColorReadout wide={ctx.wide} />
       : p.variant === 'language' ? <LanguageReadout wide={ctx.wide} />
         : <Card title={b.title}><span className="text-[13px] text-fg-muted">{b.sub}</span></Card>,
-  text: (p, b) => <Card title={b.title}>{p.body && <p className="text-[15px] leading-[1.75] text-fg-2">{p.body}</p>}</Card>,
+  text: (p, b, { edit }) => (
+    <Card title={edit ? <Ed on value={b.title} placeholder="Title" save={(v) => v && edit.save(b.id, { title: v })} /> : b.title}>
+      {(p.body || edit) && <Ed on={!!edit} as="p" className="text-[15px] leading-[1.75] text-fg-2" value={p.body ?? ''} placeholder="Write something…" save={(v) => edit?.save(b.id, { props: { body: v || undefined } })} />}
+    </Card>
+  ),
   embed: (_, b) => <Placeholder b={b} icon={<FrameCorners size={18} />} />,
   video: (_, b) => <Placeholder b={b} icon={<Play size={18} />} />,
 };

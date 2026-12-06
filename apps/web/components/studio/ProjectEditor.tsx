@@ -5,19 +5,20 @@ import {
 } from '@phosphor-icons/react';
 import {
   BLOCK_LABELS, addBlock, addComment, blockChange, changeSummary, clientMembers, clientPages, deleteTime, dirtyPages, hiddenPageCount,
-  invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setBlockFile, setRequestApproval,
-  setVisibility, userById, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
+  editBlock, invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setBlockFile, setRequestApproval,
+  setVisibility, userById, type Block, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
 } from '@nineacre/db';
 import { addableBlocks } from '@nineacre/blocks';
 import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
+import { ActivityBlock, BlockView, Card, Ed, HeroBlock, ReviewCards, TeamBlock, type BlockCtx } from '@/components/blocks/blocks';
 import { BrandElementsModal } from './BrandElements';
 import { Avatar, Eyebrow, Modal, ModalHead, STATUS, SectionLabel, Segmented, StatusDot, Switch, cx, field, ghostBtn, primaryBtn, quietBtn, secondaryBtn } from '@/components/ui';
 import { Mono } from './Shell';
 import { act, now, say } from '@/lib/store';
 import { FILE_ACCEPT, discardPageFile, uploadPageFile } from '@/lib/files';
 import * as ops from '@/lib/ops';
-import { useActiveInView } from '@/lib/hooks';
+import { useActiveInView, useElementWidth } from '@/lib/hooks';
 import { firstName, plural, when } from '@/lib/format';
 
 export type Mode = 'edit' | 'preview' | 'time';
@@ -78,7 +79,7 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
         </div>
       )}
 
-      {mode === 'edit' && <EditView db={db} user={user} project={project} page={page} xl={xl} preview={() => setMode('preview')} openThread={openThread} />}
+      {mode === 'edit' && <EditView db={db} user={user} project={project} page={page} xl={xl} preview={() => setMode('preview')} goPage={goPage} openThread={openThread} />}
       {mode === 'preview' && <PreviewView db={db} user={user} project={project} page={page} goPage={goPage} thread={thread} />}
       {mode === 'time' && <TimeView db={db} user={user} project={project} xl={xl} />}
 
@@ -99,8 +100,28 @@ const BANNER: Partial<Record<ReturnType<typeof pageStatus>, [string, string]>> =
   internal: ['Internal only. This page is never shown to client accounts, even after publishing.', 'bg-ink text-frost'],
 };
 
-function EditView({ db, user, project, page, xl, preview, openThread }: { db: DB; user: User; project: Project; page: Page; xl: boolean; preview: () => void; openThread: (id: string) => void }) {
+/** A draft block in Edit. The Overview pieces have no generic renderer (the portal lays them
+ *  out around the page), so they're drawn here with the same components. */
+function DraftBlock({ b, ctx }: { b: Block; ctx: BlockCtx }) {
+  if (b.type === 'hero') return <HeroBlock ctx={ctx} />;
+  if (b.type === 'activity') return <ActivityBlock ctx={ctx} />;
+  if (b.type === 'team') return <TeamBlock ctx={ctx} />;
+  if (b.type === 'review') return <Card className="p-0"><ReviewCards ctx={ctx} items={ctx.reviews} cols="repeat(auto-fill,minmax(min(100%,300px),1fr))" /></Card>;
+  return <BlockView b={b} ctx={ctx} />;
+}
+
+function EditView({ db, user, project, page, xl, preview, goPage, openThread }: { db: DB; user: User; project: Project; page: Page; xl: boolean; preview: () => void; goPage: (slug: string) => void; openThread: (id: string) => void }) {
   const [addOpen, setAddOpen] = useState(false);
+  const [canvasRef, canvasW] = useElementWidth<HTMLDivElement>();
+  // What the client will see once published, plus `edit` for the text the renderers mark editable.
+  const ctx: BlockCtx = {
+    project, viewer: user, people: (id) => userById(db, id), canDecide: false, decide: () => {}, goto: goPage,
+    reviews: db.reviews.filter((r) => r.projectId === project.id),
+    activity: db.activity.filter((a) => a.projectId === project.id && a.audience === 'client').sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    elements: db.elements.filter((e) => e.projectId === project.id && e.status === 'confirmed'),
+    wide: (canvasW ?? 0) >= 820,
+    edit: { save: (blockId, change) => act((d) => editBlock(d, page.id, blockId, change, user.id, now()), undefined, ops.saveDraft(page.id)) },
+  };
   const [note, setNote] = useState('');
   const addRef = useRef<HTMLDivElement>(null);
   const s = pageStatus(page), v = latestVersion(page);
@@ -148,29 +169,35 @@ function EditView({ db, user, project, page, xl, preview, openThread }: { db: DB
 
         <div className="flex flex-col">
           <SectionLabel aside={plural(page.draft.blocks.length, 'block')}>Blocks</SectionLabel>
-          <ol className="mt-2 flex flex-col border-t border-line">
+          {/* The draft, rendered with the portal's own renderers; text marked editable saves in place. */}
+          <div ref={canvasRef} className="mt-2 flex flex-col gap-7 rounded-xl bg-surface p-[clamp(14px,2.2vw,28px)]">
             {page.draft.blocks.map((b, i) => {
               const ch = blockChange(page, b), Ic = BLOCK_ICON[b.type];
               return (
-                <li key={b.id} className="group grid grid-cols-[38px_minmax(0,1fr)_auto] items-center gap-3 border-b sm:grid-cols-[18px_38px_minmax(0,1fr)_auto] border-line-soft px-2 py-3 transition-colors hover:bg-wash">
-                  <DotsSixVertical size={16} className="hidden text-line-off sm:block" aria-hidden />
-                  <span className={cx('flex size-[38px] items-center justify-center rounded-[10px]', BLOCK_TONE[b.type])}><Ic size={18} /></span>
-                  <span className="flex min-w-0 flex-col gap-0.5"><span className="truncate text-[14px] font-semibold">{b.title}</span><span className="truncate text-[12.5px] text-fg-muted">{BLOCK_LABELS[b.type]} · {b.sub}</span></span>
-                  <span className="flex items-center gap-2">
-                    {b.type === 'viewer' && <FileSlot user={user} project={project} page={page} blockId={b.id} has={!!b.props.file} />}
+                <div key={b.id} className="group flex min-w-0 flex-col gap-2.5">
+                  <div className="flex min-h-7 items-center gap-2 px-1">
+                    <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-md', BLOCK_TONE[b.type])}><Ic size={13} /></span>
+                    <span className="shrink-0 text-[12px] text-fg-subtle">{BLOCK_LABELS[b.type]}</span>
+                    <span className="text-line-off" aria-hidden>·</span>
+                    <Ed on className="min-w-0 truncate text-[12.5px] font-semibold text-ink" value={b.title} placeholder="Block title"
+                      save={(v) => v && ctx.edit!.save(b.id, { title: v })} />
                     {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
                     {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
-                    <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                      <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowUp size={14} /></IconBtn>
-                      <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowDown size={14} /></IconBtn>
-                      <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft', ops.saveDraft(page.id))}><Trash size={14} /></IconBtn>
+                    <span className="ml-auto flex items-center gap-2">
+                      {b.type === 'viewer' && <FileSlot user={user} project={project} page={page} blockId={b.id} has={!!b.props.file} />}
+                      <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+                        <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowUp size={14} /></IconBtn>
+                        <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowDown size={14} /></IconBtn>
+                        <IconBtn label={`Remove ${b.title}`} danger onClick={() => act((d) => removeBlock(d, page.id, b.id, user.id, t), 'Block removed from the draft', ops.saveDraft(page.id))}><Trash size={14} /></IconBtn>
+                      </span>
                     </span>
-                  </span>
-                </li>
+                  </div>
+                  <div className="grid grid-cols-12 items-start gap-4"><DraftBlock b={b} ctx={ctx} /></div>
+                </div>
               );
             })}
-            {!page.draft.blocks.length && <li className="py-6 text-[13px] text-fg-muted">This page is empty. Add a block to start.</li>}
-          </ol>
+            {!page.draft.blocks.length && <span className="py-6 text-[13px] text-fg-muted">This page is empty. Add a block to start.</span>}
+          </div>
           <div ref={addRef} className="relative mt-3">
             <button type="button" onClick={() => setAddOpen((o) => !o)} aria-expanded={addOpen} aria-haspopup="menu" className={cx(quietBtn, '-ml-3 text-primary hover:text-primary-hover', addOpen && 'bg-wash-2')}><Plus size={14} weight="bold" />Add block</button>
             {addOpen && (
