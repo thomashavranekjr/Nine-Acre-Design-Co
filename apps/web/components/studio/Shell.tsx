@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'rea
 import { ArrowLeft, LockSimple, Plus, SignOut } from '@phosphor-icons/react';
 import { dirtyPages, pageStatus, pagesOf, type DB, type Page, type Project, type User } from '@nineacre/db';
 import { Avatar, StatusDot, STATUS, cx } from '@/components/ui';
+import { say } from '@/lib/store';
 
 export const groupPages = (pages: Page[]) => {
   const groups: { label: string; items: Page[] }[] = [];
@@ -59,7 +60,7 @@ export function StudioShell({ db, user, project, currentPageId, onPage, onAddPag
                   <div className="flex min-w-0 flex-col"><span className="truncate text-[13.5px] font-semibold text-white">{project.short}</span><span className="truncate text-[11.5px] text-mist">{project.engagement}</span></div>
                 </div>
               </div>
-              <PageTree db={db} project={project} currentPageId={currentPageId} onPage={onPage} onAddPage={onAddPage}
+              <PageTree key={project.id} db={db} project={project} currentPageId={currentPageId} onPage={onPage} onAddPage={onAddPage}
                 onArrange={onArrange} onRenamePage={onRenamePage} onRenameGroup={onRenameGroup} />
               <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1.5 px-2">
                 {(['published', 'changes', 'draft', 'internal'] as const).map((k) => <span key={k} className="flex items-center gap-1.5 text-[11px] text-status-internal"><StatusDot status={k} size={6} />{STATUS[k].label.replace('Unpublished changes', 'Changes').replace('Internal only', 'Internal')}</span>)}
@@ -83,7 +84,20 @@ function PageTree({ db, project, currentPageId, onPage, onAddPage, onArrange, on
   db: DB; project: Project; currentPageId?: string; onPage?: (slug: string) => void; onAddPage?: (group: string) => void;
   onArrange?: (a: Arrangement) => void; onRenamePage?: (pageId: string, label: string) => void; onRenameGroup?: (from: string, to: string) => void;
 }) {
-  const groups = groupPages(pagesOf(db, project.id));
+  const real = groupPages(pagesOf(db, project.id));
+  // A new section exists only here until a page is dropped or added into it: sections are the
+  // pages' group label, so an empty one has nothing to save (and goes away on reload).
+  const [pending, setPending] = useState<string[]>([]);
+  const isNew = (label: string) => !real.some((g) => g.label === label);
+  const groups = [...real, ...pending.filter(isNew).map((label) => ({ label, items: [] as Page[] }))];
+  const [adding, setAdding] = useState(false);
+  /** A section name that's free, or null (after saying why). */
+  const freeName = (v: string, current?: string) => {
+    const name = v.trim();
+    if (!name || name === current) return null;
+    if (groups.some((g) => g.label === name)) { say(`There’s already a section called “${name}”`); return null; }
+    return name;
+  };
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<Slot | null>(null);
   const [editing, setEditing] = useState<string | null>(null); // 'page:<id>' or 'group:<label>'
@@ -135,13 +149,24 @@ function PageTree({ db, project, currentPageId, onPage, onAddPage, onArrange, on
             onDragOver={(e) => { if (!drag) return; e.preventDefault(); setOver({ group: g.label, index: 0 }); }} onDrop={drop}>
             {editing === 'group:' + g.label ? (
               <InlineName value={g.label} label="Section name" className="label mx-1 mb-1 text-[9px] tracking-[.22em]"
-                onDone={(v) => { setEditing(null); if (v !== g.label) onRenameGroup?.(g.label, v); }} />
+                onDone={(v) => {
+                  setEditing(null);
+                  if (!isNew(g.label)) { if (v !== g.label) onRenameGroup?.(g.label, v); return; }
+                  const name = freeName(v, g.label);
+                  if (name) setPending((ps) => ps.map((x) => (x === g.label ? name : x)));
+                }} />
             ) : (
               <span onDoubleClick={() => onRenameGroup && setEditing('group:' + g.label)}><RailLabel>{g.label}</RailLabel></span>
             )}
             <button type="button" onClick={() => onAddPage?.(g.label)} aria-label={`Add a page to ${g.label}`} title="Add page"
               className="-mt-1.5 rounded-md p-1 text-status-internal opacity-0 transition hover:bg-white/8 hover:text-white focus-visible:opacity-100 group-hover/g:opacity-100"><Plus size={12} /></button>
           </div>
+          {g.items.length === 0 && (
+            <div onDragOver={(e) => { if (!drag) return; e.preventDefault(); setOver({ group: g.label, index: 0 }); }} onDrop={drop}
+              className={cx('mx-2 rounded-[10px] border border-dashed px-2 py-[7px] text-[12px] transition-colors', drag && over?.group === g.label ? 'border-mist text-frost' : 'border-white/12 text-status-internal')}>
+              Drag pages here
+            </div>
+          )}
           {g.items.map((p, i) => {
             const on = p.id === currentPageId, s = pageStatus(p), edit = editing === 'page:' + p.id;
             const line = over && drag && over.group === g.label && (over.index === i ? 'top' : over.index === i + 1 && i === g.items.length - 1 ? 'bottom' : null);
@@ -173,6 +198,15 @@ function PageTree({ db, project, currentPageId, onPage, onAddPage, onArrange, on
             );
           })}
         </div>
+      ))}
+      {onArrange && (adding ? (
+        <InlineName value="" label="New section name" className="label mx-1 text-[9px] tracking-[.22em]"
+          onDone={(v) => { setAdding(false); const name = v.trim() && freeName(v); if (name) setPending((ps) => [...ps, name]); }} />
+      ) : (
+        <button type="button" onClick={() => setAdding(true)}
+          className="flex items-center gap-1.5 self-start rounded-md px-2 py-1 text-[12px] text-status-internal transition-colors hover:bg-white/6 hover:text-white">
+          <Plus size={12} />New section
+        </button>
       ))}
     </nav>
   );
