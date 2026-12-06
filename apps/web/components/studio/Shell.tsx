@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { ArrowLeft, LockSimple, Plus, SignOut } from '@phosphor-icons/react';
+import { ArrowLeft, LockSimple, Plus, SignOut, UsersThree } from '@phosphor-icons/react';
 import { dirtyPages, pageStatus, pagesOf, type DB, type Page, type Project, type User } from '@nineacre/db';
 import { Avatar, StatusDot, STATUS, cx } from '@/components/ui';
 import { say } from '@/lib/store';
@@ -22,8 +22,10 @@ export function Mono({ p, size = 24, radius = 7 }: { p: Project; size?: number; 
 type Slot = { group: string; index: number };
 export type Arrangement = { id: string; group: string }[];
 
-export function StudioShell({ db, user, project, currentPageId, onPage, onAddPage, onArrange, onRenamePage, onRenameGroup, onSignOut, children, wide }: {
-  db: DB; user: User; project?: Project; currentPageId?: string; onPage?: (slug: string) => void; onAddPage?: (group: string) => void;
+export function StudioShell({ db, user, project, currentPageId, onPage, onAddPage, onArrange, onRenamePage, onRenameGroup, onSignOut, children, wide, current }: {
+  db: DB; user: User; project?: Project; currentPageId?: string;
+  /** A Studio-wide page that's open (highlights its link). */
+  current?: 'team'; onPage?: (slug: string) => void; onAddPage?: (group: string) => void;
   /** Drag and drop (or Alt+↑/↓) in the page tree: every page of the project, in its new order. */
   onArrange?: (arrangement: Arrangement) => void;
   onRenamePage?: (pageId: string, label: string) => void;
@@ -48,6 +50,10 @@ export function StudioShell({ db, user, project, currentPageId, onPage, onAddPag
                   {dirtyPages(db, p.id).length > 0 && <span title="Unpublished changes" className="size-1.5 rounded-full bg-status-changes" />}
                 </Link>
               ))}
+              <Link href="/studio/team" aria-current={current === 'team' ? 'page' : undefined}
+                className={cx('mt-3 flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] text-[13px] transition-colors', current === 'team' ? 'bg-white/10 font-medium text-white' : 'text-frost hover:bg-white/6 hover:text-white')}>
+                <span className="flex size-[22px] items-center justify-center"><UsersThree size={15} /></span>Team
+              </Link>
             </nav>
           )}
 

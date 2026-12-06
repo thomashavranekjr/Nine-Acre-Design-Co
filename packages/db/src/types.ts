@@ -185,8 +185,17 @@ export interface TimeEntry {
   desc: string;
 }
 
+/** An open invitation to join the studio as an Owner or Editor (migration 20261210…). */
+export interface StudioInvite {
+  id: ID;
+  email: string;
+  role: 'Owner' | 'Editor';
+  invitedBy: ID;
+  createdAt: ISODate;
+}
+
 export interface DB {
-  version: 5;
+  version: 6;
   users: User[];
   orgs: ClientOrg[];
   projects: Project[];
@@ -197,4 +206,6 @@ export interface DB {
   activity: Activity[];
   time: TimeEntry[];
   elements: BrandElement[];
+  /** Open studio invitations (Owners and Editors see them; clients never do). */
+  studioInvites: StudioInvite[];
 }

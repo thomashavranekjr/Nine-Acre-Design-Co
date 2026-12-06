@@ -5,6 +5,7 @@ import {
   pageStatus, publish, republish, seed, setBlockFile, setVisibility,
   addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
   deleteComment, setThreadResolved, arrangePages, renameGroup, pagesOf, editBlock, blockChange,
+  inviteToStudio, withdrawStudioInvite, setStudioRole, removeFromStudio, studioTeam,
 } from './index';
 
 const db0 = seed();
@@ -130,6 +131,35 @@ describe('editing blocks in place (Studio draft view)', () => {
     expect(() => editBlock(db0, tl.id, blk.id, { props: { items: [['a', 'b', 'c', 7]] } }, 'th', NOW)).toThrow(/Timeline/);
     expect(page(editBlock(db0, tl.id, blk.id, { title: '   ' }, 'th', NOW), tl.id).draft.blocks.find((x) => x.id === blk.id)!.title).toBe(blk.title);
     expect(() => editBlock(db0, tl.id, blk.id, { title: 'X' }, 'ar', NOW)).toThrow(AccessDenied);
+  });
+});
+
+describe('studio team (demo store)', () => {
+  const roles = (db: ReturnType<typeof seed>) => Object.fromEntries(studioTeam(db).map((t) => [t.user.id, t.role]));
+
+  it('lists Owners and Editors; only owners invite, and never twice or someone already in', () => {
+    expect(roles(db0)).toEqual({ th: 'Owner', js: 'Editor' });
+    const db = inviteToStudio(db0, '  New.Designer@NineAcre.co ', 'Editor', 'th', NOW);
+    expect(db.studioInvites).toMatchObject([{ email: 'new.designer@nineacre.co', role: 'Editor', invitedBy: 'th' }]);
+    expect(() => inviteToStudio(db, 'new.designer@nineacre.co', 'Owner', 'th', NOW)).toThrow(/already been invited/);
+    expect(() => inviteToStudio(db0, user('js').email, 'Owner', 'th', NOW)).toThrow(/already in the studio/);
+    expect(() => inviteToStudio(db0, 'nope', 'Editor', 'th', NOW)).toThrow(/email/);
+    expect(() => inviteToStudio(db0, 'x@nineacre.co', 'Editor', 'js', NOW)).toThrow(AccessDenied);
+    expect(() => inviteToStudio(db0, 'x@nineacre.co', 'Editor', 'ar', NOW)).toThrow(AccessDenied);
+    expect(withdrawStudioInvite(db, db.studioInvites[0]!.id, 'th').studioInvites).toEqual([]);
+  });
+
+  it('owners change roles and remove people, never the last owner', () => {
+    expect(() => setStudioRole(db0, 'th', 'Editor', 'th')).toThrow(/at least one owner/);
+    expect(() => removeFromStudio(db0, 'th', 'th')).toThrow(/at least one owner/);
+    expect(() => setStudioRole(db0, 'th', 'Editor', 'js')).toThrow(AccessDenied);
+    const two = setStudioRole(db0, 'js', 'Owner', 'th');
+    expect(roles(two)).toEqual({ th: 'Owner', js: 'Owner' });
+    const out = removeFromStudio(two, 'th', 'js');
+    expect(roles(out)).toEqual({ js: 'Owner' });
+    expect(user('th').kind).toBe('studio');
+    expect(out.users.find((u) => u.id === 'th')!.kind).toBe('client');
+    expect(() => removeFromStudio(out, 'js', 'th')).toThrow(AccessDenied); // no longer studio
   });
 });
 

@@ -270,6 +270,73 @@ describe('invitations', () => {
     }));
 });
 
+describe('studio team (migration 20261210…)', () => {
+  const inviteStudio = (tx: Q, by: string, email: string, role = 'editor') =>
+    refused(tx, `insert into public.studio_invitations (email, role, invited_by) values ($1, $2, $3)`, [email, role, by]);
+  const roleOf = async (tx: Q, id: string) => (await rows<{ role: string }>(tx, 'select role from public.studio_members where user_id = $1', [id]))[0]?.role;
+
+  it('only owners invite; the studio sees open invitations, clients never do', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      expect(await inviteStudio(tx, JORDAN, 'new.designer@nineacre.co')).toMatch(/row-level security/);
+      await as(ANNA);
+      expect(await inviteStudio(tx, ANNA, 'x@ourpcs.org')).toMatch(/row-level security|permission denied/);
+      await as(THOMAS);
+      expect(await inviteStudio(tx, JORDAN, 'new.designer@nineacre.co')).toMatch(/row-level security/); // as someone else
+      expect(await inviteStudio(tx, THOMAS, 'new.designer@nineacre.co')).toBeNull();
+      expect(await inviteStudio(tx, THOMAS, 'new.designer@nineacre.co', 'owner')).toMatch(/duplicate key|studio_invitations_open_once/);
+      await as(JORDAN);
+      expect((await rows(tx, 'select * from public.studio_invitations')).length).toBe(1);
+      expect((await rows(tx, 'delete from public.studio_invitations returning id')).length).toBe(0); // editors can't withdraw
+      await as(ANNA);
+      expect(await rows(tx, 'select * from public.studio_invitations')).toEqual([]);
+      await as(THOMAS);
+      expect((await rows(tx, 'delete from public.studio_invitations returning id')).length).toBe(1);
+    }));
+
+  it('an invited address joins the studio on first sign-in, or on its next sign-in if it already has an account', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      await inviteStudio(tx, THOMAS, 'new.designer@nineacre.co');
+      await inviteStudio(tx, THOMAS, 'arhoden@ourpcs.org', 'owner');
+      await as('postgres');
+      const NEW = '00000000-0000-4000-8000-00000000d001';
+      await rows(tx, `insert into auth.users (id, email, email_confirmed_at) values ($1, 'New.Designer@nineacre.co', now())`, [NEW]);
+      expect(await roleOf(tx, NEW)).toBe('editor');
+      await as(NEW);
+      const d = await loadDB(reader(tx));
+      expect(user(d, NEW).kind).toBe('studio');
+      expect(d.projects.length).toBe(5);
+      // Anna already has an account: the invite waits for claim_invitations (run by /auth/callback).
+      await as('postgres');
+      const annaEmail = (await rows<{ email: string }>(tx, 'select email from auth.users where id = $1', [ANNA]))[0]!.email;
+      expect(annaEmail).toBe('arhoden@ourpcs.org');
+      await as(ANNA);
+      expect(await roleOf(tx, ANNA)).toBeUndefined();
+      await rows(tx, 'select public.claim_invitations()');
+      expect(await roleOf(tx, ANNA)).toBe('owner');
+      expect((await rows(tx, 'select * from public.studio_invitations where accepted_at is null'))).toEqual([]);
+    }));
+
+  it('owners change roles and remove people; editors cannot; the last owner stays', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      expect((await rows(tx, `update public.studio_members set role = 'owner' where user_id = $1 returning user_id`, [JORDAN])).length).toBe(0);
+      expect((await rows(tx, 'delete from public.studio_members where user_id = $1 returning user_id', [THOMAS])).length).toBe(0);
+      await as(THOMAS);
+      expect(await refused(tx, `update public.studio_members set role = 'editor' where user_id = $1`, [THOMAS])).toMatch(/at least one owner/);
+      expect(await refused(tx, 'delete from public.studio_members where user_id = $1', [THOMAS])).toMatch(/at least one owner/);
+      expect(await refused(tx, `update public.studio_members set user_id = $1 where user_id = $2`, [ANNA, JORDAN])).toMatch(/permission denied/);
+      await rows(tx, `update public.studio_members set role = 'owner' where user_id = $1`, [JORDAN]);
+      expect(await refused(tx, `update public.studio_members set role = 'editor' where user_id = $1`, [THOMAS])).toBeNull();
+      await as(JORDAN); // now the only owner
+      expect(await refused(tx, 'delete from public.studio_members where user_id = $1', [JORDAN])).toMatch(/at least one owner/);
+      expect((await rows(tx, 'delete from public.studio_members where user_id = $1 returning user_id', [THOMAS])).length).toBe(1);
+      expect((await rows<{ action: string }>(tx, `select action from public.audit_log where action in ('studio_members.update', 'studio_members.delete')`)).map((r) => r.action).sort())
+        .toEqual(['studio_members.delete', 'studio_members.update', 'studio_members.update']);
+    }));
+});
+
 describe('creating projects', () => {
   const OVERVIEW = [{ slug: 'overview', label: 'Overview', group: 'Project', icon: '◎', blocks: [{ id: 'b1', type: 'hero', title: 'Welcome', sub: '', props: {} }] }];
   const create = (tx: Q, id: string, org: { id?: string; newName?: string; domains?: string[] } = {}, pages: unknown = OVERVIEW, phases?: string[]) =>
