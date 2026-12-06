@@ -68,6 +68,15 @@ PAGES.forEach(([, out], i) => {
   s = s.replace(/<img (?![^>]*\bloading=)(?![^>]*logo-nineacre)/g, '<img loading="lazy" decoding="async" ');
   // "Client login" goes to the real sign-in (/login) instead of the prototype's mock screen.
   s = s.split('href="#/login" onClick="{{ goLogin }}"').join('href="/login"').split('href="#/login"').join('href="/login"');
+  if (out === 'index.html') {
+    // Google's OAuth branding review reads the home page's HTML (without running the prototype's
+    // scripts): it needs the app's name and a link to the privacy policy there. The footer's
+    // bottom line links Privacy Policy and Terms of Service, as the sign-in page does.
+    s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<title>Nine Acre Design Co.</title>\n<meta name="description" content="Elegant solutions for meaningful problems.">');
+    const legal = '<span>© 2026 Nine Acre Design Co.</span>';
+    if (!s.includes(legal)) throw new Error('copy-prototype: footer copyright line not found; update the legal-links step');
+    s = s.replace(legal, '<span>© 2026 Nine Acre Design Co. · <a href="/privacy" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Privacy Policy</a> · <a href="/terms" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Terms of Service</a></span>');
+  }
   writeFileSync(join(pub, out), s);
 });
 
