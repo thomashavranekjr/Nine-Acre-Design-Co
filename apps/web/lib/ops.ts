@@ -130,6 +130,40 @@ export const invite = (projectId: ID, email: string, role: ClientRole): Remote =
   }
 };
 
+// ---- Studio team (migration 20261210…) ------------------------------------------------------
+
+/** Saves the studio invitation the local mutation added, then the server emails it. */
+export const inviteToStudio: Remote = async (sb, next, prev) => {
+  const inv = added(next.studioInvites, prev.studioInvites)[0];
+  if (!inv) return;
+  const { data } = await sb.auth.getUser();
+  ok(await sb.from('studio_invitations').insert({ id: inv.id, email: inv.email, role: ROLE_TO_SQL[inv.role], invited_by: data.user?.id }));
+  const res = await fetch(`/api/studio/invitations/${encodeURIComponent(inv.id)}/email`, { method: 'POST' }).catch(() => null);
+  if (!res?.ok) {
+    const why = await res?.json().then((j: { error?: string }) => j.error).catch(() => null);
+    return `Invite saved, but the email wasn’t sent${why ? `: ${why}` : ''}`;
+  }
+};
+
+export const withdrawStudioInvite = (id: ID): Remote => async (sb) => {
+  const { data, error } = await sb.from('studio_invitations').delete().eq('id', id).select('id');
+  ok({ error });
+  if (!data?.length) throw new Error('Only owners can withdraw an invitation');
+};
+
+/** Row-level security skips rows it won't let you change, so an empty result means "not allowed". */
+export const setStudioRole = (userId: ID, role: 'Owner' | 'Editor'): Remote => async (sb) => {
+  const { data, error } = await sb.from('studio_members').update({ role: ROLE_TO_SQL[role] }).eq('user_id', userId).select('user_id');
+  ok({ error });
+  if (!data?.length) throw new Error('Only owners can change studio roles');
+};
+
+export const removeFromStudio = (userId: ID): Remote => async (sb) => {
+  const { data, error } = await sb.from('studio_members').delete().eq('user_id', userId).select('user_id');
+  ok({ error });
+  if (!data?.length) throw new Error('Only owners can remove people from the studio');
+};
+
 /** New project (Studio dashboard): one database call creates the org, project, space and Overview page. */
 export const createProject = (projectId: ID, template: string): Remote => async (sb, next, prev) => {
   const p = next.projects.find((x) => x.id === projectId);

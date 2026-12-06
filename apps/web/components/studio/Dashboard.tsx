@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Plus, SignOut } from '@phosphor-icons/react';
+import { Plus, SignOut, UsersThree } from '@phosphor-icons/react';
 import { dirtyPages, openReviews, pageStatus, pagesOf, userById, type DB, type Project, type User } from '@nineacre/db';
 import { Avatar, Eyebrow, Segmented, StatusDot, cx, primaryBtn } from '@/components/ui';
 import { firstName, shortDate, when } from '@/lib/format';
@@ -51,6 +51,7 @@ export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; w
             <Image src="/logo-nineacre-blue.svg" alt="Nine Acre Design Co." width={96} height={24} className="h-6 w-auto" />
             <span className="flex items-center gap-2">
               <span className="label rounded-pill bg-ink px-[9px] pb-[3px] pt-1 text-[9px] tracking-[.2em] text-mist">Studio</span>
+              <Link href="/studio/team" aria-label="Studio team" title="Team" className="flex size-8 items-center justify-center rounded-pill text-fg-muted shadow-ring"><UsersThree size={15} /></Link>
               <button type="button" onClick={onSignOut} aria-label="Sign out" title="Sign out" className="flex items-center gap-1.5 rounded-pill py-1 pl-1 pr-2.5 text-xs text-fg-muted shadow-ring"><Avatar user={user} size={24} /><SignOut size={13} /></button>
             </span>
           </div>

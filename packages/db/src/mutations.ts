@@ -1,7 +1,7 @@
 // Every write, as a pure function (db in, new db out). The illustrative store applies these
 // in the browser; later they become server actions running in a transaction.
 import { BLOCKS, newBlock, readBlock, templateById, templateFor } from '@nineacre/blocks';
-import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, userById } from './access';
+import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, studioStaff, userById } from './access';
 import { moveReviewElements } from './elements';
 import { latestVersion, pageStatus } from './status';
 import type { Block, BlockType, ClientRole, CommentAnchor, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
@@ -154,16 +154,6 @@ export const monogram = (short: string) => {
   const words = short.trim().split(/\s+/).filter(Boolean);
   return (words.length > 1 ? words.map((w) => w[0]).join('') : words[0] ?? '').slice(0, 2).toUpperCase();
 };
-
-/** Studio people and their highest role on any project (Owner/Editor are org-wide). */
-function studioStaff(db: DB) {
-  const staff = new Map<ID, 'Owner' | 'Editor'>();
-  for (const p of db.projects) for (const m of p.members) {
-    if (m.role === 'Owner') staff.set(m.userId, 'Owner');
-    else if (m.role === 'Editor' && !staff.has(m.userId)) staff.set(m.userId, 'Editor');
-  }
-  return staff;
-}
 
 /** A new project with its client org (if new) and an Overview page to start from. Owners only. */
 export function createProject(db: DB, input: NewProject, by: ID, now: string): { db: DB; projectId: ID; template: string } {
@@ -404,6 +394,66 @@ export function invite(db: DB, projectId: ID, email: string, role: ClientRole, b
   }
   const project = next.projects.find((p) => p.id === projectId)!;
   if (!project.members.some((m) => m.userId === user!.id)) project.members.push({ userId: user.id, role, pending: true });
+  return next;
+}
+
+// ---- Studio team (migration 20261210…) ----------------------------------------------------
+
+type StudioRoleName = 'Owner' | 'Editor';
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function requireOwner(db: DB, by: ID) {
+  requireStudio(db, by);
+  if (studioStaff(db).get(by) !== 'Owner') throw new AccessDenied('Only owners manage the studio team');
+}
+
+/** The database refuses this too (private.keep_an_owner). */
+function keepAnOwner(db: DB, userId: ID) {
+  const staff = studioStaff(db);
+  if (staff.get(userId) === 'Owner' && ![...staff].some(([id, r]) => r === 'Owner' && id !== userId)) throw new Error('The studio needs at least one owner');
+}
+
+/** Invite someone to the studio as an Owner or Editor. They join when they first sign in with that address. */
+export function inviteToStudio(db: DB, email: string, role: StudioRoleName, by: ID, now: string): DB {
+  requireOwner(db, by);
+  const clean = email.trim().toLowerCase();
+  if (!EMAIL.test(clean)) throw new Error('Enter an email address');
+  const staff = studioStaff(db);
+  if (db.users.some((u) => staff.has(u.id) && u.email.toLowerCase() === clean)) throw new Error(`${clean} is already in the studio`);
+  if (db.studioInvites.some((i) => i.email === clean)) throw new Error(`${clean} has already been invited`);
+  const next = clone(db);
+  next.studioInvites.unshift({ id: uid('si'), email: clean, role, invitedBy: by, createdAt: now });
+  return next;
+}
+
+export function withdrawStudioInvite(db: DB, inviteId: ID, by: ID): DB {
+  requireOwner(db, by);
+  const next = clone(db);
+  next.studioInvites = next.studioInvites.filter((i) => i.id !== inviteId);
+  return next;
+}
+
+/** Change someone's studio role. In the demo store studio roles sit on each project's members. */
+export function setStudioRole(db: DB, userId: ID, role: StudioRoleName, by: ID): DB {
+  requireOwner(db, by);
+  const current = studioStaff(db).get(userId);
+  if (!current) throw new Error('Not in the studio');
+  if (current === role) return db;
+  if (role !== 'Owner') keepAnOwner(db, userId);
+  const next = clone(db);
+  for (const p of next.projects) for (const m of p.members) if (m.userId === userId && (m.role === 'Owner' || m.role === 'Editor')) m.role = role;
+  return next;
+}
+
+/** Take someone out of the studio. Their past work (pages, notes, time) stays. */
+export function removeFromStudio(db: DB, userId: ID, by: ID): DB {
+  requireOwner(db, by);
+  if (!studioStaff(db).has(userId)) return db;
+  keepAnOwner(db, userId);
+  const next = clone(db);
+  for (const p of next.projects) p.members = p.members.filter((m) => !(m.userId === userId && (m.role === 'Owner' || m.role === 'Editor')));
+  const u = next.users.find((x) => x.id === userId);
+  if (u && !next.projects.some((p) => p.members.some((m) => m.userId === userId && m.role === 'Collaborator'))) u.kind = 'client';
   return next;
 }
 

@@ -4,7 +4,7 @@
 //   loadDB(read) → assembles a DB from whatever rows row-level security lets the signed-in
 //                  person read, so the existing UI and access.ts work unchanged on top of it.
 import type { BrandElement } from './elements';
-import type { Activity, ClientOrg, Comment, DB, Membership, Page, Project, Release, ReviewItem, TimeEntry, User, Version } from './types';
+import type { Activity, ClientOrg, Comment, DB, Membership, Page, Project, Release, ReviewItem, StudioInvite, TimeEntry, User, Version } from './types';
 
 type Row = Record<string, unknown>;
 /** Returns every row of a public table that the current session may read. */
@@ -102,6 +102,8 @@ export function seedSql(db: DB): string {
       U(e.createdBy), q(e.createdAt), U(e.confirmedBy), q(e.confirmedAt)]));
   sql += ins('public.releases', ['id', 'project_id', 'pages', 'note', 'notified_users', 'created_at', 'created_by'],
     db.releases.map((r) => [q(r.id), q(r.projectId), j(r.pages), q(r.note), arr(r.notifiedUsers.map(uuidFor), 'uuid'), q(r.createdAt), U(r.createdBy)]));
+  sql += ins('public.studio_invitations', ['id', 'email', 'role', 'invited_by', 'created_at'],
+    db.studioInvites.map((i) => [q(i.id), q(i.email), q(ROLE_TO_SQL[i.role]), U(i.invitedBy), q(i.createdAt)]));
   return sql;
 }
 
@@ -116,9 +118,9 @@ const day = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : 
  * a client gets no drafts, so each page's draft is its latest version (status "published").
  */
 export async function loadDB(read: TableReader): Promise<DB> {
-  const [profiles, staff, projects, members, invites, pages, drafts, versions, reviews, comments, releases, activity, time, orgs, elements] =
+  const [profiles, staff, projects, members, invites, pages, drafts, versions, reviews, comments, releases, activity, time, orgs, elements, studioInvites] =
     await Promise.all(['profiles', 'studio_members', 'projects', 'memberships', 'invitations', 'pages', 'page_drafts', 'page_versions',
-      'review_items', 'comments', 'releases', 'activity', 'time_entries', 'client_orgs', 'brand_elements'].map(read));
+      'review_items', 'comments', 'releases', 'activity', 'time_entries', 'client_orgs', 'brand_elements', 'studio_invitations'].map(read));
 
   // Studio vs client comes from roles, the same source the database's security uses: studio
   // owners/editors and project collaborators work in Studio; everyone else is a client.
@@ -167,7 +169,7 @@ export async function loadDB(read: TableReader): Promise<DB> {
   });
 
   return {
-    version: 5,
+    version: 6,
     users,
     orgs: orgs!.map((o): ClientOrg => ({ id: String(o.id), name: String(o.name), emailDomains: (o.email_domains as string[]) ?? [] })),
     projects: outProjects,
@@ -201,5 +203,8 @@ export async function loadDB(read: TableReader): Promise<DB> {
       supersedes: S(e.supersedes), createdBy: S(e.created_by), createdAt: iso(e.created_at),
       confirmedBy: S(e.confirmed_by), confirmedAt: e.confirmed_at ? iso(e.confirmed_at) : undefined,
     })),
+    studioInvites: studioInvites!.filter((i) => !i.accepted_at).map((i): StudioInvite => ({
+      id: String(i.id), email: String(i.email), role: i.role === 'owner' ? 'Owner' : 'Editor', invitedBy: String(i.invited_by), createdAt: iso(i.created_at),
+    })).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   };
 }

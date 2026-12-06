@@ -17,6 +17,23 @@ export const membershipOf = (db: DB, projectId: ID, userId: ID) =>
 
 export const isStudio = (u: User | undefined): boolean => !!u && u.kind === 'studio';
 
+/** Studio people and their highest role on any project (Owner/Editor are org-wide, Addendum A2). */
+export function studioStaff(db: DB) {
+  const staff = new Map<ID, 'Owner' | 'Editor'>();
+  for (const p of db.projects) for (const m of p.members) {
+    if (m.pending) continue;
+    if (m.role === 'Owner') staff.set(m.userId, 'Owner');
+    else if (m.role === 'Editor' && !staff.has(m.userId)) staff.set(m.userId, 'Editor');
+  }
+  return staff;
+}
+
+/** The studio team page: Owners first, then Editors, each by name. */
+export function studioTeam(db: DB): { user: User; role: 'Owner' | 'Editor' }[] {
+  return [...studioStaff(db)].flatMap(([id, role]) => { const user = userById(db, id); return user ? [{ user, role }] : []; })
+    .sort((a, b) => (a.role === b.role ? a.user.name.localeCompare(b.user.name) : a.role === 'Owner' ? -1 : 1));
+}
+
 /** Studio users see every project; client users only the ones they're a member of. */
 export function canOpenProject(db: DB, user: User, projectId: ID) {
   if (!db.projects.some((p) => p.id === projectId)) return false;

@@ -217,8 +217,8 @@ for (const o of orgs) projects.find((p) => p.id + '-org' === o.id)!.orgId = o.id
 
 export function seed(): DB {
   return structuredClone({
-    version: 5 as const,
-    users, orgs, projects, pages, reviews, time, activity, releases: [], elements: [],
+    version: 6 as const,
+    users, orgs, projects, pages, reviews, time, activity, releases: [], elements: [], studioInvites: [],
     comments: [
       { id: 'n1', projectId: 'pcs', pageId: 'pcs-athletics', authorId: 'th', body: 'Hold athletics until Mike signs off on the core palette.', visibility: 'team' as const, createdAt: d('2026-11-26') },
       { id: 'n2', projectId: 'pcs', pageId: 'pcs-color', authorId: 'js', body: 'Color readout numbers re-checked against the test suite. Good to publish.', visibility: 'team' as const, createdAt: ago(2) },
