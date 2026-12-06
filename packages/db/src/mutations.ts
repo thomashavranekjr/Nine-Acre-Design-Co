@@ -252,6 +252,36 @@ export function renamePage(db: DB, pageId: ID, label: string, by: ID, now: strin
   });
 }
 
+/**
+ * The Studio nav's drag and drop: `arrangement` is the project's pages in their new order,
+ * each with the section it now sits in. Orders are renumbered 1…n. Like the page settings,
+ * this is page metadata, not part of the draft, so it takes effect for clients right away.
+ */
+export function arrangePages(db: DB, projectId: ID, arrangement: { id: ID; group: string }[], by: ID): DB {
+  requireStudio(db, by);
+  const next = clone(db);
+  const mine = next.pages.filter((p) => p.projectId === projectId);
+  if (arrangement.length !== mine.length || !mine.every((p) => arrangement.some((a) => a.id === p.id))) throw new Error('Arrangement must list every page of the project once');
+  arrangement.forEach((a, i) => {
+    const p = mine.find((x) => x.id === a.id)!;
+    p.order = i + 1;
+    p.group = a.group.trim() || p.group;
+  });
+  return next;
+}
+
+/** Rename a nav section: sections are just the pages' group label. */
+export function renameGroup(db: DB, projectId: ID, from: string, to: string, by: ID): DB {
+  requireStudio(db, by);
+  const name = to.trim();
+  const mine = db.pages.filter((p) => p.projectId === projectId);
+  if (!name || name === from) return db;
+  if (mine.some((p) => p.group === name)) throw new Error(`There’s already a section called “${name}”`);
+  const next = clone(db);
+  next.pages.forEach((p) => { if (p.projectId === projectId && p.group === from) p.group = name; });
+  return next;
+}
+
 export const setVisibility = (db: DB, pageId: ID, v: Visibility, by: ID) =>
   editPage(db, pageId, by, (p) => { p.visibility = v; });
 

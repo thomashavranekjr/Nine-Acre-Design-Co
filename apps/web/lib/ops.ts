@@ -26,6 +26,18 @@ export const savePage = (pageId: ID): Remote => async (sb, next) => {
   ok(await sb.from('pages').update({ label: p.label, visibility: p.visibility, request_approval: p.requestApproval, group_label: p.group, ord: p.order }).eq('id', pageId));
 };
 
+/** Save a project's page order and sections (Studio nav drag and drop, section rename):
+ *  only the pages whose order or section changed. */
+export const savePageOrder = (projectId: ID): Remote => async (sb, next, prev) => {
+  const moved = next.pages.filter((p) => {
+    if (p.projectId !== projectId) return false;
+    const o = prev.pages.find((x) => x.id === p.id);
+    return !o || o.order !== p.order || o.group !== p.group;
+  });
+  const res = await Promise.all(moved.map((p) => sb.from('pages').update({ group_label: p.group, ord: p.order }).eq('id', p.id)));
+  res.forEach(ok);
+};
+
 export const addPage = (pageId: ID): Remote => async (sb, next) => {
   const p = pageIn(next, pageId);
   const { data: space, error } = await sb.from('spaces').select('id').eq('project_id', p.projectId).order('ord').limit(1).single();
