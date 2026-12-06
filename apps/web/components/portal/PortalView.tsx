@@ -4,7 +4,7 @@
 // "Client preview" renders this same component with `embedded`, viewing as a client user.
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { useActiveInView, useWidth } from '@/lib/hooks';
+import { useActiveInView, useElementWidth, useWidth } from '@/lib/hooks';
 import { ArrowsLeftRight, CaretDown, Check, SidebarSimple, SignOut } from '@phosphor-icons/react';
 import {
   canDecideReviews, clientActivity, clientElements, clientPages, clientReviews, decideReview, projectsFor, userById,
@@ -56,11 +56,16 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   const pending = reviews.filter((r) => r.status === 'open').length;
   const cur: ClientPage | undefined = pages.find((p) => p.slug === slug) ?? pages[0];
   const wide = embedded ? vw >= 1240 : vw >= 960;
+  // Blocks go two-column (chapter labels in a side gutter) by the width they actually get,
+  // so opening the comment rail or the sidebar reflows them. 820 is the grid's width at a
+  // 1180px viewport with the sidebar open, where this used to switch.
+  const [gridRef, gridW] = useElementWidth<HTMLDivElement>();
+  const blocksWide = !embedded && (gridW == null ? vw >= 1180 : gridW >= 820);
   const membership = project.members.find((m) => m.userId === viewer.id);
 
   const ctx: BlockCtx = {
     project, viewer, reviews, activity: clientActivity(db, viewer, projectId), people: (id) => userById(db, id),
-    canDecide: canDecideReviews(db, viewer, projectId), wide: vw >= 1180 && !embedded, elements: clientElements(db, viewer, projectId),
+    canDecide: canDecideReviews(db, viewer, projectId), wide: blocksWide, elements: clientElements(db, viewer, projectId),
     decide: (id: string, s: ReviewStatus) => act((d) => decideReview(d, id, s, viewer.id, now()), s === 'open' ? 'Moved back to open' : s === 'approved' ? 'Approved · the Nine Acre team has been notified' : 'Change request sent to the Nine Acre team', ops.decideReview(id, s)),
     goto: navigate,
   };
@@ -220,9 +225,9 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
           </header>
           {commentable ? (
             <CommentSurface key={cur.id} db={db} viewer={viewer} actor={actor ?? viewer} page={cur} projectId={projectId} layout={commentLayout} initialThread={thread}>
-              <div className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>
+              <div ref={gridRef} className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>
             </CommentSurface>
-          ) : <div className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>}
+          ) : <div ref={gridRef} className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>}
         </div>
       </main>
     </div>
