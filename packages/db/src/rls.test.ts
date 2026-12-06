@@ -337,6 +337,58 @@ describe('studio team (migration 20261210…)', () => {
     }));
 });
 
+describe('archiving and deleting projects (migration 20261211…)', () => {
+  const archive = (tx: Q, on = true) => refused(tx, 'select public.set_project_archived($1, $2)', ['pcs', on]);
+
+  it('only owners archive; an archived project is read-only for everyone but still readable', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      expect(await archive(tx)).toMatch(/Only owners/);
+      await as(THOMAS);
+      expect(await archive(tx)).toBeNull();
+      // The team still reads drafts; nobody writes.
+      expect((await rows(tx, `select * from public.page_drafts where page_id = 'pcs-type'`)).length).toBe(1);
+      expect(await refused(tx, `update public.page_drafts set blocks = '[]' where page_id = 'pcs-type'`)).toMatch(/archived/);
+      expect(await refused(tx, `update public.pages set label = 'X' where id = 'pcs-type'`)).toMatch(/archived/);
+      expect(await refused(tx, `select public.publish_pages('pcs', array['pcs-type'])`)).toMatch(/archived/);
+      expect(await refused(tx, `insert into public.comments (project_id, page_id, author_id, body, visibility) values ('pcs', 'pcs-type', $1, 'note', 'team')`, [THOMAS])).toMatch(/archived/);
+      expect(await refused(tx, `insert into public.time_entries (project_id, user_id, date, hours, category, description) values ('pcs', $1, '2026-12-06', 1, 'Design', 'x')`, [THOMAS])).toMatch(/archived/);
+      expect(await refused(tx, `update public.projects set name = 'X' where id = 'pcs'`)).toMatch(/archived/);
+      // Clients keep their published pages but can't comment or decide.
+      await as(ANNA);
+      const d = await loadDB(reader(tx));
+      expect(d.projects.find((p) => p.id === 'pcs')!.archivedAt).toBeTruthy();
+      expect(clientPages(d, user(d, ANNA), 'pcs').length).toBeGreaterThan(0);
+      expect(await refused(tx, `insert into public.comments (project_id, page_id, author_id, body, visibility) values ('pcs', 'pcs-timeline', $1, 'hi', 'client')`, [ANNA])).toMatch(/archived/);
+      const open = (await rows<{ id: string }>(tx, `select id from public.review_items where project_id = 'pcs' and status = 'open' limit 1`))[0];
+      if (open) expect(await refused(tx, `select public.decide_review($1, 'approved')`, [open.id])).toMatch(/archived/);
+      await as(THOMAS);
+      expect(await archive(tx, false)).toBeNull();
+      expect(await refused(tx, `update public.pages set label = 'Typography' where id = 'pcs-type'`)).toBeNull();
+      expect((await rows<{ action: string }>(tx, `select action from public.audit_log where action like 'project.%' order by id`)).map((r) => r.action))
+        .toEqual(['project.archive', 'project.unarchive']);
+    }));
+
+  it('only an archived project can be deleted, by an owner; everything in it goes, the audit log stays', () =>
+    db.scenario(async (as, tx) => {
+      const count = async (t: string) => (await rows<{ n: number }>(tx, `select count(*)::int n from public.${t} where project_id = 'pcs'`))[0]!.n;
+      await as(THOMAS);
+      expect((await rows(tx, `delete from public.projects where id = 'pcs' returning id`)).length).toBe(0); // not archived
+      await archive(tx);
+      await as(JORDAN);
+      expect((await rows(tx, `delete from public.projects where id = 'pcs' returning id`)).length).toBe(0); // editor
+      await as(THOMAS);
+      expect((await rows(tx, `delete from public.projects where id = 'pcs' returning id`)).length).toBe(1);
+      await as('postgres');
+      for (const t of ['pages', 'memberships', 'comments', 'review_items', 'activity', 'time_entries']) expect(await count(t)).toBe(0);
+      expect((await rows(tx, `select * from public.page_drafts where page_id like 'pcs-%'`)).length).toBe(0);
+      expect((await rows<{ action: string }>(tx, `select action from public.audit_log where project_id = 'pcs' and action like 'project.%' order by id`)).map((r) => r.action))
+        .toEqual(['project.archive', 'project.delete']);
+      await as(ANNA);
+      expect((await loadDB(reader(tx))).projects).toEqual([]);
+    }));
+});
+
 describe('creating projects', () => {
   const OVERVIEW = [{ slug: 'overview', label: 'Overview', group: 'Project', icon: '◎', blocks: [{ id: 'b1', type: 'hero', title: 'Welcome', sub: '', props: {} }] }];
   const create = (tx: Q, id: string, org: { id?: string; newName?: string; domains?: string[] } = {}, pages: unknown = OVERVIEW, phases?: string[]) =>

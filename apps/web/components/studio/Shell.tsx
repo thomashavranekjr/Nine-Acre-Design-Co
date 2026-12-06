@@ -44,7 +44,7 @@ export function StudioShell({ db, user, project, currentPageId, onPage, onAddPag
           {!project && (
             <nav aria-label="Projects" className="flex flex-col gap-px">
               <RailLabel>Projects</RailLabel>
-              {db.projects.map((p) => (
+              {db.projects.filter((p) => !p.archivedAt).map((p) => (
                 <Link key={p.id} href={`/studio/${p.id}`} className="flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] text-[13px] text-frost transition-colors hover:bg-white/6 hover:text-white">
                   <Mono p={p} size={22} radius={6} /><span className="min-w-0 flex-1 truncate">{p.short}</span>
                   {dirtyPages(db, p.id).length > 0 && <span title="Unpublished changes" className="size-1.5 rounded-full bg-status-changes" />}
@@ -66,8 +66,11 @@ export function StudioShell({ db, user, project, currentPageId, onPage, onAddPag
                   <div className="flex min-w-0 flex-col"><span className="truncate text-[13.5px] font-semibold text-white">{project.short}</span><span className="truncate text-[11.5px] text-mist">{project.engagement}</span></div>
                 </div>
               </div>
-              <PageTree key={project.id} db={db} project={project} currentPageId={currentPageId} onPage={onPage} onAddPage={onAddPage}
-                onArrange={onArrange} onRenamePage={onRenamePage} onRenameGroup={onRenameGroup} />
+              {/* Archived projects are read-only: the tree just navigates. */}
+              {project.archivedAt ? <PageTree key={project.id} db={db} project={project} currentPageId={currentPageId} onPage={onPage} /> : (
+                <PageTree key={project.id} db={db} project={project} currentPageId={currentPageId} onPage={onPage} onAddPage={onAddPage}
+                  onArrange={onArrange} onRenamePage={onRenamePage} onRenameGroup={onRenameGroup} />
+              )}
               <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1.5 px-2">
                 {(['published', 'changes', 'draft', 'internal'] as const).map((k) => <span key={k} className="flex items-center gap-1.5 text-[11px] text-status-internal"><StatusDot status={k} size={6} />{STATUS[k].label.replace('Unpublished changes', 'Changes').replace('Internal only', 'Internal')}</span>)}
               </div>
@@ -164,8 +167,8 @@ function PageTree({ db, project, currentPageId, onPage, onAddPage, onArrange, on
             ) : (
               <span onDoubleClick={() => onRenameGroup && setEditing('group:' + g.label)}><RailLabel>{g.label}</RailLabel></span>
             )}
-            <button type="button" onClick={() => onAddPage?.(g.label)} aria-label={`Add a page to ${g.label}`} title="Add page"
-              className="-mt-1.5 rounded-md p-1 text-status-internal opacity-0 transition hover:bg-white/8 hover:text-white focus-visible:opacity-100 group-hover/g:opacity-100"><Plus size={12} /></button>
+            {onAddPage && <button type="button" onClick={() => onAddPage(g.label)} aria-label={`Add a page to ${g.label}`} title="Add page"
+              className="-mt-1.5 rounded-md p-1 text-status-internal opacity-0 transition hover:bg-white/8 hover:text-white focus-visible:opacity-100 group-hover/g:opacity-100"><Plus size={12} /></button>}
           </div>
           {g.items.length === 0 && (
             <div onDragOver={(e) => { if (!drag) return; e.preventDefault(); setOver({ group: g.label, index: 0 }); }} onDrop={drop}

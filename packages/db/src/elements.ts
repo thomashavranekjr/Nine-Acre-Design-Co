@@ -1,7 +1,7 @@
 // Brand elements (Addendum A5): proposed → in_review → approved → confirmed (→ superseded).
 // Mirrors supabase/migrations/20261207000000_brand_elements.sql for the demo store and for
 // Studio's optimistic updates; the database is the authority when Supabase is configured.
-import { AccessDenied, isStudio, membershipOf, userById } from './access';
+import { AccessDenied, assertActive, isStudio, membershipOf, userById } from './access';
 import type { Block, DB, ID, ISODate } from './types';
 
 export type ElementKind = 'color' | 'type' | 'logo' | 'voice' | 'asset' | 'pattern' | 'rule';
@@ -66,6 +66,7 @@ function requireTeam(db: DB, by: ID, projectId: ID, publish = false) {
   const u = userById(db, by);
   if (!u || !isStudio(u)) throw new AccessDenied('Studio access required');
   if (publish && membershipOf(db, projectId, by)?.role === 'Collaborator') throw new AccessDenied('Only owners and editors can do that');
+  assertActive(db, projectId);
   return u;
 }
 
@@ -114,6 +115,7 @@ export function attachElements(db: DB, reviewId: ID, ids: ID[], by: ID): DB {
 export function confirmElements(db: DB, ids: ID[], by: ID, now: string): DB {
   const els = ids.map((id) => db.elements.find((e) => e.id === id));
   if (!ids.length || els.some((e) => !e)) throw new Error('No such element');
+  assertActive(db, els[0]!.projectId);
   const next = clone(db);
   const ordered = next.elements.filter((e) => ids.includes(e.id)).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
   for (const e of ordered) {

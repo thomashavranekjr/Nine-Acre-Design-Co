@@ -62,10 +62,12 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   const [gridRef, gridW] = useElementWidth<HTMLDivElement>();
   const blocksWide = !embedded && (gridW == null ? vw >= 1180 : gridW >= 820);
   const membership = project.members.find((m) => m.userId === viewer.id);
+  // Archived projects are read-only: pages stay readable, but no comments or review decisions.
+  const archived = !!project.archivedAt;
 
   const ctx: BlockCtx = {
     project, viewer, reviews, activity: clientActivity(db, viewer, projectId), people: (id) => userById(db, id),
-    canDecide: canDecideReviews(db, viewer, projectId), wide: blocksWide, elements: clientElements(db, viewer, projectId),
+    canDecide: !archived && canDecideReviews(db, viewer, projectId), wide: blocksWide, elements: clientElements(db, viewer, projectId),
     decide: (id: string, s: ReviewStatus) => act((d) => decideReview(d, id, s, viewer.id, now()), s === 'open' ? 'Moved back to open' : s === 'approved' ? 'Approved · the Nine Acre team has been notified' : 'Change request sent to the Nine Acre team', ops.decideReview(id, s)),
     goto: navigate,
   };
@@ -100,7 +102,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
 
   // Inline comments on content pages (not the Overview or Reviews dashboards). The rail sits
   // beside the page when there's room; otherwise it's a drawer, or a sheet on phones.
-  const commentable = !!cur && cur.slug !== 'overview' && !cur.blocks.some((b) => b.type === 'hero' || b.type === 'review');
+  const commentable = !archived && !!cur && cur.slug !== 'overview' && !cur.blocks.some((b) => b.type === 'hero' || b.type === 'review');
   const commentLayout: CommentLayout = vw < 640 ? 'sheet' : !embedded && vw >= 1360 ? 'rail' : 'drawer';
 
   const title = !cur ? project.name : cur.slug === 'overview' ? `Welcome back, ${firstName(viewer.name).replace('Dr. ', '')}.` : cur.blocks[0]?.type === 'readout' ? cur.blocks[0].title : cur.label;
@@ -210,8 +212,8 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
           </div>
           <div className="flex items-center gap-2.5">
             <span className="flex items-center gap-2 rounded-pill bg-white px-3 py-[7px] text-xs text-fg-3 shadow-[0_0_0_1px_rgba(34,49,61,.06),0_2px_6px_-2px_rgba(34,49,61,.1)]">
-              <span className={cx('size-[7px] rounded-full', delivered ? 'bg-status-published shadow-[0_0_0_3px_rgba(63,155,110,.18)]' : 'bg-[#E0A93B] shadow-[0_0_0_3px_rgba(224,169,59,.18)]')} />
-              {delivered ? 'Delivered' : `${project.phases[project.phase]} · ${project.phaseState}`}
+              <span className={cx('size-[7px] rounded-full', archived ? 'bg-fg-faint' : delivered ? 'bg-status-published shadow-[0_0_0_3px_rgba(63,155,110,.18)]' : 'bg-[#E0A93B] shadow-[0_0_0_3px_rgba(224,169,59,.18)]')} />
+              {archived ? 'Archived' : delivered ? 'Delivered' : `${project.phases[project.phase]} · ${project.phaseState}`}
             </span>
             <div className="flex pl-2">{project.team.slice(0, 3).map((t) => { const u = userById(db, t.userId); return u ? <span key={u.id} className="-ml-2"><Avatar user={u} size={30} ring="0 0 0 2px #F4F6F7" /></span> : null; })}</div>
           </div>

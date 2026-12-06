@@ -17,6 +17,11 @@ export const membershipOf = (db: DB, projectId: ID, userId: ID) =>
 
 export const isStudio = (u: User | undefined): boolean => !!u && u.kind === 'studio';
 
+/** Archived projects are read-only for everyone (the database refuses too: private.refuse_archived). */
+export function assertActive(db: DB, projectId: ID | undefined) {
+  if (db.projects.find((p) => p.id === projectId)?.archivedAt) throw new Error('This project is archived. Unarchive it to make changes.');
+}
+
 /** Studio people and their highest role on any project (Owner/Editor are org-wide, Addendum A2). */
 export function studioStaff(db: DB) {
   const staff = new Map<ID, 'Owner' | 'Editor'>();

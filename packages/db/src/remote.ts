@@ -142,7 +142,7 @@ export async function loadDB(read: TableReader): Promise<DB> {
     engagement: String(p.engagement), kind: p.kind === 'Nine Acre product' ? 'Nine Acre product' : 'Client', domain: String(p.domain),
     orgId: S(p.client_org_id),
     phase: Number(p.phase), phases: (p.phases as string[]) ?? [], phaseState: String(p.phase_state),
-    team: (p.team as Project['team']) ?? [],
+    team: (p.team as Project['team']) ?? [], archivedAt: p.archived_at ? iso(p.archived_at) : undefined,
     members: [
       ...staffMembers,
       ...members!.filter((m) => m.project_id === p.id).map((m) => ({ userId: String(m.user_id), role: ROLE_FROM_SQL[String(m.role)]! })),

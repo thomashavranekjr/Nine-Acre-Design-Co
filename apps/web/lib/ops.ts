@@ -2,7 +2,7 @@
 // Row writes use the ids the local mutation generated, so what's on screen and what's saved
 // match. Publishing, restoring and review decisions go through the database functions, which
 // check permissions and do the work in one transaction. Row-level security checks the rest.
-import { ROLE_TO_SQL, type ClientRole, type DB, type ID, type ReviewStatus } from '@nineacre/db';
+import { ROLE_TO_SQL, projectFiles, type ClientRole, type DB, type ID, type ReviewStatus } from '@nineacre/db';
 import type { Remote } from './store';
 
 type Result = { error: { message: string } | null };
@@ -128,6 +128,39 @@ export const invite = (projectId: ID, email: string, role: ClientRole): Remote =
     const why = await res?.json().then((j: { error?: string }) => j.error).catch(() => null);
     return `Invite saved, but the email wasn’t sent${why ? `: ${why}` : ''}`;
   }
+};
+
+// ---- Archiving and deleting projects (migration 20261211…) -----------------------------------
+
+export const setProjectArchived = (projectId: ID, archived: boolean): Remote => async (sb) => {
+  ok(await sb.rpc('set_project_archived', { p_project: projectId, p_archived: archived }));
+};
+
+/** Every object under `<project>/` in page-files (names are `<project>/<page>/<id>/<name>`). */
+async function listProjectFiles(sb: Parameters<Remote>[0], projectId: ID): Promise<string[]> {
+  const out: string[] = [];
+  const walk = async (prefix: string, depth: number) => {
+    const { data, error } = await sb.storage.from('page-files').list(prefix, { limit: 1000 });
+    if (error) throw new Error(error.message);
+    for (const e of data ?? []) {
+      const path = `${prefix}/${e.name}`;
+      if (depth === 3) out.push(path); else await walk(path, depth + 1);
+    }
+  };
+  await walk(projectId, 1);
+  return out;
+}
+
+/** Removes the project's uploaded files, then the project (the database cascades the rest). */
+export const deleteProject = (projectId: ID): Remote => async (sb, _next, prev) => {
+  const files = [...new Set([...projectFiles(prev, projectId), ...(await listProjectFiles(sb, projectId))])];
+  if (files.length) {
+    const { error } = await sb.storage.from('page-files').remove(files);
+    if (error) throw new Error(`Couldn’t remove the project’s files: ${error.message}`);
+  }
+  const { data, error } = await sb.from('projects').delete().eq('id', projectId).select('id');
+  ok({ error });
+  if (!data?.length) throw new Error('Only owners can delete a project, once it’s archived');
 };
 
 // ---- Studio team (migration 20261210…) ------------------------------------------------------
