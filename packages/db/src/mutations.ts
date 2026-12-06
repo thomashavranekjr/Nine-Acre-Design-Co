@@ -1,7 +1,7 @@
 // Every write, as a pure function (db in, new db out). The illustrative store applies these
 // in the browser; later they become server actions running in a transaction.
 import { BLOCKS, newBlock, readBlock, templateById, templateFor } from '@nineacre/blocks';
-import { AccessDenied, canDecideReviews, canOpenProject, isStudio, membershipOf, studioStaff, userById } from './access';
+import { AccessDenied, assertActive, canDecideReviews, canOpenProject, isStudio, membershipOf, studioStaff, userById } from './access';
 import { moveReviewElements } from './elements';
 import { latestVersion, pageStatus } from './status';
 import type { Block, BlockType, ClientRole, CommentAnchor, DB, ID, Page, ReviewStatus, TimeEntry, User, Visibility } from './types';
@@ -38,6 +38,7 @@ function editPage(db: DB, pageId: ID, by: ID, fn: (p: Page) => void): DB {
   const next = clone(db);
   const page = next.pages.find((p) => p.id === pageId);
   if (!page) throw new Error('No page ' + pageId);
+  assertActive(db, page.projectId);
   fn(page);
   return next;
 }
@@ -57,6 +58,7 @@ export interface PublishInput {
 export function publish(db: DB, input: PublishInput): DB {
   const { projectId, pageIds, note, notify, by, now } = input;
   const user = requireStudio(db, by);
+  assertActive(db, projectId);
   const member = membershipOf(db, projectId, by);
   if (member?.role === 'Collaborator') throw new AccessDenied('Collaborators can’t publish');
   const next = clone(db);
@@ -101,6 +103,7 @@ export function publish(db: DB, input: PublishInput): DB {
 /** Rollback = republish an old snapshot as Version n+1. Published versions are never mutated. */
 export function republish(db: DB, pageId: ID, n: number, by: ID, now: string): DB {
   requireStudio(db, by);
+  assertActive(db, db.pages.find((p) => p.id === pageId)?.projectId);
   const next = clone(db);
   const page = next.pages.find((p) => p.id === pageId)!;
   const old = page.versions.find((v) => v.n === n);
@@ -116,6 +119,7 @@ export function republish(db: DB, pageId: ID, n: number, by: ID, now: string): D
 
 export function addPage(db: DB, projectId: ID, group: string, by: ID, now: string): { db: DB; pageId: ID } {
   requireStudio(db, by);
+  assertActive(db, projectId);
   const next = clone(db);
   const order = Math.max(0, ...next.pages.filter((p) => p.projectId === projectId).map((p) => p.order)) + 1;
   const pageId = uid(projectId);
@@ -277,6 +281,7 @@ export function renamePage(db: DB, pageId: ID, label: string, by: ID, now: strin
  */
 export function arrangePages(db: DB, projectId: ID, arrangement: { id: ID; group: string }[], by: ID): DB {
   requireStudio(db, by);
+  assertActive(db, projectId);
   const next = clone(db);
   const mine = next.pages.filter((p) => p.projectId === projectId);
   if (arrangement.length !== mine.length || !mine.every((p) => arrangement.some((a) => a.id === p.id))) throw new Error('Arrangement must list every page of the project once');
@@ -291,6 +296,7 @@ export function arrangePages(db: DB, projectId: ID, arrangement: { id: ID; group
 /** Rename a nav section: sections are just the pages' group label. */
 export function renameGroup(db: DB, projectId: ID, from: string, to: string, by: ID): DB {
   requireStudio(db, by);
+  assertActive(db, projectId);
   const name = to.trim();
   const mine = db.pages.filter((p) => p.projectId === projectId);
   if (!name || name === from) return db;
@@ -321,6 +327,7 @@ export function addComment(
 ): DB {
   const author = userById(db, c.authorId);
   if (!author || !canOpenProject(db, author, c.projectId)) throw new AccessDenied('No access');
+  assertActive(db, c.projectId);
   // Clients can only ever write to the client thread; team notes are studio-only.
   if (c.visibility === 'team' && !isStudio(author)) throw new AccessDenied('Team notes are studio-only');
   if (!c.body.trim()) return db;
@@ -345,6 +352,7 @@ export function deleteComment(db: DB, commentId: ID, by: ID): DB {
   const c = db.comments.find((x) => x.id === commentId);
   if (!c) return db;
   if (c.authorId !== by) throw new AccessDenied('You can only delete your own comments');
+  assertActive(db, c.projectId);
   const next = clone(db);
   next.comments = next.comments.filter((x) => x.id !== commentId && x.threadId !== commentId);
   return next;
@@ -356,6 +364,7 @@ export function setThreadResolved(db: DB, threadId: ID, resolved: boolean, by: I
   const user = userById(db, by);
   if (!root || !user) throw new Error('No such thread');
   if (!canOpenProject(db, user, root.projectId) || (root.visibility === 'team' && !isStudio(user))) throw new AccessDenied('You can’t resolve this thread');
+  assertActive(db, root.projectId);
   const next = clone(db);
   const r = next.comments.find((x) => x.id === threadId)!;
   if (resolved) { r.resolvedAt = now; r.resolvedBy = by; } else { delete r.resolvedAt; delete r.resolvedBy; }
@@ -367,6 +376,7 @@ export function decideReview(db: DB, reviewId: ID, status: ReviewStatus, by: ID,
   const user = userById(db, by);
   if (!r || !user) throw new Error('No review');
   if (!canDecideReviews(db, user, r.projectId)) throw new AccessDenied('Only approvers can decide');
+  assertActive(db, r.projectId);
   const next = clone(db);
   const rr = next.reviews.find((x) => x.id === reviewId)!;
   rr.status = status;
@@ -383,6 +393,7 @@ export function decideReview(db: DB, reviewId: ID, status: ReviewStatus, by: ID,
 
 export function invite(db: DB, projectId: ID, email: string, role: ClientRole, by: ID): DB {
   requireStudio(db, by);
+  assertActive(db, projectId);
   const clean = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return db;
   const next = clone(db);
@@ -395,6 +406,50 @@ export function invite(db: DB, projectId: ID, email: string, role: ClientRole, b
   const project = next.projects.find((p) => p.id === projectId)!;
   if (!project.members.some((m) => m.userId === user!.id)) project.members.push({ userId: user.id, role, pending: true });
   return next;
+}
+
+// ---- Archiving and deleting projects (migration 20261211…) -------------------------------
+
+/** Archive (read-only for everyone) or unarchive a project. Owners only. */
+export function setProjectArchived(db: DB, projectId: ID, archived: boolean, by: ID, now: string): DB {
+  requireStudio(db, by);
+  if (studioStaff(db).get(by) !== 'Owner') throw new AccessDenied('Only owners can archive projects');
+  const next = clone(db);
+  const p = next.projects.find((x) => x.id === projectId);
+  if (!p) throw new Error('No such project');
+  p.archivedAt = archived ? (p.archivedAt ?? now) : undefined;
+  return next;
+}
+
+/** Delete an archived project and everything in it. Owners only. */
+export function deleteProject(db: DB, projectId: ID, by: ID): DB {
+  requireStudio(db, by);
+  if (studioStaff(db).get(by) !== 'Owner') throw new AccessDenied('Only owners can delete projects');
+  const p = db.projects.find((x) => x.id === projectId);
+  if (!p) return db;
+  if (!p.archivedAt) throw new Error('Archive the project before deleting it');
+  const next = clone(db);
+  const mine = <T extends { projectId: ID }>(xs: T[]) => xs.filter((x) => x.projectId !== projectId);
+  next.projects = next.projects.filter((x) => x.id !== projectId);
+  next.pages = mine(next.pages);
+  next.reviews = mine(next.reviews);
+  next.comments = mine(next.comments);
+  next.releases = mine(next.releases);
+  next.activity = mine(next.activity);
+  next.time = mine(next.time);
+  next.elements = mine(next.elements);
+  return next;
+}
+
+/** Storage paths of every file a project's pages show (drafts and versions), for clean-up on delete. */
+export function projectFiles(db: DB, projectId: ID): string[] {
+  const paths = new Set<string>();
+  for (const p of db.pages) if (p.projectId === projectId)
+    for (const b of [...p.draft.blocks, ...p.versions.flatMap((v) => v.blocks)]) {
+      const f = b.props.file as { path?: string } | null | undefined;
+      if (f?.path) paths.add(f.path);
+    }
+  return [...paths];
 }
 
 // ---- Studio team (migration 20261210…) ----------------------------------------------------
@@ -461,6 +516,7 @@ export function removeFromStudio(db: DB, userId: ID, by: ID): DB {
 
 export function logTime(db: DB, e: Omit<TimeEntry, 'id'>): DB {
   requireStudio(db, e.userId);
+  assertActive(db, e.projectId);
   const next = clone(db);
   next.time.unshift({ ...e, id: uid('t') });
   return next;
@@ -468,6 +524,7 @@ export function logTime(db: DB, e: Omit<TimeEntry, 'id'>): DB {
 
 export function deleteTime(db: DB, id: ID, by: ID): DB {
   requireStudio(db, by);
+  assertActive(db, db.time.find((t) => t.id === id)?.projectId);
   const next = clone(db);
   next.time = next.time.filter((t) => t.id !== id);
   return next;

@@ -17,10 +17,11 @@ export const PhaseBars = ({ p }: { p: Project }) => (
 );
 
 const FILTERS: [string, string, (p: Project) => boolean][] = [
-  ['all', 'All', () => true],
-  ['client', 'Client work', (p) => p.kind === 'Client' && p.phase < p.phases.length],
-  ['product', 'Our products', (p) => p.kind !== 'Client'],
-  ['delivered', 'Delivered', (p) => p.phase >= p.phases.length],
+  ['all', 'All', (p) => !p.archivedAt],
+  ['client', 'Client work', (p) => !p.archivedAt && p.kind === 'Client' && p.phase < p.phases.length],
+  ['product', 'Our products', (p) => !p.archivedAt && p.kind !== 'Client'],
+  ['delivered', 'Delivered', (p) => !p.archivedAt && p.phase >= p.phases.length],
+  ['archived', 'Archived', (p) => !!p.archivedAt],
 ];
 
 // Two columns on phones, four in a row from md; hairlines between cells, no boxes.
@@ -32,13 +33,14 @@ export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; w
   const hour = new Date().getHours();
   const weekAgo = Date.now() - 7 * 86400e3;
   const publishedThisWeek = db.pages.reduce((t, p) => t + p.versions.filter((v) => Date.parse(v.publishedAt) >= weekAgo).length, 0);
+  const active = db.projects.filter((p) => !p.archivedAt);
   const kpis: [number, string][] = [
-    [db.projects.length, 'Active projects'],
-    [db.projects.reduce((t, p) => t + dirtyPages(db, p.id).length, 0), 'Pages with unpublished work'],
-    [db.projects.reduce((t, p) => t + openReviews(db, p.id).length, 0), 'Open client reviews'],
+    [active.length, 'Active projects'],
+    [active.reduce((t, p) => t + dirtyPages(db, p.id).length, 0), 'Pages with unpublished work'],
+    [active.reduce((t, p) => t + openReviews(db, p.id).length, 0), 'Open client reviews'],
     [publishedThisWeek, 'Published this week'],
   ];
-  const ready = db.projects.flatMap((p) => dirtyPages(db, p.id).map((pg) => ({ p, pg }))).sort((a, b) => b.pg.draft.updatedAt.localeCompare(a.pg.draft.updatedAt)).slice(0, 5);
+  const ready = active.flatMap((p) => dirtyPages(db, p.id).map((pg) => ({ p, pg }))).sort((a, b) => b.pg.draft.updatedAt.localeCompare(a.pg.draft.updatedAt)).slice(0, 5);
   const clientAct = db.activity.filter((a) => userById(db, a.actorId)?.kind === 'client').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
   const rowCols = wide ? 'minmax(0,2.4fr) 1.3fr 1fr 1fr 1fr 96px' : 'minmax(0,1fr)';
   const shown = db.projects.filter(FILTERS.find((f) => f[0] === filt)![2]);
@@ -56,7 +58,7 @@ export function Dashboard({ db, user, wide, onSignOut }: { db: DB; user: User; w
             </span>
           </div>
           <div className="-mx-4 flex gap-1.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
-            {db.projects.map((p) => (
+            {active.map((p) => (
               <Link key={p.id} href={`/studio/${p.id}`} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-white py-1.5 pl-1.5 pr-3 text-[12.5px] font-medium text-ink shadow-ring">
                 <Mono p={p} size={22} radius={11} />{p.short}{dirtyPages(db, p.id).length > 0 && <span className="size-1.5 rounded-full bg-status-changes" />}
               </Link>

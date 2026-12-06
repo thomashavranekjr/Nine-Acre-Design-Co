@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
-  ArrowDown, ArrowLeft, ArrowUp, ArrowCounterClockwise, Check, LockSimple, DotsSixVertical, Eye, Minus, Palette, Plus, Trash, UsersThree, X, DownloadSimple, PaperPlaneTilt, UploadSimple,
+  Archive, ArrowDown, ArrowLeft, ArrowUp, ArrowCounterClockwise, Check, LockSimple, DotsSixVertical, Eye, Minus, Palette, Plus, Trash, UsersThree, X, DownloadSimple, PaperPlaneTilt, UploadSimple,
 } from '@phosphor-icons/react';
 import {
   BLOCK_LABELS, addBlock, addComment, blockChange, changeSummary, clientMembers, clientPages, deleteTime, dirtyPages, hiddenPageCount,
-  editBlock, invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setBlockFile, setRequestApproval,
+  deleteProject, editBlock, invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setBlockFile, setProjectArchived, setRequestApproval, studioStaff,
   setVisibility, userById, type Block, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
 } from '@nineacre/db';
 import { addableBlocks } from '@nineacre/blocks';
@@ -19,7 +20,7 @@ import { act, now, say } from '@/lib/store';
 import { FILE_ACCEPT, discardPageFile, uploadPageFile } from '@/lib/files';
 import * as ops from '@/lib/ops';
 import { useActiveInView, useElementWidth } from '@/lib/hooks';
-import { firstName, plural, when } from '@/lib/format';
+import { firstName, plural, shortDate, when } from '@/lib/format';
 
 export type Mode = 'edit' | 'preview' | 'time';
 
@@ -32,6 +33,12 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
   const [pubOpen, setPubOpen] = useState(false);
   const [accOpen, setAccOpen] = useState(false);
   const [brandOpen, setBrandOpen] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
+  const archived = !!project.archivedAt, owner = studioStaff(db).get(user.id) === 'Owner';
+  const archive = (on: boolean) => {
+    if (on && !confirm(`Archive ${project.name}? It becomes read-only for everyone until it’s unarchived. Clients can still open its published pages.`)) return;
+    act((d) => setProjectArchived(d, project.id, on, user.id, now()), on ? `${project.short} archived` : `${project.short} unarchived`, ops.setProjectArchived(project.id, on));
+  };
   const dirty = dirtyPages(db, project.id);
   const pages = pagesOf(db, project.id);
   const pillRow = useActiveInView<HTMLDivElement>(page.id);
@@ -57,7 +64,8 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
             {wide && <span className="mr-2">{modes}</span>}
             <button type="button" onClick={() => setBrandOpen(true)} aria-label={`Brand elements, ${brandCount}`} className={quietBtn}><Palette size={15} />{wide && 'Brand'}<Count n={brandCount} /></button>
             <button type="button" onClick={() => setAccOpen(true)} aria-label={`Access, ${project.members.length} people`} className={quietBtn}><UsersThree size={15} />{wide && 'Access'}<Count n={project.members.length} /></button>
-            {dirty.length ? (
+            {owner && !archived && <button type="button" onClick={() => archive(true)} aria-label="Archive project" title="Archive project" className={quietBtn}><Archive size={15} />{wide && 'Archive'}</button>}
+            {archived ? null : dirty.length ? (
               <button type="button" onClick={() => setPubOpen(true)} className={cx(primaryBtn, 'ml-1')}>
                 Publish<span className="min-w-[18px] rounded-pill bg-white/22 px-1.5 text-center text-[11.5px] tabular-nums">{dirty.length}</span>
               </button>
@@ -68,6 +76,18 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
         </div>
         {!wide && modes}
       </div>
+
+      {archived && (
+        <div role="status" className="-mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md bg-ink px-4 py-2.5 text-[13px] text-frost">
+          <span className="flex items-center gap-2"><Archive size={15} className="shrink-0 text-mist" />Archived {shortDate(project.archivedAt!)}. Read-only for everyone; clients can still open its published pages.</span>
+          {owner ? (
+            <span className="flex items-center gap-1">
+              <button type="button" onClick={() => archive(false)} className="rounded-pill px-3 py-1.5 font-semibold text-white hover:bg-white/10">Unarchive</button>
+              <button type="button" onClick={() => setDelOpen(true)} className="rounded-pill px-3 py-1.5 font-medium text-[#F2B8AE] hover:bg-white/10">Delete project…</button>
+            </span>
+          ) : <span className="text-mist">An Owner can unarchive it.</span>}
+        </div>
+      )}
 
       {!wide && mode !== 'time' && (
         <div ref={pillRow} aria-label="Project pages" className="-mx-4 -mt-4 flex gap-1.5 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
@@ -85,6 +105,7 @@ export function ProjectEditor({ db, user, project, page, mode, setMode, goPage, 
 
       {pubOpen && <PublishModal db={db} user={user} project={project} onClose={() => setPubOpen(false)} />}
       {brandOpen && <BrandElementsModal db={db} user={user} project={project} page={page} onClose={() => setBrandOpen(false)} />}
+      {delOpen && <DeleteProjectModal db={db} user={user} project={project} onClose={() => setDelOpen(false)} />}
       {accOpen && <AccessModal db={db} user={user} project={project} onClose={() => setAccOpen(false)} />}
     </div>
   );
@@ -120,7 +141,8 @@ function EditView({ db, user, project, page, xl, preview, goPage, openThread }: 
     activity: db.activity.filter((a) => a.projectId === project.id && a.audience === 'client').sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     elements: db.elements.filter((e) => e.projectId === project.id && e.status === 'confirmed'),
     wide: (canvasW ?? 0) >= 820,
-    edit: { save: (blockId, change) => act((d) => editBlock(d, page.id, blockId, change, user.id, now()), undefined, ops.saveDraft(page.id)) },
+    // Archived projects are read-only: the draft renders as is, with nothing to click or type into.
+    edit: project.archivedAt ? undefined : { save: (blockId, change) => act((d) => editBlock(d, page.id, blockId, change, user.id, now()), undefined, ops.saveDraft(page.id)) },
   };
   const [note, setNote] = useState('');
   const addRef = useRef<HTMLDivElement>(null);
@@ -145,7 +167,7 @@ function EditView({ db, user, project, page, xl, preview, goPage, openThread }: 
   }, [addOpen]);
 
   return (
-    <div className={cx('grid items-start gap-x-10 gap-y-10', xl ? 'grid-cols-[minmax(0,1fr)_300px]' : 'grid-cols-1')}>
+    <div inert={!!project.archivedAt} className={cx('grid items-start gap-x-10 gap-y-10', xl ? 'grid-cols-[minmax(0,1fr)_300px]' : 'grid-cols-1')}>
       <section aria-label="Page editor" className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -529,6 +551,35 @@ function AccessModal({ db, user, project, onClose }: { db: DB; user: User; proje
       ))}
       <div className="flex items-start gap-2 rounded-xl bg-[#F6F8FA] px-3.5 py-3 text-[12.5px] leading-[1.6] text-fg-3"><LockSimple size={15} className="mt-0.5 shrink-0" />Client roles can only see published pages for this project. Internal-only pages, drafts, unpublished edits, and team notes are never sent to client accounts.</div>
       <div className="flex justify-end"><button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>Done</button></div>
+    </Modal>
+  );
+}
+
+/** Delete an archived project, after typing its name. Its pages, versions, comments, reviews,
+ *  time and uploaded files go with it; the audit log keeps a record. */
+function DeleteProjectModal({ db, user, project, onClose }: { db: DB; user: User; project: Project; onClose: () => void }) {
+  const router = useRouter();
+  const [typed, setTyped] = useState('');
+  const pages = pagesOf(db, project.id).length;
+  const ok = typed.trim() === project.name;
+  const del = () => {
+    if (!ok) return;
+    if (act((d) => deleteProject(d, project.id, user.id), `${project.name} was deleted`, ops.deleteProject(project.id))) router.push('/studio');
+  };
+  return (
+    <Modal label="Delete project" onClose={onClose}>
+      <ModalHead eyebrow="Delete project" title={`Delete ${project.name}?`} />
+      <p className="text-[13.5px] leading-[1.6] text-fg-2">
+        This permanently deletes its {plural(pages, 'page')} and every version, comment, review, time entry and uploaded file, and removes everyone’s access, clients included. It can’t be undone.
+      </p>
+      <label className="flex flex-col gap-1.5 text-[12.5px] text-fg-muted">
+        <span>Type <strong className="font-semibold text-ink">{project.name}</strong> to confirm</span>
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && del()} autoFocus aria-label="Project name" className={cx(field, 'rounded-xl px-3.5 py-[11px]')} />
+      </label>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>Cancel</button>
+        <button type="button" onClick={del} disabled={!ok} className="rounded-pill bg-[#B3402E] px-[18px] py-[11px] text-[13.5px] font-semibold text-white transition hover:bg-[#9A3626] disabled:bg-line-control">Delete project</button>
+      </div>
     </Modal>
   );
 }

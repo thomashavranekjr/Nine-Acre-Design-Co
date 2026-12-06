@@ -52,7 +52,8 @@ export interface Project {
   phaseState: string;
   members: Membership[];
   /** Portal "Your team" list (people + display roles), in design order. */
-  team: { userId: ID; role: string }[];
+  team: { userId: ID; role: string }[];  /** Archived (migration 20261211…): read-only for everyone until an Owner unarchives it. */
+  archivedAt?: ISODate;
 }
 
 export type Visibility = 'client' | 'internal';

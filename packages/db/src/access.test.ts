@@ -6,6 +6,7 @@ import {
   addElementBlock, attachElements, clientElements, confirmElements, deleteElement, designTokens, proposeElement,
   deleteComment, setThreadResolved, arrangePages, renameGroup, pagesOf, editBlock, blockChange,
   inviteToStudio, withdrawStudioInvite, setStudioRole, removeFromStudio, studioTeam,
+  setProjectArchived, deleteProject, projectFiles, logTime,
 } from './index';
 
 const db0 = seed();
@@ -160,6 +161,35 @@ describe('studio team (demo store)', () => {
     expect(user('th').kind).toBe('studio');
     expect(out.users.find((u) => u.id === 'th')!.kind).toBe('client');
     expect(() => removeFromStudio(out, 'js', 'th')).toThrow(AccessDenied); // no longer studio
+  });
+});
+
+describe('archiving and deleting projects (demo store)', () => {
+  it('archived projects stay readable but refuse every write until unarchived; owners only', () => {
+    expect(() => setProjectArchived(db0, 'pcs', true, 'js', NOW)).toThrow(AccessDenied);
+    const db = setProjectArchived(db0, 'pcs', true, 'th', NOW);
+    expect(db.projects.find((p) => p.id === 'pcs')!.archivedAt).toBe(NOW);
+    expect(clientPages(db, anna, 'pcs').length).toBe(clientPages(db0, anna, 'pcs').length);
+    const t = page(db, 'pcs-timeline');
+    expect(() => editBlock(db, t.id, t.draft.blocks[0]!.id, { title: 'X' }, 'th', NOW)).toThrow(/archived/);
+    expect(() => publish(db, { projectId: 'pcs', pageIds: ['pcs-type'], note: '', notify: false, by: 'th', now: NOW })).toThrow(/archived/);
+    expect(() => addComment(db, { projectId: 'pcs', pageId: t.id, authorId: 'ar', body: 'hi', visibility: 'client', now: NOW })).toThrow(/archived/);
+    expect(() => logTime(db, { projectId: 'pcs', userId: 'th', date: '2026-12-06', hours: 1, category: 'Design', pageId: '', desc: '' })).toThrow(/archived/);
+    const back = setProjectArchived(db, 'pcs', false, 'th', NOW);
+    expect(back.projects.find((p) => p.id === 'pcs')!.archivedAt).toBeUndefined();
+    expect(() => editBlock(back, t.id, t.draft.blocks[0]!.id, { title: 'X' }, 'th', NOW)).not.toThrow();
+  });
+
+  it('deletes only archived projects, with everything in them', () => {
+    expect(() => deleteProject(db0, 'pcs', 'th')).toThrow(/Archive the project/);
+    const archived = setProjectArchived(db0, 'pcs', true, 'th', NOW);
+    expect(() => deleteProject(archived, 'pcs', 'js')).toThrow(AccessDenied);
+    const db = deleteProject(archived, 'pcs', 'th');
+    expect(db.projects.some((p) => p.id === 'pcs')).toBe(false);
+    for (const k of ['pages', 'reviews', 'comments', 'activity', 'time'] as const) expect(db[k].some((x) => x.projectId === 'pcs')).toBe(false);
+    expect(db.pages.length).toBeGreaterThan(0); // other projects untouched
+    const withFile = setBlockFile(db0, 'pcs-timeline', page(db0, 'pcs-timeline').draft.blocks[0]!.id, { path: 'pcs/pcs-timeline/f1/deck.pdf', name: 'deck.pdf', type: 'application/pdf', size: 1 }, 'th', NOW);
+    expect(projectFiles(withFile, 'pcs')).toEqual([]); // not a viewer block: setBlockFile ignores it
   });
 });
 
