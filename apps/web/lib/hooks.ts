@@ -27,3 +27,18 @@ export function useActiveInView<T extends HTMLElement>(key: unknown) {
   }, [key]);
   return ref;
 }
+
+/** Callback ref + content-box width of the element it's attached to (null until measured).
+ *  For layouts that depend on the room a component actually has, not the viewport: the
+ *  portal's comment rail, for one, takes width away from the page beside it. */
+export function useElementWidth<T extends HTMLElement>() {
+  const [el, ref] = useState<T | null>(null);
+  const [w, setW] = useState<number | null>(null);
+  useEffect(() => {
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e!.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [ref, w] as const;
+}

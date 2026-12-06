@@ -352,10 +352,12 @@ export function CommentSurface({ db, viewer, actor, page, projectId, layout, ini
         </aside>
       )}
 
-      {/* The dock: comment mode and the rail toggle, always within reach. */}
-      <div data-comment-ui className={cx('fixed bottom-[max(16px,env(safe-area-inset-bottom))] z-60 flex items-center gap-1 rounded-pill bg-ink p-1 text-white shadow-pop',
-        layout === 'rail' && open ? 'right-[calc(320px+clamp(24px,3vw,44px)+32px)]' : 'right-4',
+      {/* The dock: comment mode and the rail toggle, always within reach. With the rail open it
+          sits centred under the rail's column (the rail stops short of it), clear of the page. */}
+      <div data-comment-ui className={cx('pointer-events-none fixed bottom-[max(16px,env(safe-area-inset-bottom))] z-60 flex justify-center',
+        layout === 'rail' && open ? 'right-[clamp(24px,3vw,44px)] w-[320px]' : 'right-4',
         open && layout !== 'rail' && 'hidden')}>
+      <div className="pointer-events-auto flex items-center gap-1 rounded-pill bg-ink p-1 text-white shadow-pop">
         <button type="button" onClick={() => { setMode((m) => !m); setHover(null); }} aria-pressed={mode}
           className={cx('flex items-center gap-2 rounded-pill px-3.5 py-2 text-[13px] font-medium transition-colors', mode ? 'bg-white text-ink' : 'hover:bg-white/10')}>
           {mode ? <CursorClick size={15} weight="bold" /> : <ChatCircle size={15} weight="bold" />}
@@ -368,6 +370,7 @@ export function CommentSurface({ db, viewer, actor, page, projectId, layout, ini
           </button>
         )}
       </div>
+      </div>
     </div>
   );
 }
@@ -378,7 +381,7 @@ function Rail({ layout, filter, setFilter, openCount, resolvedCount, onClose, ch
   layout: CommentLayout; filter: 'open' | 'resolved'; setFilter: (f: 'open' | 'resolved') => void; openCount: number; resolvedCount: number; onClose: () => void; children: ReactNode;
 }) {
   return (
-    <div className={cx('flex min-h-0 flex-col', layout === 'rail' ? 'max-h-[calc(100dvh-24px)]' : 'h-full')}>
+    <div className={cx('flex min-h-0 flex-col', layout === 'rail' ? 'max-h-[calc(100dvh-88px)]' : 'h-full')}>
       <div className={cx('flex items-center justify-between gap-3 pb-3', layout === 'rail' ? 'pt-1' : 'px-4 pt-4')}>
         <span className="text-[15px] font-semibold">Comments</span>
         <div className="flex items-center gap-1.5">
