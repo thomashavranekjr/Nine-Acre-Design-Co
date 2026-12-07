@@ -408,6 +408,36 @@ export function invite(db: DB, projectId: ID, email: string, role: ClientRole, b
   return next;
 }
 
+// ---- Portal welcome (migration 20261212…) -----------------------------------------------
+
+export const WELCOME_NOTE_MAX = 1200;
+
+/** The studio's welcome note for a project's portal, and who signs it (Owners and Editors). */
+export function setWelcome(db: DB, projectId: ID, note: string, signer: ID | undefined, by: ID): DB {
+  if (!studioStaff(db).has(by)) throw new AccessDenied('Only owners and editors can change the welcome');
+  assertActive(db, projectId);
+  const clean = note.trim();
+  if (clean.length > WELCOME_NOTE_MAX) throw new Error(`Keep the welcome under ${WELCOME_NOTE_MAX} characters`);
+  const next = clone(db);
+  const p = next.projects.find((x) => x.id === projectId);
+  if (!p) throw new Error('Project not found');
+  if (signer && !(p.team.some((t) => t.userId === signer) && isStudio(userById(next, signer)))) throw new Error('The welcome is signed by someone from Nine Acre on the project team');
+  p.welcomeNote = clean || undefined;
+  p.welcomeBy = signer;
+  return next;
+}
+
+/** A client member is done with the portal's welcome tour (finished or skipped). Nothing to
+ *  record on an archived project, or for anyone who isn't a member. */
+export function finishOnboarding(db: DB, projectId: ID, userId: ID, now: string): DB {
+  const p = db.projects.find((x) => x.id === projectId);
+  const m = p?.members.find((x) => x.userId === userId && !x.pending);
+  if (!p || p.archivedAt || !m || m.onboardedAt) return db;
+  const next = clone(db);
+  next.projects.find((x) => x.id === projectId)!.members.find((x) => x.userId === userId && !x.pending)!.onboardedAt = now;
+  return next;
+}
+
 // ---- Archiving and deleting projects (migration 20261211…) -------------------------------
 
 /** Archive (read-only for everyone) or unarchive a project. Owners only. */

@@ -119,6 +119,19 @@ export function clientActivity(db: DB, user: User, projectId: ID): Activity[] {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/** The portal welcome for a client member: the studio's note (blank: standard copy), who signs
+ *  it, and whether they've already been through it. Null for anyone who isn't a client member
+ *  (studio people opening the portal), and on archived projects, which have nothing to try out. */
+export interface ClientWelcome { note: string; from?: User; onboarded: boolean }
+export function clientWelcome(db: DB, user: User, projectId: ID): ClientWelcome | null {
+  assertClientAccess(db, user, projectId);
+  const project = db.projects.find((p) => p.id === projectId)!;
+  const m = membershipOf(db, projectId, user.id);
+  if (!m || isStudio(user) || project.archivedAt) return null;
+  const from = project.welcomeBy && project.team.some((t) => t.userId === project.welcomeBy) ? userById(db, project.welcomeBy) : undefined;
+  return { note: project.welcomeNote?.trim() ?? '', from, onboarded: !!m.onboardedAt };
+}
+
 /** Approvers and client admins can decide on reviews; viewers only read. */
 export function canDecideReviews(db: DB, user: User, projectId: ID) {
   const m = membershipOf(db, projectId, user.id);

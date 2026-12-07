@@ -89,10 +89,10 @@ const AddRow = ({ label, onClick }: { label: string; onClick: () => void }) => (
   <button type="button" onClick={onClick} className="flex items-center gap-1.5 self-start rounded-md px-1.5 py-1 text-[12.5px] font-medium text-primary transition-colors hover:bg-wash hover:text-primary-hover"><Plus size={13} weight="bold" />{label}</button>
 );
 
-export function Card({ children, span = 12, className, title, aside, style }: { children: ReactNode; span?: number; className?: string; title?: ReactNode; aside?: ReactNode; style?: React.CSSProperties }) {
+export function Card({ children, span = 12, className, title, aside, style, tour }: { children: ReactNode; span?: number; className?: string; title?: ReactNode; aside?: ReactNode; style?: React.CSSProperties; tour?: string }) {
   return (
     <section
-      style={style}
+      style={style} data-tour={tour}
       className={cx('col-span-12 flex min-w-0 flex-col gap-4 overflow-hidden rounded-lg', className ?? 'bg-white p-6 shadow-card', span === 8 && 'xl:col-span-8', span === 4 && 'xl:col-span-4')}
     >
       {title && (
