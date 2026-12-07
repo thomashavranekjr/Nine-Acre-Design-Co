@@ -1,7 +1,7 @@
 // Row-level security, tested against the real migrations (supabase/migrations) with real
 // session claims. Mirrors access.test.ts: everything a client must never see or do is tried here.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { clientComments, clientElements, clientPages, clientReviews } from './access';
+import { clientComments, clientElements, clientPages, clientReviews, clientWelcome } from './access';
 import { designTokens, resolveBlocks } from './elements';
 import { loadDB, uuidFor } from './remote';
 import { createProject } from './mutations';
@@ -386,6 +386,33 @@ describe('archiving and deleting projects (migration 20261211…)', () => {
         .toEqual(['project.archive', 'project.delete']);
       await as(ANNA);
       expect((await loadDB(reader(tx))).projects).toEqual([]);
+    }));
+});
+
+describe('portal welcome (migration 20261212…)', () => {
+  it('owners and editors write the note; each client finishes the tour for themselves, unaudited', () =>
+    db.scenario(async (as, tx) => {
+      const note = () => `update public.projects set welcome_note = 'Hi there', welcome_by = $1 where id = 'pcs' returning id`;
+      await as(ANNA);
+      expect((await rows(tx, note(), [THOMAS])).length).toBe(0); // clients can't
+      expect(await refused(tx, `update public.memberships set onboarded_at = now() where project_id = 'pcs' and user_id = $1`, [ANNA])).toBeNull();
+      expect((await rows<{ onboarded_at: string | null }>(tx, `select onboarded_at from public.memberships where project_id = 'pcs' and user_id = $1`, [ANNA]))[0]!.onboarded_at).toBeNull(); // RLS skipped it
+      await as(JORDAN);
+      expect((await rows(tx, note(), [THOMAS])).length).toBe(1);
+      await as(ANNA);
+      let d = await loadDB(reader(tx));
+      expect(clientWelcome(d, user(d, ANNA), 'pcs')).toMatchObject({ note: 'Hi there', from: { id: THOMAS }, onboarded: false });
+      expect(await refused(tx, `select public.finish_onboarding('pcs')`)).toBeNull();
+      expect(await refused(tx, `select public.finish_onboarding('cc')`)).toBeNull(); // not hers: nothing happens
+      d = await loadDB(reader(tx));
+      expect(clientWelcome(d, user(d, ANNA), 'pcs')!.onboarded).toBe(true);
+      await as(MIKE);
+      d = await loadDB(reader(tx));
+      expect(clientWelcome(d, user(d, MIKE), 'pcs')!.onboarded).toBe(false); // per person
+      await as('postgres');
+      expect((await rows(tx, `select * from public.memberships where project_id = 'cc' and onboarded_at is not null`)).length).toBe(0);
+      expect((await rows(tx, `select * from public.audit_log where action = 'memberships.update'`)).length).toBe(0);
+      expect(await refused(tx, `update public.projects set welcome_note = repeat('x', 1201) where id = 'pcs'`)).toMatch(/check constraint/);
     }));
 });
 

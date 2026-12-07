@@ -357,7 +357,7 @@ export function CommentSurface({ db, viewer, actor, page, projectId, layout, ini
       <div data-comment-ui className={cx('pointer-events-none fixed bottom-[max(16px,env(safe-area-inset-bottom))] z-60 flex justify-center',
         layout === 'rail' && open ? 'right-[clamp(24px,3vw,44px)] w-[320px]' : 'right-4',
         open && layout !== 'rail' && 'hidden')}>
-      <div className="pointer-events-auto flex items-center gap-1 rounded-pill bg-ink p-1 text-white shadow-pop">
+      <div data-tour="comment" className="pointer-events-auto flex items-center gap-1 rounded-pill bg-ink p-1 text-white shadow-pop">
         <button type="button" onClick={() => { setMode((m) => !m); setHover(null); }} aria-pressed={mode}
           className={cx('flex items-center gap-2 rounded-pill px-3.5 py-2 text-[13px] font-medium transition-colors', mode ? 'bg-white text-ink' : 'hover:bg-white/10')}>
           {mode ? <CursorClick size={15} weight="bold" /> : <ChatCircle size={15} weight="bold" />}

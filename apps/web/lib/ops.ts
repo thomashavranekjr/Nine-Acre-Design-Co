@@ -163,6 +163,21 @@ export const deleteProject = (projectId: ID): Remote => async (sb, _next, prev) 
   if (!data?.length) throw new Error('Only owners can delete a project, once it’s archived');
 };
 
+// ---- Portal welcome (migration 20261212…) -----------------------------------------------
+
+/** Row-level security skips the update for anyone but Owners and Editors: no row back means "not allowed". */
+export const saveWelcome = (projectId: ID): Remote => async (sb, next) => {
+  const p = next.projects.find((x) => x.id === projectId);
+  if (!p) throw new Error('Project not found');
+  const { data, error } = await sb.from('projects').update({ welcome_note: p.welcomeNote ?? '', welcome_by: p.welcomeBy ?? null }).eq('id', projectId).select('id');
+  ok({ error });
+  if (!data?.length) throw new Error('Only owners and editors can change the welcome');
+};
+
+export const finishOnboarding = (projectId: ID): Remote => async (sb) => {
+  ok(await sb.rpc('finish_onboarding', { p_project: projectId }));
+};
+
 // ---- Studio team (migration 20261210…) ------------------------------------------------------
 
 /** Saves the studio invitation the local mutation added, then the server emails it. */

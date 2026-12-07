@@ -7,11 +7,12 @@ import {
 import {
   BLOCK_LABELS, addBlock, addComment, blockChange, changeSummary, clientMembers, clientPages, deleteTime, dirtyPages, hiddenPageCount,
   deleteProject, editBlock, invite, latestVersion, logTime, moveBlock, pageStatus, pagesOf, publish, removeBlock, renamePage, republish, setBlockFile, setProjectArchived, setRequestApproval, studioStaff,
-  setVisibility, userById, type Block, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
+  setVisibility, setWelcome, canDecideReviews, userById, WELCOME_NOTE_MAX, type Block, type BlockType, type ClientRole, type DB, type Page, type Project, type TimeEntry, type User,
 } from '@nineacre/db';
 import { addableBlocks } from '@nineacre/blocks';
 import { BLOCK_ICON, BLOCK_TONE } from '@/components/icons';
 import { PortalView } from '@/components/portal/PortalView';
+import { WelcomeDialog } from '@/components/portal/Welcome';
 import { ActivityBlock, BlockView, Card, Ed, HeroBlock, ReviewCards, TeamBlock, type BlockCtx } from '@/components/blocks/blocks';
 import { BrandElementsModal } from './BrandElements';
 import { Avatar, Eyebrow, Modal, ModalHead, STATUS, SectionLabel, Segmented, StatusDot, Switch, cx, field, ghostBtn, primaryBtn, quietBtn, secondaryBtn } from '@/components/ui';
@@ -549,9 +550,53 @@ function AccessModal({ db, user, project, onClose }: { db: DB; user: User; proje
           ))}
         </div>
       ))}
+      <WelcomeEditor db={db} user={user} project={project} />
       <div className="flex items-start gap-2 rounded-xl bg-[#F6F8FA] px-3.5 py-3 text-[12.5px] leading-[1.6] text-fg-3"><LockSimple size={15} className="mt-0.5 shrink-0" />Client roles can only see published pages for this project. Internal-only pages, drafts, unpublished edits, and team notes are never sent to client accounts.</div>
       <div className="flex justify-end"><button type="button" onClick={onClose} className={cx(secondaryBtn, 'px-[18px] py-[11px] text-[13.5px]')}>Done</button></div>
     </Modal>
+  );
+}
+
+/** The portal welcome (migration 20261212…): an optional note from the team, signed by someone
+ *  from Nine Acre on the project, shown once to each client the first time they open the portal.
+ *  Blank uses the standard welcome. Owners and Editors change it; it goes live on save. */
+function WelcomeEditor({ db, user, project }: { db: DB; user: User; project: Project }) {
+  const canEdit = studioStaff(db).has(user.id) && !project.archivedAt;
+  const signers = project.team.map((t) => userById(db, t.userId)).filter((u): u is User => u?.kind === 'studio');
+  const [note, setNote] = useState(project.welcomeNote ?? '');
+  const [by, setBy] = useState(project.welcomeBy ?? signers.find((u) => u.id === user.id)?.id ?? signers[0]?.id ?? '');
+  const [preview, setPreview] = useState(false);
+  const clients = clientMembers(db, project.id).filter((x) => !x.m.pending);
+  const seen = clients.filter((x) => x.m.onboardedAt).length;
+  const clean = note.trim();
+  const signer = clean ? by || undefined : undefined;
+  const dirty = clean !== (project.welcomeNote ?? '') || (clean && signer !== project.welcomeBy);
+  const save = () => act((d) => setWelcome(d, project.id, clean, signer, user.id), clean ? 'Welcome note saved' : 'Using the standard welcome', ops.saveWelcome(project.id));
+  const as = clients[0]?.u;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-2.5"><span className="text-[13.5px] font-semibold">Portal welcome</span><span className="text-xs text-fg-subtle">{clients.length ? `${seen} of ${plural(clients.length, 'client')} welcomed` : 'No clients yet'}</span></div>
+      <span className="-mt-1 text-xs leading-normal text-fg-subtle">Shown once, the first time each client opens the portal. Leave it blank for the standard welcome.</span>
+      <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, WELCOME_NOTE_MAX))} disabled={!canEdit} rows={4} aria-label="Welcome note"
+        placeholder="Optional: a short hello from the team, like what happens first and how to reach you."
+        className={cx(field, 'resize-y rounded-xl px-3.5 py-[11px] leading-[1.55] disabled:opacity-60')} />
+      <div className="flex flex-wrap items-center gap-2">
+        {clean && signers.length > 0 && (
+          <label className="flex items-center gap-2 text-xs text-fg-muted">Signed by
+            <select value={by} onChange={(e) => setBy(e.target.value)} disabled={!canEdit} className={cx(field, 'rounded-pill bg-wash-2 px-2.5 py-[5px] text-xs font-medium sm:text-xs')}>
+              {signers.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            </select>
+          </label>
+        )}
+        <span className="mr-auto" />
+        {as && <button type="button" onClick={() => setPreview(true)} className={cx(quietBtn, 'py-1.5')}><Eye size={14} />Preview</button>}
+        {canEdit && <button type="button" onClick={save} disabled={!dirty} className={cx(primaryBtn, 'py-1.5')}>Save</button>}
+      </div>
+      {preview && as && (
+        <WelcomeDialog preview project={project} viewer={as} canDecide={canDecideReviews(db, as, project.id)} onClose={() => setPreview(false)}
+          welcome={{ note: clean, from: signer ? userById(db, signer) : undefined, onboarded: false }} />
+      )}
+    </div>
   );
 }
 

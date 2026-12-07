@@ -5,14 +5,15 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useActiveInView, useElementWidth, useWidth } from '@/lib/hooks';
-import { ArrowsLeftRight, CaretDown, Check, SidebarSimple, SignOut } from '@phosphor-icons/react';
+import { ArrowsLeftRight, CaretDown, Check, Compass, SidebarSimple, SignOut } from '@phosphor-icons/react';
 import {
-  canDecideReviews, clientActivity, clientElements, clientPages, clientReviews, decideReview, projectsFor, userById,
+  canDecideReviews, clientActivity, clientElements, clientPages, clientReviews, clientWelcome, decideReview, finishOnboarding, projectsFor, userById,
   type ClientPage, type ReviewStatus, type User,
 } from '@nineacre/db';
 import { pageIcon } from '@/components/icons';
 import { Avatar, Eyebrow, cx } from '@/components/ui';
 import { CommentSurface, type CommentLayout } from './Comments';
+import { Tour, WelcomeDialog, type TourStep } from './Welcome';
 import { act, now, useDB } from '@/lib/store';
 import * as ops from '@/lib/ops';
 import { firstName, shortDate } from '@/lib/format';
@@ -72,6 +73,49 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
     goto: navigate,
   };
 
+  // ---- First-time experience: welcome, then an optional tour (Welcome.tsx) ----------------
+  // Client members get it once per project, the first time they open it. Studio's Client
+  // preview never opens it by itself or records anything, but can replay it.
+  const welcome = clientWelcome(db, viewer, projectId);
+  const [onb, setOnb] = useState<'welcome' | 'tour' | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const startSlug = useRef(slug);
+  const due = !embedded && !!welcome && !welcome.onboarded && !thread;
+  useEffect(() => {
+    if (!due) return;
+    const t = setTimeout(() => setOnb((o) => o ?? 'welcome'), 600); // let the portal land first
+    return () => clearTimeout(t);
+  }, [due]);
+  const finish = () => { if (!embedded && welcome && !welcome.onboarded) act((d) => finishOnboarding(d, projectId, viewer.id, now()), undefined, ops.finishOnboarding(projectId)); };
+  const replay = () => { startSlug.current = cur?.slug ?? slug; setOnb('welcome'); };
+  const overview = pages.find((p) => p.slug === 'overview');
+  const reviewsPage = pages.find((p) => p.slug === 'reviews');
+  const commentPage = pages.find((p) => p.slug !== 'overview' && !p.blocks.some((b) => b.type === 'hero' || b.type === 'review'));
+  const canDecide = ctx.canDecide;
+  const tourSteps: TourStep[] = [
+    { id: 'pages', title: 'Your pages', targets: ['pages'],
+      body: 'Everything we share with you lives here, organized by topic. New pages appear as we publish them.' },
+    ...(canDecide && (reviews.length || reviewsPage) ? [{
+      id: 'reviews', title: 'Your sign-off', targets: ['review-card', 'reviews-nav'],
+      body: 'When we need a decision, it shows up here. Approve, or request changes with a note, and we’re notified right away.',
+      before: () => { if (overview && reviews.length) navigate(overview.slug); },
+    }] : []),
+    ...(commentPage && !archived ? [{
+      id: 'comment', title: 'Comment right on the work', targets: ['comment'],
+      body: 'On any page, press Comment and click the spot you want to talk about, or just select some text. Your note lands exactly where it applies.',
+      before: () => navigate(commentPage.slug),
+    }] : []),
+    { id: 'replay', title: 'That’s it', targets: ['replay'],
+      body: 'You can take this tour again from here anytime. We’re glad you’re here.',
+      before: () => { if (startSlug.current !== commentPage?.slug) navigate(startSlug.current); } },
+  ];
+  const replayBtn = () => welcome && (
+    <button type="button" onClick={replay} data-tour="replay" aria-label="Take the tour" title="Take the tour"
+      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-fg-muted transition hover:bg-surface hover:text-ink">
+      <Compass size={16} />
+    </button>
+  );
+
   const groups: { label: string; items: ClientPage[] }[] = [];
   pages.forEach((p) => { let g = groups.find((x) => x.label === p.group); if (!g) groups.push((g = { label: p.group, items: [] })); g.items.push(p); });
   const myProjects = projectsFor(db, viewer);
@@ -85,7 +129,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
         <>
           {has('hero') && <HeroBlock ctx={ctx} />}
           {reviews.length > 0 && (
-            <Card span={8} title="Awaiting your review" aside={`${pending} open`}>
+            <Card span={8} title="Awaiting your review" aside={`${pending} open`} tour="review-card">
               <ReviewCards ctx={ctx} flat items={reviews.filter((r) => r.status === 'open').slice(0, 2)} cols={vw < 640 ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))'} />
             </Card>
           )}
@@ -138,14 +182,14 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
           </div>
         )}
       </div>
-      <nav className={cx('flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 pb-3 pt-1', exp ? 'gap-[18px]' : 'gap-2.5')}>
+      <nav data-tour="pages" className={cx('flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 pb-3 pt-1', exp ? 'gap-[18px]' : 'gap-2.5')}>
         {groups.map((g) => (
           <div key={g.label} className="flex flex-col gap-0.5">
             {exp ? <span className="label whitespace-nowrap px-2.5 pb-1.5 text-[9px] tracking-[.22em] text-fg-faint">{g.label}</span> : <span className="mx-2.5 mb-2 h-px bg-line" />}
             {g.items.map((p) => {
               const on = p.id === cur?.id, badge = p.slug === 'reviews' ? pending : 0, Ic = pageIcon(p.slug, p.icon);
               return (
-                <button key={p.id} type="button" onClick={() => navigate(p.slug)} aria-current={on ? 'page' : undefined} aria-label={p.label} title={p.label}
+                <button key={p.id} type="button" onClick={() => navigate(p.slug)} aria-current={on ? 'page' : undefined} aria-label={p.label} title={p.label} data-tour={p.slug === 'reviews' ? 'reviews-nav' : undefined}
                   className={cx('flex items-center gap-[11px] rounded-[10px] px-2.5 py-2 text-left text-[13.5px] transition hover:bg-surface hover:text-ink', exp ? 'justify-start' : 'justify-center', on ? 'bg-wash-4 font-semibold text-ink shadow-[inset_0_0_0_1px_rgba(68,121,154,.12)]' : 'font-medium text-fg-3')}>
                   <span className={cx('relative flex size-6 shrink-0 items-center justify-center rounded-[7px] transition', on ? 'bg-primary text-white' : 'bg-wash-2 text-fg-muted')}>
                     <Ic size={14} weight={on ? 'bold' : 'regular'} />
@@ -167,9 +211,11 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
             <span className="text-[11.5px] text-fg-muted">{delivered ? `Live at ${project.domain}` : `Deploys to ${project.domain} at launch`}</span>
           </div>
         )}
-        <div className={cx('flex items-center gap-2.5 px-1.5 py-1', !exp && 'justify-center')}>
+        <div className={cx('flex items-center gap-2.5 px-1.5 py-1', !exp && 'flex-col justify-center')}>
+          {!exp && replayBtn()}
           <Avatar user={viewer} size={32} />
           {exp && <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[13px] font-medium">{viewer.name}</span><span className="text-[11px] text-fg-muted">{viewer.title ?? membership?.role}</span></span>}
+          {exp && replayBtn()}
           {exp && onSignOut && <button type="button" onClick={onSignOut} className="flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs text-fg-muted hover:bg-surface hover:text-ink"><SignOut size={13} />Sign out</button>}
         </div>
       </div>
@@ -185,13 +231,16 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
           <span className="truncate text-[13px] font-semibold">{project.short}</span>
           {myProjects.length > 1 && <ArrowsLeftRight size={12} className="text-fg-subtle" />}
         </button>
-        {onSignOut && <button type="button" onClick={onSignOut} className="text-[12.5px] text-fg-muted">Sign out</button>}
+        <span className="flex items-center gap-1">
+          {replayBtn()}
+          {onSignOut && <button type="button" onClick={onSignOut} className="px-1 text-[12.5px] text-fg-muted">Sign out</button>}
+        </span>
       </div>
-      <div ref={pillRow} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none]">
+      <div ref={pillRow} data-tour="pages" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none]">
         {pages.map((p) => {
           const on = p.id === cur?.id, badge = p.slug === 'reviews' ? pending : 0;
           return (
-            <button key={p.id} type="button" aria-current={on ? 'page' : undefined} onClick={() => navigate(p.slug)} className={cx('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-2 text-[13px] font-medium', on ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(34,49,61,.5)]' : 'bg-white text-ink shadow-[0_0_0_1px_rgba(34,49,61,.07)]')}>
+            <button key={p.id} type="button" aria-current={on ? 'page' : undefined} onClick={() => navigate(p.slug)} data-tour={p.slug === 'reviews' ? 'reviews-nav' : undefined} className={cx('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-2 text-[13px] font-medium', on ? 'bg-ink text-white shadow-[0_6px_16px_-8px_rgba(34,49,61,.5)]' : 'bg-white text-ink shadow-[0_0_0_1px_rgba(34,49,61,.07)]')}>
               {p.label}
               {badge > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-pill bg-primary px-[5px] text-[10.5px] text-white">{badge}</span>}
             </button>
@@ -202,7 +251,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   );
 
   return (
-    <div className={cx('flex items-start bg-surface text-ink', embedded ? 'min-h-[620px] rounded-[20px]' : 'min-h-dvh')} onPointerDown={(e) => { if (swOpen && !(e.target as HTMLElement).closest('aside')) setSwOpen(false); }}>
+    <div ref={rootRef} className={cx('flex items-start bg-surface text-ink', embedded ? 'min-h-[620px] rounded-[20px]' : 'min-h-dvh')} onPointerDown={(e) => { if (swOpen && !(e.target as HTMLElement).closest('aside')) setSwOpen(false); }}>
       {wide && sidebar}
       <main className={cx('flex min-w-0 flex-1 flex-col gap-[22px]', wide ? 'px-[clamp(24px,3vw,44px)] pb-16 pt-5' : 'pb-14')}>
         {!wide && mobileBar}
@@ -232,6 +281,11 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
           ) : <div ref={gridRef} className="grid grid-cols-12 items-start gap-4 [grid-auto-flow:dense]">{content}</div>}
         </div>
       </main>
+      {onb === 'welcome' && welcome && (
+        <WelcomeDialog project={project} viewer={viewer} welcome={welcome} canDecide={canDecide}
+          onTour={() => { finish(); setOnb('tour'); }} onClose={() => { finish(); setOnb(null); }} />
+      )}
+      {onb === 'tour' && <Tour root={rootRef.current} steps={tourSteps} onDone={() => setOnb(null)} />}
     </div>
   );
 }

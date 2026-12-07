@@ -33,6 +33,8 @@ export interface Membership {
   role: StudioRole | ClientRole;
   /** Pending invites have no account yet (illustrative). */
   pending?: boolean;
+  /** When this client finished or skipped the portal's welcome tour (migration 20261212…). */
+  onboardedAt?: ISODate;
 }
 
 export interface Project {
@@ -52,8 +54,13 @@ export interface Project {
   phaseState: string;
   members: Membership[];
   /** Portal "Your team" list (people + display roles), in design order. */
-  team: { userId: ID; role: string }[];  /** Archived (migration 20261211…): read-only for everyone until an Owner unarchives it. */
+  team: { userId: ID; role: string }[];
+  /** Archived (migration 20261211…): read-only for everyone until an Owner unarchives it. */
   archivedAt?: ISODate;
+  /** The studio's personal note in the portal welcome (migration 20261212…); blank uses the standard copy. */
+  welcomeNote?: string;
+  /** Who signs the welcome note: someone on the project's team. */
+  welcomeBy?: ID;
 }
 
 export type Visibility = 'client' | 'internal';

@@ -7,6 +7,7 @@ import {
   deleteComment, setThreadResolved, arrangePages, renameGroup, pagesOf, editBlock, blockChange,
   inviteToStudio, withdrawStudioInvite, setStudioRole, removeFromStudio, studioTeam,
   setProjectArchived, deleteProject, projectFiles, logTime,
+  clientWelcome, setWelcome, finishOnboarding,
 } from './index';
 
 const db0 = seed();
@@ -190,6 +191,27 @@ describe('archiving and deleting projects (demo store)', () => {
     expect(db.pages.length).toBeGreaterThan(0); // other projects untouched
     const withFile = setBlockFile(db0, 'pcs-timeline', page(db0, 'pcs-timeline').draft.blocks[0]!.id, { path: 'pcs/pcs-timeline/f1/deck.pdf', name: 'deck.pdf', type: 'application/pdf', size: 1 }, 'th', NOW);
     expect(projectFiles(withFile, 'pcs')).toEqual([]); // not a viewer block: setBlockFile ignores it
+  });
+});
+
+describe('portal welcome (demo store)', () => {
+  it('shows the studio note to client members until they finish; studio people never get it', () => {
+    expect(clientWelcome(db0, anna, 'pcs')).toEqual({ note: '', from: undefined, onboarded: false });
+    expect(clientWelcome(db0, user('th'), 'pcs')).toBeNull();
+    expect(() => setWelcome(db0, 'pcs', 'Hi', 'th', 'ar')).toThrow(AccessDenied); // client admin
+    expect(() => setWelcome(db0, 'pcs', 'Hi', 'ar', 'th')).toThrow(/Nine Acre/); // signer must be studio on the team
+    expect(() => setWelcome(db0, 'pcs', 'x'.repeat(1201), 'th', 'th')).toThrow(/1200/);
+    const db = setWelcome(db0, 'pcs', '  Hi Anna — glad you are here.  ', 'th', 'js');
+    expect(clientWelcome(db, anna, 'pcs')).toMatchObject({ note: 'Hi Anna — glad you are here.', from: { id: 'th' }, onboarded: false });
+    const done = finishOnboarding(db, 'pcs', 'ar', NOW);
+    expect(clientWelcome(done, anna, 'pcs')!.onboarded).toBe(true);
+    expect(clientWelcome(done, user('mm'), 'pcs')!.onboarded).toBe(false); // per person
+    expect(finishOnboarding(done, 'pcs', 'ar', '2027-01-01T00:00:00.000Z')).toBe(done); // first time stands
+    expect(() => clientWelcome(db0, dana, 'pcs')).toThrow(AccessDenied); // not her project
+    const archived = setProjectArchived(db0, 'pcs', true, 'th', NOW);
+    expect(clientWelcome(archived, anna, 'pcs')).toBeNull();
+    expect(finishOnboarding(archived, 'pcs', 'ar', NOW)).toBe(archived);
+    expect(() => setWelcome(archived, 'pcs', 'Hi', 'th', 'th')).toThrow(/archived/);
   });
 });
 

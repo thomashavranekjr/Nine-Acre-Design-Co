@@ -143,9 +143,11 @@ export async function loadDB(read: TableReader): Promise<DB> {
     orgId: S(p.client_org_id),
     phase: Number(p.phase), phases: (p.phases as string[]) ?? [], phaseState: String(p.phase_state),
     team: (p.team as Project['team']) ?? [], archivedAt: p.archived_at ? iso(p.archived_at) : undefined,
+    welcomeNote: S(p.welcome_note) || undefined, welcomeBy: S(p.welcome_by),
     members: [
       ...staffMembers,
-      ...members!.filter((m) => m.project_id === p.id).map((m) => ({ userId: String(m.user_id), role: ROLE_FROM_SQL[String(m.role)]! })),
+      ...members!.filter((m) => m.project_id === p.id)
+        .map((m) => ({ userId: String(m.user_id), role: ROLE_FROM_SQL[String(m.role)]!, onboardedAt: m.onboarded_at ? iso(m.onboarded_at) : undefined })),
       ...invites!.filter((i) => i.project_id === p.id && !i.accepted_at)
         .map((i) => ({ userId: 'invite:' + i.id, role: ROLE_FROM_SQL[String(i.role)]!, pending: true })),
     ],

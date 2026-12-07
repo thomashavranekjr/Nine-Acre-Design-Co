@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { PageStatus, User } from '@nineacre/db';
 import { useToast } from '@/lib/store';
 
@@ -49,8 +49,14 @@ export function StatusDot({ status, size = 7 }: { status: PageStatus; size?: num
 
 /** Dialog: centered on desktop, a bottom sheet on phones. Its own scroll never chains to the page. */
 export function Modal({ label, onClose, children, wide }: { label: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Escape closes only the topmost dialog (a preview can open over the Access panel).
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (open[open.length - 1] === box.current) onClose();
+    };
     window.addEventListener('keydown', k);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -59,7 +65,7 @@ export function Modal({ label, onClose, children, wide }: { label: string; onClo
   return (
     <div className="fixed inset-0 z-80 flex items-end justify-center bg-deep/40 backdrop-blur-[3px] sm:items-center sm:p-5" onClick={onClose}>
       <div
-        role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
+        ref={box} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}
         className={cx('flex max-h-[92dvh] w-full flex-col gap-5 overflow-y-auto overscroll-contain rounded-t-xl bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-6 shadow-modal sm:max-h-[88dvh] sm:rounded-xl sm:p-7', wide ? 'sm:w-[min(680px,100%)]' : 'sm:w-[min(540px,100%)]')}
       >
         {children}
