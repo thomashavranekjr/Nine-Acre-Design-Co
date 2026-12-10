@@ -40,13 +40,13 @@ export function FileViewer({ file, title }: { file: PageFile; title: string }) {
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3 md:px-5">
         <span className={cx('flex h-10 w-9 shrink-0 items-end justify-center rounded-lg pb-[7px] text-[9.5px] font-bold tracking-[.04em]', pdf ? 'bg-tint-red text-tint-red-fg' : 'bg-tint-blue text-tint-blue-fg')}>{pdf ? 'PDF' : 'HTML'}</span>
         <div className="flex min-w-[min(100%,190px)] flex-1 flex-col gap-0.5"><span className="truncate text-[14px] font-semibold">{title}</span><span className="text-xs text-fg-subtle">{fileKind(file)} · {fileSize(file.size)}</span></div>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div data-export-skip className="ml-auto flex items-center gap-1.5">
           {ready && pdf && <a href={ready.url} target="_blank" rel="noopener" className={action}><ArrowSquareOut size={14} />Open</a>}
           {ready && !pdf && canFull && <button type="button" onClick={() => void frame.current?.requestFullscreen()} className={action}><ArrowsOut size={14} />Full screen</button>}
           {ready && <a href={ready.url} download={file.name} className={action}><DownloadSimple size={14} />Download</a>}
         </div>
       </div>
-      <div ref={frame} className="relative h-[min(78vh,880px)] min-h-[420px] border-t border-line bg-wash">
+      <div ref={frame} data-export-frame={`${file.name} is attached to this page in the portal.`} className="relative h-[min(78vh,880px)] min-h-[420px] border-t border-line bg-wash">
         {ready ? (
           pdf ? <iframe src={ready.url} title={title} className="absolute inset-0 size-full" />
             : <iframe srcDoc={ready.html} title={title} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" className="absolute inset-0 size-full bg-white" />

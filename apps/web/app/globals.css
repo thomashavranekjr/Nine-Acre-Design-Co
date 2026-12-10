@@ -49,3 +49,54 @@
    Highlight API, so the published page's DOM is never rewrapped. */
 ::highlight(na-comment) { background-color: theme(colors.mark.DEFAULT); }
 ::highlight(na-comment-active) { background-color: theme(colors.mark.active); }
+
+/* Page export: the print layout (Export → PDF; lib/export.ts uses the same attributes). Only
+   the page itself prints, fully revealed, under a letterhead; the portal's chrome stays behind. */
+@media print {
+  @page {
+    margin: 14mm 12mm 16mm;
+  }
+  html, body {
+    @apply bg-white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-print-hide], [data-comment-ui], [data-tour-overlay], [data-export-skip] {
+    display: none !important;
+  }
+  [data-motion] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  [data-scrub] span {
+    color: inherit !important;
+  }
+  [data-disclosure-panel] {
+    grid-template-rows: 1fr !important;
+  }
+  [data-export-frame] {
+    height: auto !important;
+    min-height: 0 !important;
+    @apply px-5 py-4 text-[13px] text-fg-muted;
+  }
+  [data-export-frame] > * {
+    display: none !important;
+  }
+  [data-export-frame]::after {
+    content: attr(data-export-frame);
+  }
+  .sticky {
+    position: static !important;
+  }
+  img, figure, tr {
+    break-inside: avoid;
+  }
+}
+/* Comment highlights belong to the portal, not the exported page (outside the block above:
+   ::highlight() isn't allowed inside a nested rule in every browser). */
+@media print {
+  ::highlight(na-comment), ::highlight(na-comment-active) {
+    background-color: transparent;
+  }
+}

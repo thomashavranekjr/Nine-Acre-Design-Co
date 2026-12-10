@@ -115,7 +115,7 @@ export function Toast() {
   const t = useToast();
   return (
     <div
-      aria-live="polite"
+      aria-live="polite" data-print-hide
       className={cx(
         'pointer-events-none fixed bottom-6 left-1/2 z-90 -translate-x-1/2 rounded-pill bg-ink px-[18px] py-[11px] text-[13px] text-white shadow-modal transition-all duration-300',
         t ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
