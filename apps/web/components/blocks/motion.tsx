@@ -26,7 +26,7 @@ function useInView<T extends Element>(margin = '0px 0px -12% 0px') {
 export function Reveal({ children, delay = 0, className, y = 24 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
   const [ref, on] = useInView<HTMLDivElement>();
   return (
-    <div ref={ref} className={cx('transition-[opacity,transform,filter] duration-[1000ms]', EASE, className)}
+    <div ref={ref} data-motion className={cx('transition-[opacity,transform,filter] duration-[1000ms]', EASE, className)}
       style={{ transitionDelay: `${delay}ms`, opacity: on ? 1 : 0, transform: on ? 'none' : `translateY(${y}px)`, filter: on ? 'none' : 'blur(4px)' }}>
       {children}
     </div>
@@ -64,7 +64,7 @@ export function ScrubText({ text, className }: { text: string; className?: strin
   const words = text.split(' ');
   const lit = Math.round(p * words.length);
   return (
-    <p ref={ref} className={className} aria-label={text}>
+    <p ref={ref} data-scrub className={className} aria-label={text}>
       {words.map((w, i) => (
         <span key={i} aria-hidden className={cx('transition-colors duration-500', i < lit ? 'text-ink' : 'text-line-off')}>{w} </span>
       ))}
@@ -78,14 +78,14 @@ export function Disclosure({ label, openLabel, children, className }: { label: R
   const id = useId();
   return (
     <div className={className}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-export-skip
         className="group flex items-center gap-2.5 text-[13.5px] font-medium text-primary transition-colors hover:text-ink">
         <span className={cx('flex size-6 items-center justify-center rounded-full ring-1 ring-current transition-transform duration-500', EASE, open && 'rotate-45')}>
           <svg viewBox="0 0 12 12" className="size-2.5" aria-hidden><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
         </span>
         {open ? openLabel ?? label : label}
       </button>
-      <div id={id} className={cx('grid transition-[grid-template-rows] duration-700', EASE, open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+      <div id={id} data-disclosure-panel className={cx('grid transition-[grid-template-rows] duration-700', EASE, open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
         <div className="min-h-0 overflow-hidden">{children(open)}</div>
       </div>
     </div>
@@ -97,7 +97,7 @@ export function Stagger({ on, items, className, step = 70 }: { on: boolean; item
   return (
     <div className={className}>
       {items.map((node, i) => (
-        <div key={i} className={cx('break-inside-avoid transition-[opacity,transform] duration-700', EASE)}
+        <div key={i} data-motion className={cx('break-inside-avoid transition-[opacity,transform] duration-700', EASE)}
           style={{ transitionDelay: on ? `${Math.min(i, 10) * step + 120}ms` : '0ms', opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(12px)' }}>
           {node}
         </div>

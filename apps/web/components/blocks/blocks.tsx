@@ -97,7 +97,7 @@ export function Card({ children, span = 12, className, title, aside, style, tour
     >
       {title && (
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm font-semibold">{title}</span>
+          <h2 className="text-sm font-semibold">{title}</h2>
           <span className="text-xs text-fg-subtle">{aside}</span>
         </div>
       )}
@@ -136,7 +136,7 @@ export function HeroBlock({ ctx }: { ctx: BlockCtx }) {
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => ctx.goto('reviews')} className="rounded-pill bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-ink shadow-[0_8px_20px_-8px_rgba(0,0,0,.35)] hover:bg-wash-4">
+            <button type="button" data-export-skip onClick={() => ctx.goto('reviews')} className="rounded-pill bg-white px-[18px] py-[11px] text-[13.5px] font-semibold text-ink shadow-[0_8px_20px_-8px_rgba(0,0,0,.35)] hover:bg-wash-4">
               {open ? 'Review now' : 'See reviews'}
             </button>
             {!delivered && <span className="flex items-center px-1.5 text-[12.5px] text-[#C9D9E5]">Next: {P.phases[P.phase + 1] ?? 'Launch'}</span>}
@@ -219,13 +219,13 @@ export function ReviewCards({ items, ctx, flat, cols }: { items: ReviewItem[]; c
               </div>
               {r.status === 'open' && ctx.canDecide && (
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => ctx.decide(r.id, 'approved')} className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-ink px-3 py-[9px] text-[12.5px] font-semibold text-white hover:bg-primary"><Check size={14} weight="bold" />Approve</button>
-                  <button type="button" onClick={() => ctx.decide(r.id, 'changes')} className="flex-1 rounded-[10px] bg-surface px-3 py-[9px] text-[12.5px] font-medium text-ink shadow-[inset_0_0_0_1px_rgba(34,49,61,.08)] hover:bg-wash-3">Request changes</button>
+                  <button type="button" data-export-skip onClick={() => ctx.decide(r.id, 'approved')} className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-ink px-3 py-[9px] text-[12.5px] font-semibold text-white hover:bg-primary"><Check size={14} weight="bold" />Approve</button>
+                  <button type="button" data-export-skip onClick={() => ctx.decide(r.id, 'changes')} className="flex-1 rounded-[10px] bg-surface px-3 py-[9px] text-[12.5px] font-medium text-ink shadow-[inset_0_0_0_1px_rgba(34,49,61,.08)] hover:bg-wash-3">Request changes</button>
                 </div>
               )}
               {r.status === 'open' && !ctx.canDecide && <span className="text-xs text-fg-subtle">View only: an approver on your team signs off.</span>}
               {r.status !== 'open' && ctx.canDecide && (
-                <button type="button" onClick={() => ctx.decide(r.id, 'open')} className="self-start text-xs text-fg-muted underline underline-offset-[3px]">Undo</button>
+                <button type="button" data-export-skip onClick={() => ctx.decide(r.id, 'open')} className="self-start text-xs text-fg-muted underline underline-offset-[3px]">Undo</button>
               )}
             </div>
           </div>
@@ -317,7 +317,7 @@ function Palette({ b, p, ctx }: { b: Block; p: PropsOf<'palette'>; ctx: BlockCtx
     <Card className="p-0" title={b.title} aside={tokens && (
       <span className="flex gap-1.5">
         {(['json', 'css'] as const).map((f) => (
-          <button key={f} type="button" onClick={() => downloadText(`${ctx.project.id}-tokens.${f}`, tokens[f], f === 'json' ? 'application/json' : 'text/css')}
+          <button key={f} type="button" data-export-skip onClick={() => downloadText(`${ctx.project.id}-tokens.${f}`, tokens[f], f === 'json' ? 'application/json' : 'text/css')}
             className="flex items-center gap-1 rounded-[9px] bg-white px-2.5 py-[5px] text-xs font-medium text-ink shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={13} />Tokens · {f.toUpperCase()}</button>
         ))}
       </span>
@@ -370,7 +370,7 @@ function Files({ b, p, edit }: { b: Block; p: PropsOf<'files'>; edit?: BlockEdit
           <div key={on ? i : name} data-comment-item={name} className={cx('grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[10px] px-2 py-3 transition hover:bg-wash', i && 'border-t border-line')}>
             <span className={cx('flex h-10 w-9 items-end justify-center rounded-lg pb-[7px] text-[9.5px] font-bold tracking-[.04em]', EXT[ext] ?? 'bg-[#EEF0F3] text-fg-3')}>{ext}</span>
             <div className="flex min-w-0 flex-col gap-0.5"><Ed on={on} emptyRemoves className="truncate text-[13.5px] font-medium" value={name} placeholder="File name" save={(v) => put(i, 0, v)} /><Ed on={on} className="text-xs text-fg-subtle" value={meta} placeholder="Details" save={(v) => put(i, 2, v)} /></div>
-            <button type="button" onClick={() => say('Downloads connect to file storage later')} className="flex items-center gap-1.5 rounded-[9px] bg-white px-3 py-[7px] text-xs font-medium shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={14} />Download</button>
+            <button type="button" data-export-skip onClick={() => say('Downloads connect to file storage later')} className="flex items-center gap-1.5 rounded-[9px] bg-white px-3 py-[7px] text-xs font-medium shadow-[0_0_0_1px_rgba(34,49,61,.1)]"><DownloadSimple size={14} />Download</button>
           </div>
         ))}
         {!items.length && <span className="px-2 py-3 text-[13px] text-fg-muted">{b.title}</span>}

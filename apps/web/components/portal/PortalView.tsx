@@ -14,6 +14,7 @@ import { pageIcon } from '@/components/icons';
 import { Avatar, Eyebrow, cx } from '@/components/ui';
 import { CommentSurface, type CommentLayout } from './Comments';
 import { Tour, WelcomeDialog, type TourStep } from './Welcome';
+import { ExportMenu } from './ExportMenu';
 import { act, now, useDB } from '@/lib/store';
 import * as ops from '@/lib/ops';
 import { firstName, shortDate } from '@/lib/format';
@@ -79,6 +80,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   const welcome = clientWelcome(db, viewer, projectId);
   const [onb, setOnb] = useState<'welcome' | 'tour' | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
   const startSlug = useRef(slug);
   const due = !embedded && !!welcome && !welcome.onboarded && !thread;
   useEffect(() => {
@@ -154,7 +156,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
 
   const exp = !navC;
   const sidebar = (
-    <aside aria-label="Portal navigation"
+    <aside aria-label="Portal navigation" data-print-hide
       className={cx('z-5 flex shrink-0 flex-col rounded-xl bg-white shadow-panel transition-[width] duration-300', embedded ? 'sticky top-0 my-3 ml-3 max-h-[calc(100%-24px)]' : 'sticky top-3 my-3 ml-3 h-[calc(100dvh-24px)]')}
       style={{ width: exp ? 276 : 76 }}>
       <div className={cx('flex min-h-[30px] items-center gap-2', exp ? 'justify-between py-5 pl-5 pr-3.5' : 'justify-center px-3 pb-3.5 pt-5')}>
@@ -223,7 +225,7 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   );
 
   const mobileBar = (
-    <div className={cx('z-5 flex flex-col gap-2.5 bg-surface/90 px-4 pt-3 backdrop-blur-md', embedded ? '' : 'sticky top-0')}>
+    <div data-print-hide className={cx('z-5 flex flex-col gap-2.5 bg-surface/90 px-4 pt-3 backdrop-blur-md', embedded ? '' : 'sticky top-0')}>
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={() => { if (myProjects.length > 1 && switchProject) { const i = myProjects.findIndex((p) => p.id === projectId); switchProject(myProjects[(i + 1) % myProjects.length]!.id); } }}
           className="flex min-w-0 items-center gap-2.5 rounded-xl bg-white py-1.5 pl-1.5 pr-3 shadow-[0_0_0_1px_rgba(34,49,61,.06),0_4px_14px_-6px_rgba(34,49,61,.2)]">
@@ -251,15 +253,16 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
   );
 
   return (
-    <div ref={rootRef} className={cx('flex items-start bg-surface text-ink', embedded ? 'min-h-[620px] rounded-[20px]' : 'min-h-dvh')} onPointerDown={(e) => { if (swOpen && !(e.target as HTMLElement).closest('aside')) setSwOpen(false); }}>
+    <div ref={rootRef} className={cx('flex items-start bg-surface text-ink print:block print:min-h-0 print:bg-white', embedded ? 'min-h-[620px] rounded-[20px]' : 'min-h-dvh')} onPointerDown={(e) => { if (swOpen && !(e.target as HTMLElement).closest('aside')) setSwOpen(false); }}>
       {wide && sidebar}
-      <main className={cx('flex min-w-0 flex-1 flex-col gap-[22px]', wide ? 'px-[clamp(24px,3vw,44px)] pb-16 pt-5' : 'pb-14')}>
+      <main className={cx('flex min-w-0 flex-1 flex-col gap-[22px] print:p-0', wide ? 'px-[clamp(24px,3vw,44px)] pb-16 pt-5' : 'pb-14')}>
         {!wide && mobileBar}
-        <div className={cx('flex flex-wrap items-center justify-between gap-4', !wide && 'px-4')}>
+        <div data-print-hide className={cx('flex flex-wrap items-center justify-between gap-4', !wide && 'px-4')}>
           <div className="flex min-w-0 items-center gap-2 text-[12.5px] text-fg-subtle">
             <span>{project.short}</span><span className="text-[#C6CED5]">/</span><span>{cur?.group}</span><span className="text-[#C6CED5]">/</span><span className="font-medium text-ink">{cur?.label}</span>
           </div>
           <div className="flex items-center gap-2.5">
+            {cur && !embedded && <ExportMenu root={exportRef} meta={{ project: project.name, page: cur.label, version: cur.version, publishedAt: cur.publishedAt }} />}
             <span className="flex items-center gap-2 rounded-pill bg-white px-3 py-[7px] text-xs text-fg-3 shadow-[0_0_0_1px_rgba(34,49,61,.06),0_2px_6px_-2px_rgba(34,49,61,.1)]">
               <span className={cx('size-[7px] rounded-full', archived ? 'bg-fg-faint' : delivered ? 'bg-status-published shadow-[0_0_0_3px_rgba(63,155,110,.18)]' : 'bg-[#E0A93B] shadow-[0_0_0_3px_rgba(224,169,59,.18)]')} />
               {archived ? 'Archived' : delivered ? 'Delivered' : `${project.phases[project.phase]} · ${project.phaseState}`}
@@ -267,7 +270,16 @@ export function PortalView({ viewer, projectId, slug, navigate, switchProject, o
             <div className="flex pl-2">{project.team.slice(0, 3).map((t) => { const u = userById(db, t.userId); return u ? <span key={u.id} className="-ml-2"><Avatar user={u} size={30} ring="0 0 0 2px #F4F6F7" /></span> : null; })}</div>
           </div>
         </div>
-        <div key={cur?.id} className={cx('flex animate-[naFade_.4s_cubic-bezier(.2,.8,.2,1)] flex-col gap-[22px]', !wide && 'px-4')}>
+        <div key={cur?.id} ref={exportRef} className={cx('flex animate-[naFade_.4s_cubic-bezier(.2,.8,.2,1)] flex-col gap-[22px] print:animate-none print:px-0', !wide && 'px-4')}>
+          {cur && (
+            <div data-export-brand className="hidden items-end justify-between gap-6 border-b border-line pb-4 print:flex">
+              <Image src="/logo-nineacre-blue.svg" alt="Nine Acre Design Co." width={110} height={28} className="h-7 w-auto" />
+              <span className="flex flex-col items-end gap-0.5 text-right text-[11px] text-fg-muted">
+                <span className="font-semibold text-ink">{project.name}</span>
+                <span>Version {cur.version} · Published {shortDate(cur.publishedAt)}</span>
+              </span>
+            </div>
+          )}
           <header className="flex max-w-[760px] flex-col gap-2.5">
             <Eyebrow>{cur?.group}</Eyebrow>
             <h1 className="font-display-72 text-[clamp(34px,3.6vw,52px)] leading-[1.04] tracking-[-.03em] text-balance">{title}</h1>
