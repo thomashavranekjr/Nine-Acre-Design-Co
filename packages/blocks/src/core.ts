@@ -75,13 +75,15 @@ export const files = defineBlock({
 });
 
 /** A file in the page-files bucket, shown inline: a PDF in the browser's viewer, a self-contained
- *  web page (an interactive deck) in a sandboxed frame. Both offer a download. */
+ *  web page (an interactive deck) in a sandboxed frame, or a PNG image. All offer a download.
+ *  v2 (2026-12-15) adds PNG; every v1 file is still valid, so the migration is the identity. */
 export const viewer = defineBlock({
-  type: 'viewer', label: 'File viewer', blurb: 'PDF or web page, inline', scope: 'core', version: 1,
+  type: 'viewer', label: 'File viewer', blurb: 'PDF, web page or PNG, inline', scope: 'core', version: 2,
   schema: z.object({
     /** path: `<project>/<page>/<file id>/<name>` in page-files. Null until a file is uploaded. */
-    file: z.object({ path: z.string(), name: z.string(), type: z.enum(['application/pdf', 'text/html']), size: z.number() }).nullable().default(null),
+    file: z.object({ path: z.string(), name: z.string(), type: z.enum(['application/pdf', 'text/html', 'image/png']), size: z.number() }).nullable().default(null),
   }),
+  migrate: (props) => props,
 });
 
 export const gallery = defineBlock({

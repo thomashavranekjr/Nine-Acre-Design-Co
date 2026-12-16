@@ -41,6 +41,14 @@ describe('block registry', () => {
     expect(readBlockWith({ quote: { ...quote, migrate: undefined } }, stored).ok).toBe(false);
   });
 
+  it('reads v1 File viewers as they are, and takes PNGs from v2', () => {
+    const file = { path: 'pcs/p/f1/deck.pdf', name: 'deck.pdf', type: 'application/pdf', size: 1 };
+    expect(readBlock({ type: 'viewer', v: 1, props: { file } })).toEqual({ ok: true, type: 'viewer', props: { file }, migratedFrom: 1 });
+    const png = { ...file, path: 'pcs/p/f2/mark.png', name: 'mark.png', type: 'image/png' };
+    expect(readBlock({ type: 'viewer', v: 2, props: { file: png } }).ok).toBe(true);
+    expect(readBlock({ type: 'viewer', v: 2, props: { file: { ...png, type: 'image/jpeg' } } }).ok).toBe(false);
+  });
+
   it('offers custom modules only on their own project', () => {
     const scoreboard: BlockDef = defineBlock({ type: 'scoreboard', label: 'Scoreboard', blurb: 'Live scores', scope: 'pcs', version: 1, schema: z.object({}) });
     const reg = { ...(BLOCKS as Record<string, BlockDef>), scoreboard };
@@ -51,7 +59,7 @@ describe('block registry', () => {
   it('keeps the Add block menu as it was', () => {
     expect(addableBlocks('any').map((d) => [d.type, d.blurb])).toEqual([
       ['text', 'Rich text'], ['gallery', 'Images & mockups'], ['palette', 'Color swatches'], ['type', 'Fonts & scale'], ['readout', 'Long-form audit'],
-      ['review', 'Ask for approval'], ['files', 'Downloads'], ['viewer', 'PDF or web page, inline'], ['timeline', 'Milestones'], ['embed', 'Figma, Loom, live data'], ['video', 'Walkthroughs'],
+      ['review', 'Ask for approval'], ['files', 'Downloads'], ['viewer', 'PDF, web page or PNG, inline'], ['timeline', 'Milestones'], ['embed', 'Figma, Loom, live data'], ['video', 'Walkthroughs'],
     ]);
   });
 });
