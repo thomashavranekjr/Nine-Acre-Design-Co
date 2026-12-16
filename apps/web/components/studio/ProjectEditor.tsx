@@ -196,8 +196,13 @@ function EditView({ db, user, project, page, xl, preview, goPage, openThread }: 
           <div ref={canvasRef} className="mt-2 flex flex-col gap-7 rounded-xl bg-surface p-[clamp(14px,2.2vw,28px)]">
             {page.draft.blocks.map((b, i) => {
               const ch = blockChange(page, b), Ic = BLOCK_ICON[b.type];
+              // File viewer blocks take a dropped file; the rest render as they are.
+              const wrap = (body: (slot: React.ReactNode) => React.ReactNode) => b.type === 'viewer' && !project.archivedAt
+                ? <ViewerDrop user={user} project={project} page={page} b={b}>{body}</ViewerDrop> : body(null);
               return (
                 <div key={b.id} className="group flex min-w-0 flex-col gap-2.5">
+                  {wrap((slot) => (
+                    <>
                   <div className="flex min-h-7 items-center gap-2 px-1">
                     <span className={cx('flex size-6 shrink-0 items-center justify-center rounded-md', BLOCK_TONE[b.type])}><Ic size={13} /></span>
                     <span className="shrink-0 text-[12px] text-fg-subtle">{BLOCK_LABELS[b.type]}</span>
@@ -207,7 +212,7 @@ function EditView({ db, user, project, page, xl, preview, goPage, openThread }: 
                     {ch === 'edited' && <span className="whitespace-nowrap rounded-pill bg-tint-amber px-2 py-[3px] text-[10.5px] font-semibold text-tint-amber-fg">Edited</span>}
                     {ch === 'new' && <span className="whitespace-nowrap rounded-pill bg-tint-blue px-2 py-[3px] text-[10.5px] font-semibold text-tint-blue-fg">New</span>}
                     <span className="ml-auto flex items-center gap-2">
-                      {b.type === 'viewer' && <FileSlot user={user} project={project} page={page} blockId={b.id} has={!!b.props.file} />}
+                      {slot}
                       <span className="flex gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                         <IconBtn label="Move up" disabled={i === 0} onClick={() => act((d) => moveBlock(d, page.id, b.id, -1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowUp size={14} /></IconBtn>
                         <IconBtn label="Move down" disabled={i === page.draft.blocks.length - 1} onClick={() => act((d) => moveBlock(d, page.id, b.id, 1, user.id, t), undefined, ops.saveDraft(page.id))}><ArrowDown size={14} /></IconBtn>
@@ -216,6 +221,8 @@ function EditView({ db, user, project, page, xl, preview, goPage, openThread }: 
                     </span>
                   </div>
                   <div className="grid grid-cols-12 items-start gap-4"><DraftBlock b={b} ctx={ctx} /></div>
+                    </>
+                  ))}
                 </div>
               );
             })}
@@ -297,13 +304,12 @@ const IconBtn = ({ label, onClick, disabled, danger, children }: { label: string
     className={cx('flex size-7 items-center justify-center rounded-lg text-fg-faint transition-colors disabled:opacity-30', danger ? 'hover:bg-tint-red hover:text-tint-red-fg' : 'hover:bg-wash-3 hover:text-ink')}>{children}</button>
 );
 
-/** Upload (or replace) the file a File viewer block shows. The draft keeps the new file; the
- *  client gets it when the page is published. */
-function FileSlot({ user, project, page, blockId, has }: { user: User; project: Project; page: Page; blockId: string; has: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
+/** Upload (or replace) the file a File viewer block shows: from the button or a drop. The draft
+ *  keeps the new file; the client gets it when the page is published. */
+function useBlockFile(user: User, project: Project, page: Page, blockId: string) {
   const [busy, setBusy] = useState(false);
-  const pick = async (f: File | undefined) => {
-    if (!f) return;
+  const upload = async (f: File | undefined) => {
+    if (!f || busy) return;
     setBusy(true);
     try {
       const file = await uploadPageFile(project.id, page.id, f);
@@ -315,16 +321,55 @@ function FileSlot({ user, project, page, blockId, has }: { user: User; project: 
       say(e instanceof Error ? e.message : 'Couldn’t upload that file');
     } finally {
       setBusy(false);
-      if (input.current) input.current.value = '';
     }
   };
+  return { busy, upload };
+}
+
+function FileSlot({ has, busy, upload }: { has: boolean; busy: boolean; upload: (f: File | undefined) => void }) {
+  const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <input ref={input} type="file" accept={FILE_ACCEPT} hidden onChange={(e) => void pick(e.target.files?.[0])} aria-label="Choose a PDF or HTML file" />
+      <input ref={input} type="file" accept={FILE_ACCEPT} hidden aria-label="Choose a PDF, HTML or PNG file"
+        onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
       <button type="button" disabled={busy} onClick={() => input.current?.click()} className={cx(quietBtn, 'whitespace-nowrap px-2.5 text-primary hover:text-primary-hover disabled:opacity-60')}>
         <UploadSimple size={14} />{busy ? 'Uploading…' : has ? 'Replace' : 'Upload file'}
       </button>
     </>
+  );
+}
+
+const draggingFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+
+/** A File viewer block in the draft: drop a file anywhere on it to upload (or replace) its file. */
+function ViewerDrop({ user, project, page, b, children }: { user: User; project: Project; page: Page; b: Block; children: (slot: React.ReactNode) => React.ReactNode }) {
+  const { busy, upload } = useBlockFile(user, project, page, b.id);
+  const has = !!(b.props as { file?: unknown }).file;
+  const depth = useRef(0);
+  const [over, setOver] = useState(false);
+  const leave = () => { depth.current = 0; setOver(false); };
+  return (
+    <div className="relative flex min-w-0 flex-col gap-2.5"
+      onDragEnter={(e) => { if (!draggingFiles(e)) return; e.preventDefault(); depth.current++; setOver(true); }}
+      onDragOver={(e) => { if (!draggingFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = busy ? 'none' : 'copy'; }}
+      onDragLeave={(e) => { if (!draggingFiles(e)) return; if (--depth.current <= 0) leave(); }}
+      onDrop={(e) => {
+        if (!draggingFiles(e)) return;
+        e.preventDefault();
+        leave();
+        const files = [...e.dataTransfer.files];
+        if (files.length > 1) say('One file per File viewer: using the first');
+        upload(files[0]);
+      }}>
+      {children(<FileSlot has={has} busy={busy} upload={upload} />)}
+      {(over || busy) && (
+        <div aria-hidden className={cx('pointer-events-none absolute -inset-2 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-wash-4/90 backdrop-blur-[2px]', busy && !over && 'border-transparent')}>
+          <span className="flex items-center gap-2 rounded-pill bg-white px-4 py-2 text-[13px] font-medium text-primary shadow-pop">
+            <UploadSimple size={15} weight="bold" />{busy ? 'Uploading…' : has ? 'Drop to replace the file' : 'Drop to upload'}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 

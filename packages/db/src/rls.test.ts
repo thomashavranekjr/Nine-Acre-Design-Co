@@ -641,6 +641,12 @@ describe('page files (storage)', () => {
       expect(await see(tx, path)).toBe(false);
     }));
 
+  it('accepts PDFs, web pages and PNG images', () =>
+    db.scenario(async (_as, tx) => {
+      const [b] = await rows<{ allowed_mime_types: string[] }>(tx, `select allowed_mime_types from storage.buckets where id = 'page-files'`);
+      expect(b!.allowed_mime_types).toEqual(['application/pdf', 'text/html', 'image/png']);
+    }));
+
   it('internal pages’ files stay team-only, and names must point at a page of that project', () =>
     db.scenario(async (as, tx) => {
       await as(THOMAS);

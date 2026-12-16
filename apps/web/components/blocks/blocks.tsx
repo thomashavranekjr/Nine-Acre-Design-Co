@@ -414,10 +414,10 @@ function Timeline({ b, p, edit }: { b: Block; p: PropsOf<'timeline'>; edit?: Blo
   );
 }
 
-function Placeholder({ b, icon }: { b: Block; icon: ReactNode }) {
+function Placeholder({ b, icon, note }: { b: Block; icon: ReactNode; note?: string }) {
   return (
     <Card title={b.title}>
-      <div className="flex aspect-[16/7] items-center justify-center gap-2 rounded-[14px] bg-wash text-[13px] text-fg-subtle">{icon}{b.sub}</div>
+      <div className="flex aspect-[16/7] items-center justify-center gap-2 rounded-[14px] bg-wash px-6 text-center text-[13px] text-fg-subtle">{icon}{note ?? b.sub}</div>
     </Card>
   );
 }
@@ -433,7 +433,8 @@ const RENDER: { [T in BlockType]: Render<T> | null } = {
   palette: (p, b, ctx) => (p.themes ? <PaletteExploration b={b} themes={p.themes} intro={p.intro} wide={ctx.wide} /> : <Palette b={b} p={p} ctx={ctx} />),
   type: (p) => <TypeSpecimen p={p} />,
   files: (p, b, ctx) => <Files b={b} p={p} edit={ctx.edit} />,
-  viewer: (p, b) => (p.file ? <FileViewer file={p.file} title={b.title} /> : <Placeholder b={b} icon={<MonitorPlay size={18} />} />),
+  viewer: (p, b, ctx) => (p.file ? <FileViewer file={p.file} title={b.title} />
+    : <Placeholder b={b} icon={<MonitorPlay size={18} className="shrink-0" />} note={ctx.edit ? 'Drop a PDF, web page or PNG here, or use Upload file' : undefined} />),
   timeline: (p, b, ctx) => <Timeline b={b} p={p} edit={ctx.edit} />,
   readout: (p, b, ctx) =>
     p.variant === 'color' ? <ColorReadout wide={ctx.wide} />
