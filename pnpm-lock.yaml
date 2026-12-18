@@ -93,6 +93,9 @@ importers:
       '@nineacre/blocks':
         specifier: workspace:*
         version: link:../blocks
+      '@nineacre/site':
+        specifier: workspace:*
+        version: link:../site
     devDependencies:
       '@electric-sql/pglite':
         specifier: ^0.6.1

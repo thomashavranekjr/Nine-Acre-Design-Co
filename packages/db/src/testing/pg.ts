@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { seed } from '../seed';
 import { seedSql } from '../remote';
+import { siteSql } from '../site';
+import { SEED } from '@nineacre/site';
 
 const MIGRATIONS = join(import.meta.dirname, '../../../../supabase/migrations');
 
@@ -55,6 +57,7 @@ export async function createTestDb() {
     await pg.exec(readFileSync(join(MIGRATIONS, f), 'utf8'));
   }
   await pg.exec(seedSql(seed()));
+  await pg.exec(siteSql(SEED));
 
   /**
    * Run a scenario in a transaction that is always rolled back. `as(uuid | null)` switches the

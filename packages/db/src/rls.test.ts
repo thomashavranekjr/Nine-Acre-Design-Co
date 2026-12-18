@@ -8,6 +8,7 @@ import { createProject } from './mutations';
 import { seed, SEED_NOW } from './seed';
 import { pageStatus } from './status';
 import { createTestDb, refused, rows, type Q } from './testing/pg';
+import { readSection, SEED, SLUG } from '@nineacre/site';
 
 const ANNA = uuidFor('ar'); // Client admin, Portersville (pcs)
 const MIKE = uuidFor('mm'); // Approver, pcs
@@ -738,5 +739,128 @@ describe('inline comments', () => {
       await tx.query(`delete from public.comments where id = 'c-root'`);
       await as('postgres');
       expect(await rows(tx, `select id from public.comments where id in ('c-root', 'c-reply')`)).toHaveLength(0);
+    }));
+});
+
+describe('marketing site content (migration 20261218…)', () => {
+  type Live = { n: number; settings: { contact: { email: string } }; pages: { id: string; slug: string; title: string; sections: { id: string; type: string; props: Record<string, unknown> }[] }[] };
+  const live = async (tx: Q) => (await rows<{ site_live: Live | null }>(tx, 'select public.site_live()'))[0]!.site_live;
+  const publish = async (tx: Q) => (await rows<{ n: number | null }>(tx, 'select public.publish_site() as n'))[0]!.n;
+  const retitle = (tx: Q, slug: string, title: string) => rows(tx, 'update public.site_pages set title = $2 where slug = $1 returning id', [slug, title]);
+
+  it('starts from the site seed, published as release 1, which reads back through the section registry', () =>
+    db.scenario(async (as, tx) => {
+      await as(null);
+      const site = (await live(tx))!;
+      expect(site.n).toBe(1);
+      expect(site.pages.map((p) => p.slug)).toEqual(SEED.pages.map((p) => p.slug));
+      expect(site.pages[0]!.id).toBe('home');
+      expect(site.settings.contact.email).toBe(SEED.settings.contact.email);
+      for (const p of site.pages) for (const sec of p.sections) expect(readSection(sec)).not.toBeNull();
+      // Running the content script again changes nothing.
+      await as('postgres');
+      const { siteSql } = await import('./site');
+      await tx.exec(siteSql({ ...SEED, pages: SEED.pages.slice(0, 1) }));
+      expect((await rows(tx, 'select id from public.site_pages')).length).toBe(SEED.pages.length);
+      expect((await rows(tx, 'select n from public.site_releases')).length).toBe(1);
+    }));
+
+  it('visitors and clients read only the live site; drafts, history and writes are studio-only', () =>
+    db.scenario(async (as, tx) => {
+      for (const who of [null, ANNA, DANA]) {
+        await as(who);
+        expect((await live(tx))!.n).toBe(1);
+        for (const t of ['site_pages', 'site_settings', 'site_releases']) {
+          const r = await refused(tx, `select * from public.${t}`);
+          if (who === null) expect(r).toMatch(/permission denied/);
+          else expect(await rows(tx, `select * from public.${t}`)).toEqual([]);
+        }
+        expect(await refused(tx, `insert into public.site_pages (slug, title) values ('x', 'X')`)).toMatch(/permission denied|row-level security/);
+        expect(await refused(tx, 'select public.publish_site()')).toMatch(/permission denied|Only owners and editors/);
+        expect(await refused(tx, 'select public.site_draft()')).toMatch(/permission denied|Only the studio/);
+        expect(await refused(tx, 'select public.restore_site(1)')).toMatch(/permission denied|Only owners and editors/);
+        expect(await refused(tx, 'select public.discard_site_draft()')).toMatch(/permission denied|Only the studio/);
+      }
+      await as(ANNA);
+      expect(await retitle(tx, '', 'Hacked')).toEqual([]);
+      expect(await rows(tx, 'update public.site_settings set settings = \'{}\' returning id')).toEqual([]);
+      expect(await refused(tx, `insert into public.site_releases (n, content) values (9, '{}')`)).toMatch(/permission denied/);
+    }));
+
+  it('editors change drafts without touching the live site until they publish', () =>
+    db.scenario(async (as, tx) => {
+      await as(JORDAN);
+      expect(await retitle(tx, 'brand', 'Our brand')).toHaveLength(1);
+      expect(await refused(tx, `insert into public.site_pages (slug, title, sections, ord) values ('services', 'Services', '[{"id":"s1","type":"page-title","props":{}}]', 20)`)).toBeNull();
+      const [p] = await rows<{ updated_by: string }>(tx, `select updated_by from public.site_pages where slug = 'services'`);
+      expect(p!.updated_by).toBe(JORDAN);
+      const draft = (await rows<{ d: Live }>(tx, 'select public.site_draft() as d'))[0]!.d;
+      expect(draft.pages.at(-1)!.slug).toBe('services');
+
+      await as(null);
+      expect((await live(tx))!.pages.find((x) => x.slug === 'brand')!.title).toBe(SEED.pages.find((x) => x.slug === 'brand')!.title);
+      expect((await live(tx))!.pages.some((x) => x.slug === 'services')).toBe(false);
+
+      await as(JORDAN);
+      expect(await publish(tx)).toBe(2);
+      expect(await publish(tx)).toBeNull(); // nothing changed since
+      await as(null);
+      const site = (await live(tx))!;
+      expect(site.n).toBe(2);
+      expect(site.pages.find((x) => x.slug === 'brand')!.title).toBe('Our brand');
+      expect(site.pages.at(-1)!.slug).toBe('services');
+      await as(THOMAS);
+      const [rel] = await rows<{ published_by: string }>(tx, 'select published_by from public.site_releases where n = 2');
+      expect(rel!.published_by).toBe(JORDAN);
+      expect((await rows(tx, `select * from public.audit_log where action = 'site.publish' and target = '2'`))).toHaveLength(1);
+    }));
+
+  it('keeps slugs unique and well formed, sections well shaped, and a home page to publish', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      const add = (slug: string, sections = '[]') =>
+        refused(tx, 'insert into public.site_pages (slug, title, sections) values ($1, $2, $3::jsonb)', [slug, 'T', sections]);
+      for (const ok of ['about', 'work/new-thing']) {
+        expect(SLUG.test(ok)).toBe(true);
+        expect(await add(ok)).toBeNull();
+      }
+      for (const bad of ['About', '/about', 'about/', 'a--b', 'a b', 'work//x']) {
+        expect(SLUG.test(bad)).toBe(false);
+        expect(await add(bad)).toMatch(/check constraint/);
+      }
+      expect(await add('work')).toMatch(/duplicate key/);
+      for (const bad of ['{}', '[1]', '[{"type":"hero"}]', '[{"id":"a","type":"hero","props":[]}]', '[{"id":"a","type":"hero","v":"2"}]']) {
+        expect(await add('fresh', bad)).toMatch(/check constraint/);
+      }
+      expect(await refused(tx, `update public.site_pages set title = '' where slug = 'work'`)).toMatch(/check constraint/);
+      expect(await refused(tx, `update public.site_pages set id = 'x' where slug = 'work'`)).toMatch(/permission denied/);
+
+      await rows(tx, `update public.site_pages set slug = 'old-home' where slug = ''`);
+      expect(await refused(tx, 'select public.publish_site()')).toMatch(/needs a home page/);
+    }));
+
+  it('restoring republishes an old release as the next one and makes it the draft; discarding resets the draft', () =>
+    db.scenario(async (as, tx) => {
+      await as(THOMAS);
+      await retitle(tx, 'brand', 'Brand v2');
+      await rows(tx, `delete from public.site_pages where slug = 'work/fbcs'`);
+      expect(await publish(tx)).toBe(2);
+
+      await retitle(tx, 'brand', 'Unpublished');
+      await rows(tx, 'select public.discard_site_draft()');
+      expect((await rows<{ title: string }>(tx, `select title from public.site_pages where slug = 'brand'`))[0]!.title).toBe('Brand v2');
+
+      expect((await rows<{ n: number }>(tx, 'select public.restore_site(1) as n'))[0]!.n).toBe(3);
+      expect(await refused(tx, 'select public.restore_site(9)')).toMatch(/No site release 9/);
+      const slugs = (await rows<{ slug: string }>(tx, 'select slug from public.site_pages order by ord')).map((r) => r.slug);
+      expect(slugs).toEqual(SEED.pages.map((p) => p.slug));
+      expect(await publish(tx)).toBeNull(); // the draft is the restored release
+      await as(null);
+      const site = (await live(tx))!;
+      expect(site.n).toBe(3);
+      expect(site.pages.find((x) => x.slug === 'brand')!.title).toBe(SEED.pages.find((x) => x.slug === 'brand')!.title);
+      await as(THOMAS);
+      expect((await rows<{ note: string }>(tx, 'select note from public.site_releases where n = 3'))[0]!.note).toBe('Restored release 1');
+      expect((await rows<{ n: number }>(tx, 'select n from public.site_releases order by n')).map((r) => r.n)).toEqual([1, 2, 3]);
     }));
 });
