@@ -11,15 +11,16 @@ One codebase, three surfaces sharing one design system:
 ```
 apps/web          Next.js (App Router, TS strict, Tailwind v4 reading tailwind.config.ts)
 packages/ui       design tokens (+ UI primitives next)
+packages/site     marketing-site section types + seed content
 packages/blocks   block registry (zod schema + editor + renderer)  — stub (renderers live in apps/web/components/blocks for now)
 packages/color    TS port of design/colorAudit.js, with tests
 packages/db       content model, status rules, access rules (RLS stand-in), publish flow, seed + tests
 design/           approved prototypes + handoff spec (visual source of truth)
 ```
 
-Until the marketing site is rebuilt in Next.js, the approved v7 prototype is the live home page:
-it is copied from `design/` into `apps/web/public/` on every `dev`/`build` and served at **/**.
-When the rebuilt site is ready, remove the `/` rewrite in `apps/web/next.config.ts` and the copy step.
+The marketing site is built from sections (`packages/site`: types, props schemas and the seed content
+taken from the approved v7 prototype in `design/`), rendered by `apps/web/components/site`. Images are
+copied from `design/assets` into `apps/web/public/assets` (with WebP copies) on every `dev`/`build`.
 
 ## Portal + Studio (illustrative auth)
 

@@ -29,6 +29,38 @@ export const colors = {
   },
 } as const;
 
+/** The marketing site (design/Nine Acre Design Site v7, What We Do). Rendered by
+ *  apps/web/components/site; values not already in `colors` live here. */
+export const site = {
+  slate: '#5A6873', // hero lede, small print
+  rule: '#E3E7EB', // hairlines between sections
+  hover: '#E3E9EE', // secondary button hover
+  chipHover: '#EEF2F5', // work filter hover
+  cream: '#F3F2EC', // brand page panels
+  slateInk: '#394856', // brand page marks, case-study rules
+  stone: '#DDE1E4', // brand page tiles, inactive progress
+  dot: '#C9CED2', // browser-chrome dots, input underline
+  review: '#6A91AF', // "In review" badge
+  // Zaptitude showcase (its own brand colors).
+  zap: {
+    bg: '#1C1430', amber: '#F2A33A', lilac: '#CFC6E6', muted: '#8E84AB', bezel: '#0E0A1A', screen: '#F7F6F3',
+    base: ['#D9D6E0', '#ADA8B8', '#857F92'], notch: '#A29DAE',
+  },
+  // Device-mockup feature row (Holy Trinity).
+  devices: {
+    bg: '#06203D', bezel: '#0B0F16', edge: '#2A3140', screen: '#FAF6EE',
+    base: ['#DDE1E6', '#B8BEC6', '#8E959E'], notch: '#A7AEB7',
+  },
+  // First Baptist Christian School marks in the brand-portal mock.
+  fbcs: { blue: '#2289F9', navy: '#10367F', ink: '#2B3640' },
+  // "What we do": the cube section.
+  cube: {
+    night: '#121B22', star: '#DCE6EE', hint: '#9FB1BF', glow: '#7FAAC4', mid: '#5B8EAE',
+    lit: ['#7FAAC4', '#5B8EAE', '#44799A'], hot: ['#DCE6EE', '#A9C4D6', '#7FAAC4'], dim: ['#33495A', '#2A3D4B', '#22323E'],
+    fadedLit: ['#3D5668', '#354C5D', '#2E4251'], fadedDim: ['#283A48', '#233441', '#1F2E3A'],
+  },
+} as const;
+
 export const radii = {
   sm: '10px',
   md: '14px',
