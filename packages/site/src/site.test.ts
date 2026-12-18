@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { SEED } from './content';
+import { parseLive } from './live';
 import { defineSection } from './define';
 import { SECTIONS, SLUG, newSection, readSection, settingsSchema, type SectionProps } from './registry';
 
@@ -78,5 +79,28 @@ describe('seed content', () => {
         expect(c.phone).toBeLessThan(p.phone.length);
       }
     }
+  });
+});
+
+describe('the live site from the database', () => {
+  const release = { n: 3, settings: SEED.settings, pages: SEED.pages.map((p, i) => ({ id: `p${i}`, ...p, description: p.description ?? '' })) };
+
+  it('reads a release, filling settings defaults; null before the first publish', () => {
+    expect(parseLive(null)).toBeNull();
+    const live = parseLive(JSON.parse(JSON.stringify(release)))!;
+    expect(live.n).toBe(3);
+    expect(live.pages.map((p) => p.slug)).toEqual(SEED.pages.map((p) => p.slug));
+    expect(parseLive({ ...release, settings: {} })!.settings.footer.columns).toEqual([]);
+  });
+
+  it('refuses a malformed release instead of serving it', () => {
+    expect(() => parseLive({})).toThrow();
+    expect(() => parseLive({ ...release, pages: [{ ...release.pages[0], slug: '/Bad' }] })).toThrow();
+    expect(() => parseLive({ ...release, pages: [{ ...release.pages[0], sections: [{ type: 'hero' }] }] })).toThrow();
+  });
+
+  it('keeps an unknown section type for the renderer to skip', () => {
+    const live = parseLive({ ...release, pages: [{ ...release.pages[0], sections: [{ id: 'x', type: 'from-the-future', props: {} }] }] })!;
+    expect(readSection(live.pages[0]!.sections[0]!).ok).toBe(false);
   });
 });
