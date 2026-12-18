@@ -7,6 +7,11 @@ demo store.
 ## 1. Database
 In the dashboard's **SQL Editor**, run each file in `migrations/` in name order (and any new one when it's added).
 
+Then run `site-content.sql` once: it loads the marketing site's starting content (pages, sections,
+footer) and publishes it as site release 1. It is real content, not demo data, so it belongs on
+production too; it does nothing if the site already has pages. It is generated from
+`packages/site/src/content.ts` by the same `seed-sql` command as `seed.sql`.
+
 Optional, for a development project only: run `seed.sql` to load the demo projects (Portersville,
 Holy Trinity, Zaptitude, Carbon Cargo, Optima). It creates sign-in accounts for the demo people,
 so **never run it against production**. It is generated; after changing `packages/db/src/seed.ts`,

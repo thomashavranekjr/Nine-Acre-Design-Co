@@ -7,3 +7,4 @@ export type { ReadoutCard } from './seed';
 export * from './palette-themes';
 export * from './elements';
 export { loadDB, seedSql, uuidFor, ROLE_TO_SQL, type TableReader } from './remote';
+export { siteSql, sitePageId } from './site';
