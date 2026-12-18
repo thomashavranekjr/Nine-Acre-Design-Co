@@ -1,7 +1,7 @@
 // Builds the site's icons from the brand wordmark (design/assets/logo-nineacre-blue.svg):
 // the wordmark in white on a brand-blue circle. Next.js serves the outputs in app/ as
 // /icon.svg, /apple-icon.png and /favicon.ico and links them from every app page;
-// copy-prototype.mjs links the same files from the static site at /.
+// Next links them on every page, the marketing site included.
 // Run after changing the logo: node apps/web/scripts/make-icons.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

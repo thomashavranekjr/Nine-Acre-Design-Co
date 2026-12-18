@@ -1,0 +1,25 @@
+/* Marketing site (components/site). Sections style themselves inline, as the v7 prototype
+   does; this file holds what inline styles can't: hover/focus (kit.ts hover()), links,
+   and keyframes. */
+.na-site a { color: theme(colors.ink); text-decoration: none; }
+.na-site a:hover { color: theme(colors.primary.DEFAULT); }
+.na-site input { font: inherit; }
+.na-site button { font: inherit; }
+
+.hv-bg { transition-property: background, color, box-shadow, transform; }
+.hv-bg:hover { background: var(--hbg) !important; }
+.hv-fg:hover { color: var(--hfg) !important; }
+.hv-sh:hover { box-shadow: var(--hsh) !important; }
+.hv-tf:hover { transform: var(--htf) !important; }
+.fv:focus-visible { outline: var(--fo) !important; outline-offset: 3px; }
+.na-tile-img:hover { transform: scale(1.035); }
+
+@keyframes naMarq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes wwdTw { 0%, 100% { opacity: .12; } 50% { opacity: .85; } }
+
+/* The prototype's 12-column split: side label 3, main 9 from 900px; stacked below. */
+.na-side, .na-main { grid-column: span 12; }
+@media (min-width: 900px) {
+  .na-side { grid-column: span 3; }
+  .na-main { grid-column: span 9; }
+}
