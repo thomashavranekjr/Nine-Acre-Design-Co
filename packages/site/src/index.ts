@@ -7,3 +7,4 @@ export {
 } from './registry';
 export { SEED } from './content';
 export { pageBySlug, pagePath } from './pages';
+export { parseLive, type LiveSite } from './live';

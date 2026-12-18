@@ -11,3 +11,6 @@ coverage/
 next-env.d.ts
 # generated from /design/assets at dev/build time (scripts/copy-assets.mjs)
 apps/web/public/assets/
+
+# Snapshot of the live site (pnpm site:pull)
+supabase/site-live.json

@@ -756,7 +756,7 @@ describe('marketing site content (migration 20261218…)', () => {
       expect(site.pages.map((p) => p.slug)).toEqual(SEED.pages.map((p) => p.slug));
       expect(site.pages[0]!.id).toBe('home');
       expect(site.settings.contact.email).toBe(SEED.settings.contact.email);
-      for (const p of site.pages) for (const sec of p.sections) expect(readSection(sec)).not.toBeNull();
+      for (const p of site.pages) for (const sec of p.sections) expect(readSection(sec).ok).toBe(true);
       // Running the content script again changes nothing.
       await as('postgres');
       const { siteSql } = await import('./site');

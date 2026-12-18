@@ -6,7 +6,10 @@ import { siteContent, sitePage } from '@/lib/site';
 
 type Params = { params: Promise<{ slug?: string[] }> };
 
-export const dynamicParams = false;
+// Pages published after the build render on first visit, then stay cached like the rest.
+export const dynamicParams = true;
+// Backstop refresh; publishing refreshes right away (lib/site.ts). Keep equal to REVALIDATE there.
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   const { pages } = await siteContent();
